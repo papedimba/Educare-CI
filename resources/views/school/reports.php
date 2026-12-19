@@ -1,0 +1,7 @@
+<a class="btn btn-link ps-0 no-print" href="/school/groups/<?= e($g['uuid']) ?>">← <?= e($g['name']) ?></a>
+<form method="get" action="/school/groups/<?= e($g['uuid']) ?>/reports" class="d-flex gap-2 mb-3 no-print"><select class="form-select w-auto" name="period" aria-label="Période"><?php foreach ($periods as $k => $l): ?><option value="<?= e($k) ?>"<?= $period === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select><button class="btn btn-outline-secondary" type="submit">Afficher</button></form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Élève</th><th>Bulletin</th><th></th></tr></thead><tbody>
+<?php foreach ($rows as $row): ?><tr><td><?= e($row['matricule'] . ' — ' . $row['name']) ?></td>
+  <td><?= $row['status'] === null ? '<span class="text-muted">Non commencé</span>' : '<span class="badge text-bg-' . ($row['status'] === 'VALIDE' ? 'success' : 'secondary') . '">' . ($row['status'] === 'VALIDE' ? 'Validé' : 'Brouillon') . '</span>' ?><?= $row['published'] ? ' <span class="badge text-bg-warning">Publié aux parents</span>' : '' ?></td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/school/groups/<?= e($g['uuid']) ?>/reports/<?= e($row['uuid']) ?>?period=<?= e($period) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
+<?php if ($rows === []): ?><tr><td colspan="3" class="text-center text-muted">Aucun élève inscrit.</td></tr><?php endif; ?></tbody></table></div>

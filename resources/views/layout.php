@@ -26,6 +26,8 @@
         <?php if ($v->can('assessment.templates.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/templates') ?>" href="/care/templates">Modèles</a></li><?php endif; ?>
         <?php if ($v->can('appointments.view') || $v->can('appointments.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/appointments') ?>" href="/planning/appointments">Rendez-vous</a></li><?php endif; ?>
         <?php if ($v->can('leaves.request') || $v->can('leaves.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/leaves') ?>" href="/planning/leaves">Congés</a></li><?php endif; ?>
+        <?php if ($v->can('timetable.view') || $v->can('timetable.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school/groups') ?>" href="/school/groups">Classes</a></li><?php endif; ?>
+        <?php if ($v->can('school.view') || $v->can('school.read_all') || $v->can('school.grade') || $v->can('school.grade_all')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school/grades') ?>" href="/school/grades">Notes</a></li><?php endif; ?>
         <?php if ($v->can('attendance.view') || $v->can('attendance.take')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school') ?>" href="/school/attendance">Présences</a></li><?php endif; ?>
         <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>

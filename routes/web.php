@@ -18,6 +18,8 @@ use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
+use App\Controllers\School\GradeController;
+use App\Controllers\School\GroupController;
 use App\Controllers\Planning\AppointmentController;
 use App\Controllers\Planning\LeaveController;
 use App\Core\Router;
@@ -114,6 +116,19 @@ return static function (Router $r): void {
     $r->post('/planning/leaves/{uuid}/approve', [LeaveController::class, 'approve'], ['auth', 'perm:leaves.manage']);
     $r->post('/planning/leaves/{uuid}/refuse', [LeaveController::class, 'refuse'], ['auth', 'perm:leaves.manage']);
     $r->post('/planning/leaves/{uuid}/cancel', [LeaveController::class, 'cancel'], ['auth', 'perm:leaves.request']);
+    $r->get('/school/groups', [GroupController::class, 'index'], ['auth', 'perm:timetable.view|timetable.manage']);
+    $r->get('/school/groups/{uuid}', [GroupController::class, 'show'], ['auth', 'perm:timetable.view|timetable.manage']);
+    $r->post('/school/groups/{uuid}/slots', [GroupController::class, 'addSlot'], ['auth', 'perm:timetable.manage']);
+    $r->post('/school/groups/{uuid}/staff', [GroupController::class, 'assign'], ['auth', 'perm:timetable.manage']);
+    $r->post('/school/groups/{uuid}/staff/{item}/remove', [GroupController::class, 'unassign'], ['auth', 'perm:timetable.manage']);
+    $r->post('/school/slots/{uuid}/delete', [GroupController::class, 'deleteSlot'], ['auth', 'perm:timetable.manage']);
+    $r->get('/school/grades', [GradeController::class, 'index'], ['auth', 'perm:school.view|school.read_all|school.grade|school.grade_all']);
+    $r->post('/school/grades', [GradeController::class, 'save'], ['auth', 'perm:school.grade|school.grade_all']);
+    $r->get('/school/groups/{uuid}/reports', [GradeController::class, 'reports'], ['auth', 'perm:school.view|school.read_all|school.grade|school.grade_all']);
+    $r->get('/school/groups/{uuid}/reports/{item}', [GradeController::class, 'report'], ['auth', 'perm:school.view|school.read_all|school.grade|school.grade_all']);
+    $r->post('/school/groups/{uuid}/reports/{item}', [GradeController::class, 'saveReport'], ['auth', 'perm:school.grade|school.grade_all']);
+    $r->post('/school/groups/{uuid}/reports/{item}/validate', [GradeController::class, 'validateReport'], ['auth', 'perm:school.report.validate']);
+    $r->post('/school/groups/{uuid}/reports/{item}/publish', [GradeController::class, 'publishReport'], ['auth', 'perm:school.report.publish']);
     $r->get('/school/attendance', [AttendanceController::class, 'index'], ['auth', 'perm:attendance.view|attendance.take']);
     $r->post('/school/attendance', [AttendanceController::class, 'save'], ['auth', 'perm:attendance.take']);
 
