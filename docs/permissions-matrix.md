@@ -81,6 +81,16 @@ Ces défauts sont des **propositions**. Toute restriction (ex. séparation de pa
 
 Pour chaque rôle × module : accès autorisé, refusé, hors antenne, hors équipe, modification d'identifiant dans l'URL, donnée `PRIVATE_AUTHOR` d'un collègue, parent d'un autre enfant, responsable restreint, export hors périmètre.
 
+## 7. Implémentation Phase 2
+
+Nouvelles permissions : `children.view|create|update|admit`, `children.transfer.request|approve`, `children.guardians.view|update`, `children.documents.view|create|delete`.
+- Secrétaire : vue, création, modification, responsables, documents (création/lecture) ; pas d'admission, de transfert ni de suppression de document.
+- Directeur d'antenne : tout ce qui précède + admission, suppression de document, demande **et** approbation de transfert (jamais sur sa propre demande).
+- Administrateur : comme la secrétaire + demande de transfert. Responsable pédagogique : lecture seule de la liste/fiche. Directeur général : lecture, responsables, documents, approbation de transfert (aucune écriture).
+- **Rôles cliniques, éducatifs, infirmiers, restauration, transport, finance : aucun accès aux enfants** jusqu'à la Phase 3.
+- Un identifiant hors périmètre ou lié à un autre enfant répond 404 ; une permission manquante répond 403 avant la résolution de l'objet.
+- Les droits Phase 2 sont appliqués **une seule fois par base** (marqueur `seed.grants_version`) : un retrait manuel par un administrateur n'est pas annulé par un re-seed. `super_admin` est toujours resynchronisé.
+
 ## 6. Implémentation Phase 1
 
 Seules les permissions du socle existent (`dashboard.view`, `admin.antennes.*`, `admin.users.*`, `admin.roles.*`, `admin.reference.*`, `audit.logs.view`) ; les permissions des modules métier seront ajoutées avec chaque phase. Rôles système créés : les 20 de la section 2 (rôles Parent/Responsable légal de type `GUARDIAN`, sans permission avant la Phase 5). Rôles exigeant la 2FA : super administrateur, directeur général, directeur d'antenne, psychologue, personnel infirmier, comptable, caissier.

@@ -10,6 +10,13 @@ use App\Exceptions\HttpException;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeaders;
 use App\Repositories\AntenneRepository;
+use App\Repositories\ChildRepository;
+use App\Services\ChildService;
+use App\Services\DocumentService;
+use App\Services\GuardianService;
+use App\Services\SequenceService;
+use App\Services\TransferService;
+use App\Services\UploadVerifier;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 use App\Services\AccessControl;
@@ -85,6 +92,18 @@ final class App
         $def(RoleService::class, static fn ($c) => new RoleService($c->get(Database::class), $c->get(RoleRepository::class), $c->get(AuditLogger::class)));
         $def(AntenneService::class, static fn ($c) => new AntenneService($c->get(Database::class), $c->get(AntenneRepository::class), $c->get(AuditLogger::class)));
         $def(ReferenceService::class, static fn ($c) => new ReferenceService($c->get(Database::class), $c->get(AuditLogger::class)));
+        $def(ChildRepository::class, static fn ($c) => new ChildRepository($c->get(Database::class)));
+        $def(SequenceService::class, static fn ($c) => new SequenceService($c->get(Database::class)));
+        $def(UploadVerifier::class, static fn () => new UploadVerifier());
+        $def(ChildService::class, static fn ($c) => new ChildService(
+            $c->get(Database::class), $c->get(ChildRepository::class), $c->get(AntenneRepository::class), $c->get(SequenceService::class), $c->get(AuditLogger::class)
+        ));
+        $def(GuardianService::class, static fn ($c) => new GuardianService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(Crypto::class), $c->get(AuditLogger::class)));
+        $def(DocumentService::class, static fn ($c) => new DocumentService(
+            $c->get(Database::class), $c->get(ChildRepository::class), $c->get(Crypto::class), $c->get(AuditLogger::class), $c->get(UploadVerifier::class),
+            Env::get('DOCUMENTS_DIR') ?: $root . '/storage/documents', (int) Env::get('DOCUMENT_MAX_BYTES', '5242880')
+        ));
+        $def(TransferService::class, static fn ($c) => new TransferService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(AntenneRepository::class), $c->get(AuditLogger::class)));
         $def(AuthMiddleware::class, static fn ($c) => new AuthMiddleware($c->get(Session::class), $c->get(UserRepository::class), $c->get(AccessControl::class)));
         $def(SecurityHeaders::class, static fn () => new SecurityHeaders(Env::get('APP_ENV') === 'production'));
     }

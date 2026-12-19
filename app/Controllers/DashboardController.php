@@ -7,6 +7,7 @@ use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Repositories\AntenneRepository;
+use App\Repositories\ChildRepository;
 use App\Repositories\UserRepository;
 
 final class DashboardController extends BaseController
@@ -20,6 +21,12 @@ final class DashboardController extends BaseController
         }
         if ($actor->can('admin.users.view')) {
             $stats['users'] = $this->c->get(UserRepository::class)->search($actor->scope, '', 1, 0)['total'];
+        }
+        if ($actor->can('children.view')) {
+            $byStatus = $this->c->get(ChildRepository::class)->countByStatus($actor->scope);
+            $stats['children'] = array_sum($byStatus);
+            $stats['inscrits'] = $byStatus['INSCRIT'] ?? 0;
+            $stats['preinscrits'] = ($byStatus['PREINSCRIT'] ?? 0) + ($byStatus['EN_EVALUATION'] ?? 0) + ($byStatus['LISTE_ATTENTE'] ?? 0);
         }
         $antennes = array_column($this->c->get(AntenneRepository::class)->listInScope($actor->scope), 'name');
         return $this->view('dashboard', ['title' => 'Tableau de bord', 'stats' => $stats, 'antennes' => $antennes]);

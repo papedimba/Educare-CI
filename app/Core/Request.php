@@ -23,6 +23,8 @@ final class Request
         public readonly array $post = [],
         public readonly array $server = [],
         public readonly array $cookies = [],
+        /** @var array<string,array{name?:string,tmp_name?:string,size?:int,error?:int}> */
+        public readonly array $files = [],
     ) {
     }
 
@@ -36,7 +38,8 @@ final class Request
             $_GET,
             $_POST,
             $_SERVER,
-            $_COOKIE
+            $_COOKIE,
+            $_FILES
         );
     }
 

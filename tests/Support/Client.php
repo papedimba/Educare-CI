@@ -23,12 +23,12 @@ final class Client
     }
 
     /** @param array<string,mixed> $data */
-    public function post(string $path, array $data = [], bool $csrf = true, string $ip = '10.0.0.1'): Response
+    public function post(string $path, array $data = [], bool $csrf = true, string $ip = '10.0.0.1', array $files = []): Response
     {
         if ($csrf && !isset($data['_token'])) {
             $data['_token'] = $this->app->c->get(Csrf::class)->token();
         }
-        return $this->app->handle(new Request('POST', $path, [], $data, ['REMOTE_ADDR' => $ip]));
+        return $this->app->handle(new Request('POST', $path, [], $data, ['REMOTE_ADDR' => $ip], files: $files));
     }
 
     /** Pose directement une session authentifiée (sans passer par le formulaire). */

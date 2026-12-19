@@ -12,7 +12,8 @@ Système d'information d'un établissement ivoirien spécialisé dans l'accompag
 
 - **Phase 0 (conception) : validée par l'utilisateur.**
 - **Phase 1 (socle technique) : implémentée, en attente de revue.** Contenu : noyau MVC (routeur, conteneur, PDO, session, CSRF, vues), migrateur SQL à checksum, authentification (verrouillage, MFA TOTP anti-rejeu + codes de secours, réinitialisation de mot de passe), RBAC + périmètre d'antennes (`Scope`), anti-escalade de privilèges, audit append-only, administration (antennes, utilisateurs, rôles, années, salles, services, groupes), `bin/console`.
-- Pas de module métier enfant/clinique/finance : à partir de la Phase 2, sur validation explicite.
+- **Phase 2 (enfants) : implémentée, en attente de revue.** Admission, inscriptions, responsables et droits historisés, contacts d'urgence, documents chiffrés, transferts à quatre yeux, matricule. Rôles cliniques sans accès enfants avant la Phase 3 ; consentements en Phase 5.
+- Pas de module clinique/finance : à partir de la Phase 3, sur validation explicite.
 - Tests : `vendor/bin/phpunit` (nécessite MariaDB/MySQL, bases `educare_test` et `educare_mig`, voir README).
 - Limites connues de la Phase 1 : voir `docs/development-roadmap.md` §Phase 1.
 

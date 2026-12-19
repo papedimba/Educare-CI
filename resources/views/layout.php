@@ -20,6 +20,7 @@
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
+        <?php if ($v->can('children.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/children') ?>" href="/children">Enfants</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
         <?php if ($v->can('admin.users.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/users') ?>" href="/admin/users">Utilisateurs</a></li><?php endif; ?>
         <?php if ($v->can('admin.roles.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/roles') ?>" href="/admin/roles">Rôles</a></li><?php endif; ?>

@@ -134,7 +134,7 @@ final class ReferenceService
     /** @return list<array<string,mixed>> */
     public function schoolYears(): array
     {
-        return $this->db->all('SELECT id, label FROM school_years ORDER BY start_date DESC');
+        return $this->db->all('SELECT id, uuid, label, is_current FROM school_years ORDER BY start_date DESC');
     }
 
     /** @param array<string,mixed> $d @param array<string,mixed> $data */

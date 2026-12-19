@@ -10,3 +10,6 @@ body { background: var(--ec-bg); }
 .table-responsive { background: #fff; border-radius: .5rem; }
 @media print { .no-print { display: none !important; } body { background: #fff; } }
 .brand-text { color: var(--ec-primary); }
+
+.search-narrow { max-width: 18rem; }
+.child-photo { object-fit: cover; }

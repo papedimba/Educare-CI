@@ -172,6 +172,10 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 7. État d'implémentation (Phase 2)
+
+Migrations `0004_enfants` (`sequences`, `children`, `child_status_history`, `enrollments`, `child_transfers`), `0005_responsables_legaux` (`guardians`, `child_guardians`, `guardian_permissions`, `emergency_contacts`), `0006_documents` (`documents`). Contraintes d'unicité « une seule ligne active » via colonnes générées/clés (`active_key`, `pending_key`). La pièce d'identité du responsable est chiffrée (usage `guardian_id`) ; les fichiers sont chiffrés (usage `document`). Tables de consentement : reportées à la Phase 5.
+
 ## 6. État d'implémentation (Phase 1)
 
 Migrations appliquées et testées sur MariaDB 10.11 : `0001_organisation_et_acces`, `0002_audit`, `0003_structure_administrative`.

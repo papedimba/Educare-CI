@@ -11,6 +11,7 @@ use App\Core\Session;
 use App\Core\Uuid;
 use App\Services\Auth\PasswordHasher;
 use App\Services\Mailer;
+use App\Services\UploadVerifier;
 use PHPUnit\Framework\TestCase as BaseTestCase;
 use Tests\Support\ArrayMailer;
 use Tests\Support\Client;
@@ -21,6 +22,7 @@ abstract class TestCase extends BaseTestCase
     protected Database $db;
     protected ArrayMailer $mailer;
     protected PasswordHasher $hasher;
+    protected string $docsDir = '';
     public const PASSWORD = 'Correct-Horse-Battery-9';
 
     protected function setUp(): void
@@ -30,6 +32,9 @@ abstract class TestCase extends BaseTestCase
             (string) Env::get('DB_HOST'), 3306, (string) Env::get('DB_NAME'), (string) Env::get('DB_USER'), (string) Env::get('DB_PASS')
         );
         $this->db = self::$sharedDb;
+        $this->docsDir = sys_get_temp_dir() . '/educare_docs_' . bin2hex(random_bytes(4));
+        mkdir($this->docsDir, 0700, true);
+        Env::set('DOCUMENTS_DIR', $this->docsDir);
         $this->db->pdo()->beginTransaction(); // isolation : tout est annulé en tearDown
         $this->mailer = new ArrayMailer();
         $this->hasher = new PasswordHasher(defined('PASSWORD_ARGON2ID')
@@ -40,6 +45,13 @@ abstract class TestCase extends BaseTestCase
     {
         if ($this->db->pdo()->inTransaction()) {
             $this->db->pdo()->rollBack();
+        }
+        if ($this->docsDir !== '' && is_dir($this->docsDir)) {
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->docsDir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($it as $f) {
+                $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+            }
+            rmdir($this->docsDir);
         }
         parent::tearDown();
     }
@@ -52,6 +64,9 @@ abstract class TestCase extends BaseTestCase
         $c->instance(Session::class, $session);
         $c->instance(PasswordHasher::class, $this->hasher);
         $c->instance(Mailer::class, $this->mailer);
+        $c->instance(UploadVerifier::class, new class extends UploadVerifier {
+            public function isUploaded(string $path): bool { return is_file($path); }
+        });
         return new Client(new App(dirname(__DIR__), $c), $session);
     }
 

@@ -1,0 +1,100 @@
+CREATE TABLE sequences (
+  scope VARCHAR(40) NOT NULL,
+  seq_year SMALLINT UNSIGNED NOT NULL,
+  last_value BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (scope, seq_year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE children (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  uuid CHAR(36) NOT NULL,
+  matricule VARCHAR(30) NOT NULL,
+  last_name VARCHAR(100) NOT NULL,
+  first_name VARCHAR(100) NOT NULL,
+  birth_date DATE NOT NULL,
+  sex CHAR(1) NOT NULL,
+  birth_place VARCHAR(120) NULL,
+  nationality VARCHAR(80) NULL,
+  languages VARCHAR(190) NULL,
+  address VARCHAR(255) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PREINSCRIT',
+  current_antenne_id BIGINT UNSIGNED NOT NULL,
+  photo_document_id BIGINT UNSIGNED NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uq_children_uuid (uuid),
+  UNIQUE KEY uq_children_matricule (matricule),
+  KEY ix_children_antenne_status (current_antenne_id, status),
+  KEY ix_children_name (last_name, first_name),
+  KEY ix_children_identity (last_name, first_name, birth_date),
+  CONSTRAINT ck_children_sex CHECK (sex IN ('M','F')),
+  CONSTRAINT ck_children_status CHECK (status IN ('PREINSCRIT','EN_EVALUATION','LISTE_ATTENTE','ADMIS','REFUSE','INSCRIT','SORTI','ARCHIVE')),
+  CONSTRAINT fk_children_antenne FOREIGN KEY (current_antenne_id) REFERENCES antennes(id),
+  CONSTRAINT fk_children_creator FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE child_status_history (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  child_id BIGINT UNSIGNED NOT NULL,
+  from_status VARCHAR(20) NULL,
+  to_status VARCHAR(20) NOT NULL,
+  reason VARCHAR(500) NULL,
+  decided_by BIGINT UNSIGNED NULL,
+  decided_at DATETIME NOT NULL,
+  KEY ix_csh_child (child_id, decided_at),
+  CONSTRAINT fk_csh_child FOREIGN KEY (child_id) REFERENCES children(id),
+  CONSTRAINT fk_csh_user FOREIGN KEY (decided_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE enrollments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  uuid CHAR(36) NOT NULL,
+  child_id BIGINT UNSIGNED NOT NULL,
+  school_year_id BIGINT UNSIGNED NOT NULL,
+  antenne_id BIGINT UNSIGNED NOT NULL,
+  class_group_id BIGINT UNSIGNED NULL,
+  kind VARCHAR(15) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'ACTIVE',
+  active_key TINYINT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uq_enr_uuid (uuid),
+  UNIQUE KEY uq_enr_active (child_id, school_year_id, active_key),
+  KEY ix_enr_antenne (antenne_id, school_year_id, status),
+  CONSTRAINT ck_enr_kind CHECK (kind IN ('INSCRIPTION','REINSCRIPTION')),
+  CONSTRAINT ck_enr_status CHECK (status IN ('ACTIVE','ENDED')),
+  CONSTRAINT fk_enr_child FOREIGN KEY (child_id) REFERENCES children(id),
+  CONSTRAINT fk_enr_year FOREIGN KEY (school_year_id) REFERENCES school_years(id),
+  CONSTRAINT fk_enr_antenne FOREIGN KEY (antenne_id) REFERENCES antennes(id),
+  CONSTRAINT fk_enr_group FOREIGN KEY (class_group_id) REFERENCES classes_groups(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE child_transfers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  uuid CHAR(36) NOT NULL,
+  child_id BIGINT UNSIGNED NOT NULL,
+  from_antenne_id BIGINT UNSIGNED NOT NULL,
+  to_antenne_id BIGINT UNSIGNED NOT NULL,
+  reason VARCHAR(500) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'DEMANDE',
+  pending_key TINYINT NULL,
+  requested_by BIGINT UNSIGNED NOT NULL,
+  requested_at DATETIME NOT NULL,
+  decided_by BIGINT UNSIGNED NULL,
+  decided_at DATETIME NULL,
+  decision_note VARCHAR(500) NULL,
+  UNIQUE KEY uq_ct_uuid (uuid),
+  UNIQUE KEY uq_ct_pending (child_id, pending_key),
+  KEY ix_ct_to (to_antenne_id, status),
+  KEY ix_ct_from (from_antenne_id, status),
+  CONSTRAINT ck_ct_status CHECK (status IN ('DEMANDE','APPROUVE','REFUSE','ANNULE')),
+  CONSTRAINT ck_ct_diff CHECK (from_antenne_id <> to_antenne_id),
+  CONSTRAINT fk_ct_child FOREIGN KEY (child_id) REFERENCES children(id),
+  CONSTRAINT fk_ct_from FOREIGN KEY (from_antenne_id) REFERENCES antennes(id),
+  CONSTRAINT fk_ct_to FOREIGN KEY (to_antenne_id) REFERENCES antennes(id),
+  CONSTRAINT fk_ct_req FOREIGN KEY (requested_by) REFERENCES users(id),
+  CONSTRAINT fk_ct_dec FOREIGN KEY (decided_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -7,6 +7,10 @@ use App\Controllers\Admin\ReferenceController;
 use App\Controllers\Admin\RoleController;
 use App\Controllers\Admin\UserController;
 use App\Controllers\AuthController;
+use App\Controllers\Children\ChildController;
+use App\Controllers\Children\DocumentController;
+use App\Controllers\Children\GuardianController;
+use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
 use App\Core\Router;
 
@@ -28,6 +32,32 @@ return static function (Router $r): void {
     $r->post('/mfa/setup', [AuthController::class, 'confirmMfaSetup'], ['auth']);
     $r->get('/password/change', [AuthController::class, 'showChangePassword'], ['auth']);
     $r->post('/password/change', [AuthController::class, 'changePassword'], ['auth']);
+
+    // Enfants (Phase 2) — les routes statiques précèdent {uuid}
+    $r->get('/children', [ChildController::class, 'index'], ['auth', 'perm:children.view']);
+    $r->get('/children/new', [ChildController::class, 'create'], ['auth', 'perm:children.create']);
+    $r->post('/children', [ChildController::class, 'store'], ['auth', 'perm:children.create']);
+    $r->get('/children/transfers', [TransferController::class, 'index'], ['auth', 'perm:children.view']);
+    $r->post('/children/transfers/{item}/approve', [TransferController::class, 'approve'], ['auth', 'perm:children.transfer.approve']);
+    $r->post('/children/transfers/{item}/reject', [TransferController::class, 'reject'], ['auth', 'perm:children.transfer.approve']);
+    $r->post('/children/transfers/{item}/cancel', [TransferController::class, 'cancel'], ['auth', 'perm:children.transfer.request']);
+    $r->get('/children/{uuid}', [ChildController::class, 'show'], ['auth', 'perm:children.view']);
+    $r->get('/children/{uuid}/edit', [ChildController::class, 'edit'], ['auth', 'perm:children.update']);
+    $r->post('/children/{uuid}', [ChildController::class, 'update'], ['auth', 'perm:children.update']);
+    $r->post('/children/{uuid}/status', [ChildController::class, 'changeStatus'], ['auth', 'perm:children.admit']);
+    $r->post('/children/{uuid}/enroll', [ChildController::class, 'enroll'], ['auth', 'perm:children.admit']);
+    $r->get('/children/{uuid}/photo', [ChildController::class, 'photo'], ['auth', 'perm:children.documents.view']);
+    $r->post('/children/{uuid}/transfer', [TransferController::class, 'request'], ['auth', 'perm:children.transfer.request']);
+    $r->post('/children/{uuid}/guardians', [GuardianController::class, 'add'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/guardians/link', [GuardianController::class, 'linkExisting'], ['auth', 'perm:children.guardians.update']);
+    $r->get('/children/{uuid}/guardians/{item}', [GuardianController::class, 'edit'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/guardians/{item}', [GuardianController::class, 'update'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/guardians/{item}/end', [GuardianController::class, 'end'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/contacts', [GuardianController::class, 'addContact'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/contacts/{item}/delete', [GuardianController::class, 'deleteContact'], ['auth', 'perm:children.guardians.update']);
+    $r->post('/children/{uuid}/documents', [DocumentController::class, 'upload'], ['auth', 'perm:children.documents.create']);
+    $r->get('/children/{uuid}/documents/{item}', [DocumentController::class, 'download'], ['auth', 'perm:children.documents.view']);
+    $r->post('/children/{uuid}/documents/{item}/delete', [DocumentController::class, 'delete'], ['auth', 'perm:children.documents.delete']);
 
     // Administration
     $r->get('/admin/antennes', [AntenneController::class, 'index'], ['auth', 'perm:admin.antennes.view']);

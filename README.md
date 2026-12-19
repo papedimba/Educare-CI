@@ -2,7 +2,7 @@
 
 Plateforme de gestion d'un établissement spécialisé dans l'accompagnement éducatif, scolaire, psychologique et thérapeutique d'enfants avec troubles du neurodéveloppement (Côte d'Ivoire).
 
-> **Statut : Phase 1 — socle technique** (authentification, rôles/permissions, antennes, administration). Aucun module métier enfant/clinique/finance encore.
+> **Statut : Phase 2 — gestion des enfants** (admission, inscriptions, responsables légaux, contacts d'urgence, documents chiffrés, transferts) sur le socle de la Phase 1. Aucun module clinique/finance encore.
 > **Aucune donnée réelle d'enfant ne doit être saisie** (ni en test) tant que la validation juridique de l'hébergement n'est pas obtenue (voir `docs/security-policy.md`, §Conformité).
 
 ## Périmètre

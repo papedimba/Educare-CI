@@ -5,6 +5,9 @@
   <?php if (isset($stats['users'])): ?>
   <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Utilisateurs</div><div class="display-6"><?= e($stats['users']) ?></div></div></div></div>
   <?php endif; ?>
+  <?php foreach (['children' => 'Enfants (dossiers)', 'inscrits' => 'Inscrits', 'preinscrits' => 'En préinscription / évaluation / attente'] as $k => $l): if (isset($stats[$k])): ?>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small"><?= e($l) ?></div><div class="display-6"><?= e($stats[$k]) ?></div></div></div></div>
+  <?php endif; endforeach; ?>
 </div>
 <div class="card"><div class="card-body">
   <h2 class="h6">Votre périmètre</h2>
