@@ -338,9 +338,18 @@ final class AccountingService
         if ($ar - $manual411 !== $inv - $pay + $ref) {
             $issues[] = 'Compte 411 : le grand livre ne correspond pas aux factures, avoirs, encaissements et remboursements.';
         }
+        foreach ($this->db->all('SELECT e.id, e.paid_total, COALESCE(SUM(p.amount),0) AS s FROM expenses e LEFT JOIN expense_payments p ON p.expense_id = e.id GROUP BY e.id, e.paid_total HAVING s <> e.paid_total') as $r) {
+            $issues[] = "Dépense #{$r['id']} : paid_total ≠ somme des décaissements.";
+        }
+        // Rapprochement : compte 401 = dépenses approuvées − décaissements (hors écritures manuelles)
+        $ap = (int) $this->db->value("SELECT COALESCE(SUM(CAST(l.credit AS SIGNED) - CAST(l.debit AS SIGNED)),0) FROM journal_entry_lines l JOIN accounts a ON a.id = l.account_id JOIN journal_entries e ON e.id = l.entry_id WHERE a.code = '401' AND e.source_type NOT IN ('MANUAL','REVERSAL')");
+        $exp = (int) $this->db->value("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE status IN ('APPROUVEE','PAYEE')") - (int) $this->db->value('SELECT COALESCE(SUM(amount),0) FROM expense_payments');
+        if ($ap !== $exp) {
+            $issues[] = 'Compte 401 : le grand livre ne correspond pas aux dépenses approuvées et aux décaissements.';
+        }
         $triggers = (int) $this->db->value("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME LIKE 'trg\\_%\\_no\\_%'");
-        if ($triggers < 6) {
-            $issues[] = 'AVERTISSEMENT : les triggers d\'immuabilité sont absents (' . $triggers . '/6) ; l\'immuabilité repose alors sur l\'application seule.';
+        if ($triggers < 12) {
+            $issues[] = 'AVERTISSEMENT : les triggers d\'immuabilité sont absents (' . $triggers . '/12) ; l\'immuabilité repose alors sur l\'application seule.';
         }
         return $issues;
     }

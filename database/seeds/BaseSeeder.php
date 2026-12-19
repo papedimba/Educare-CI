@@ -87,6 +87,14 @@ final class BaseSeeder
         'acct.reverse' => ['Contrepasser une écriture manuelle', 1],
         'acct.manage' => ['Gérer exercices et plan comptable', 1],
         'acct.close' => ['Clôturer une période comptable', 1],
+        'suppliers.manage' => ['Gérer les fournisseurs', 1],
+        'expenses.view' => ['Voir les dépenses', 1],
+        'expenses.create' => ['Saisir une dépense (facture fournisseur)', 1],
+        'expenses.approve' => ['Approuver une dépense (jamais la sienne)', 1],
+        'expenses.pay' => ['Décaisser une dépense approuvée', 1],
+        'treasury.transfer' => ['Transférer entre comptes financiers', 1],
+        'cash.close' => ['Clôturer la caisse (comptage)', 1],
+        'reports.finance' => ['Consulter et exporter les rapports financiers', 1],
     ];
 
     private const BASIC = ['dashboard.view'];
@@ -217,6 +225,13 @@ final class BaseSeeder
                 'directeur_antenne' => ['billing.view', 'payments.view', 'payments.refund.approve', 'acct.view'],
                 'directeur_general' => ['billing.view', 'payments.view', 'payments.refund.approve', 'acct.view', 'acct.close'],
                 'administrateur' => ['billing.view'],
+            ],
+            // Phase 4b. Séparation des tâches : le comptable saisit et décaisse, la direction approuve ; le caissier compte sa caisse.
+            6 => [
+                'comptable' => ['suppliers.manage', 'expenses.view', 'expenses.create', 'expenses.pay', 'treasury.transfer', 'reports.finance'],
+                'caissier' => ['cash.close'],
+                'directeur_antenne' => ['expenses.view', 'expenses.approve', 'reports.finance'],
+                'directeur_general' => ['expenses.view', 'expenses.approve', 'reports.finance'],
             ],
         ];
     }
