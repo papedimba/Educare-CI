@@ -80,6 +80,13 @@ Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de
 
 Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
 
+## 10. Phase 4b — rappels de sécurité implémentés
+
+- **Séparation des tâches** : le comptable saisit et décaisse mais n'approuve pas ; la direction approuve mais ne saisit ni ne décaisse ; nul n'approuve sa propre dépense (application + contrainte SQL).
+- **Trésorerie** : jamais de solde négatif (décaissement, transfert) ; transferts limités à une même antenne du périmètre ; verrous posés dans l'ordre des identifiants.
+- **Clôture de caisse** : comptage à l'aveugle (le solde théorique n'est communiqué ni avant ni dans les messages d'erreur) ; écart expliqué ; enregistrement immuable ; aucun écart n'est comptabilisé automatiquement. Limite connue : un caissier peut retenter un autre montant avant de clôturer.
+- **Exports CSV** : permission `reports.finance`, filtrage par antenne, cellules commençant par `=`, `+`, `-`, `@` neutralisées, chaque export journalisé (identifiants et période, aucun contenu).
+
 ## 9. Phase 4a — rappels de sécurité implémentés
 
 - **Aucune donnée clinique côté finance** : les rôles financiers n'ont ni `children.view` ni droit clinique ; la facturation n'affiche que le matricule et le nom (recherche d'identité minimale).

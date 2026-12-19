@@ -63,7 +63,7 @@ Préférer un **sous-domaine** (ex. `app.cespsy.org`) dont le DocumentRoot point
 0 4 * * 1      /usr/local/bin/php /home/<compte>/educare/bin/console retention:review
 ```
 **Phase 4a** : `accounting:verify` est disponible dès maintenant (code retour ≠ 0 en cas d'incohérence, avertissement si les triggers d'immuabilité sont absents). `invoices:generate`, `queue:work`, `reminders:send`, `backup:run`, `retention:review` restent à venir.
-**Triggers MySQL/MariaDB** : la migration `0018_immuabilite_comptable` crée 6 triggers ; sur mutualisé, l'utilisateur de base doit avoir le privilège `TRIGGER`. S'il est refusé, noter l'écart, ne pas modifier la migration, et s'appuyer sur `accounting:verify` (avertissement) en attendant une solution.
+**Triggers MySQL/MariaDB** : les migrations `0018_immuabilite_comptable` et `0020_immuabilite_decaissements` créent 12 triggers au total ; sur mutualisé, l'utilisateur de base doit avoir le privilège `TRIGGER`. S'il est refusé, noter l'écart, ne pas modifier la migration, et s'appuyer sur `accounting:verify` (avertissement) en attendant une solution.
 Chemin PHP CLI à confirmer (`which php` / MultiPHP). Le PHP CLI doit être de la même version que le web.
 
 ## 5. Mise à jour (déploiement contrôlé)

@@ -172,6 +172,10 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 11. État d'implémentation (Phase 4b)
+
+Migrations `0019_depenses_tresorerie` (`suppliers`, `expenses`, `expense_payments`, `financial_transfers`, `cash_closings`) et `0020_immuabilite_decaissements` (6 triggers : décaissements, transferts et clôtures en ajout seul ; avec la 4a, 12 triggers attendus par `accounting:verify`). Garde-fous SQL : `ck_exp_four_eyes` (approbateur ≠ demandeur), `paid_total <= amount`, dépense approuvée ⇒ écriture liée, `from_account_id <> to_account_id`, écart de caisse ⇒ explication d'au moins 5 caractères, une clôture par caisse et par jour. Les dépenses ne sont jamais supprimées ; une dépense approuvée ne se modifie pas.
+
 ## 10. État d'implémentation (Phase 4a)
 
 Migrations `0015_comptabilite` (`accounting_fiscal_years`, `accounting_periods`, `accounts`, `journals`, `posting_accounts`, `journal_entries`, `journal_entry_lines`), `0016_facturation` (`payers`, `service_catalog`, `tariffs`, `invoices`, `invoice_lines`), `0017_tresorerie` (`financial_accounts`, `payments`, `payment_allocations`, `refunds`, `financial_transactions`), `0018_immuabilite_comptable` (6 triggers `BEFORE UPDATE/DELETE` sur `journal_entries`, `journal_entry_lines`, `financial_transactions`).
