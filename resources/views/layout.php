@@ -34,6 +34,8 @@
         <?php if ($v->can('expenses.view') || $v->can('expenses.create')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/expenses') ?>" href="/finance/expenses">Dépenses</a></li><?php endif; ?>
         <?php if ($v->can('cash.close')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/cash-closings') ?>" href="/finance/cash-closings">Clôture caisse</a></li><?php endif; ?>
         <?php if ($v->can('reports.finance')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/reports') ?>" href="/finance/reports">Rapports</a></li><?php endif; ?>
+        <?php if ($v->can('hr.view') || $v->can('payroll.prepare') || $v->can('payroll.validate') || $v->can('payroll.pay')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/hr') ?>" href="/hr/contracts">Personnel et paie</a></li><?php endif; ?>
+        <?php if ($v->can('subscriptions.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/operations') ?>" href="/operations/subscriptions">Transport et cantine</a></li><?php endif; ?>
         <?php if ($v->can('acct.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/accounting') ?>" href="/finance/accounting/entries">Comptabilité</a></li><?php endif; ?>
         <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
