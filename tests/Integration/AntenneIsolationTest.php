@@ -103,12 +103,16 @@ final class AntenneIsolationTest extends TestCase
     public function testSubsetRoleAssignmentNeverWidensScope(): void
     {
         $c = $this->client()->loginAs($this->dirA);
-        // Les permissions Phase 1 du rôle DG sont un sous-ensemble de celles du directeur d'antenne : permis, mais sans périmètre global.
-        $c->post('/admin/users', ['email' => 'dg.local@test.local', 'display_name' => 'DG local',
-            'roles' => [$this->roleUuid('directeur_general')], 'antennes' => [$this->a['uuid']]]);
-        $this->assertSame(422, $c->post('/admin/users', ['email' => 'dg.global@test.local', 'display_name' => 'DG global',
-            'roles' => [$this->roleUuid('directeur_general')], 'antennes' => ['ALL']])->status);
-        $u = $this->db->one("SELECT id FROM users WHERE email = 'dg.local@test.local'");
+        // Le rôle DG porte des permissions que le directeur d'antenne n'a pas (données médicales) : il ne peut plus l'attribuer (anti-escalade).
+        $this->assertSame(422, $c->post('/admin/users', ['email' => 'dg.local@test.local', 'display_name' => 'DG local',
+            'roles' => [$this->roleUuid('directeur_general')], 'antennes' => [$this->a['uuid']]])->status);
+        $this->assertNull($this->db->one("SELECT id FROM users WHERE email = 'dg.local@test.local'"));
+        // Un rôle dont les permissions sont un sous-ensemble des siennes est attribuable, mais jamais avec un périmètre global.
+        $c->post('/admin/users', ['email' => 'sec.local@test.local', 'display_name' => 'Secrétaire locale',
+            'roles' => [$this->roleUuid('secretaire')], 'antennes' => [$this->a['uuid']]]);
+        $this->assertSame(422, $c->post('/admin/users', ['email' => 'sec.global@test.local', 'display_name' => 'Secrétaire globale',
+            'roles' => [$this->roleUuid('secretaire')], 'antennes' => ['ALL']])->status);
+        $u = $this->db->one("SELECT id FROM users WHERE email = 'sec.local@test.local'");
         $this->assertNotNull($u);
         $this->assertFalse($this->client()->app->c->get(\App\Services\AccessControl::class)->scopeFor((int) $u['id'])->isAll());
     }
@@ -154,7 +158,7 @@ final class AntenneIsolationTest extends TestCase
     {
         $c = $this->client()->loginAs($this->dirA);
         $c->post('/admin/users/' . $this->userA['uuid'], [
-            'display_name' => 'Agent A', 'status' => 'ACTIVE', 'roles' => [$this->roleUuid('enseignant')], 'antennes' => [$this->a['uuid']],
+            'display_name' => 'Agent A', 'status' => 'ACTIVE', 'roles' => [$this->roleUuid('administrateur')], 'antennes' => [$this->a['uuid']],
         ]);
         $rows = $this->db->all('SELECT valid_to FROM user_roles WHERE user_id = ?', [$this->userA['id']]);
         $this->assertCount(2, $rows, 'ancien rôle clôturé, nouveau rôle ajouté');

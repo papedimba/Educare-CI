@@ -7,6 +7,11 @@ use App\Controllers\Admin\ReferenceController;
 use App\Controllers\Admin\RoleController;
 use App\Controllers\Admin\UserController;
 use App\Controllers\AuthController;
+use App\Controllers\Care\AttendanceController;
+use App\Controllers\Care\CareController;
+use App\Controllers\Care\PpaController;
+use App\Controllers\Care\RecordController;
+use App\Controllers\Care\SessionController;
 use App\Controllers\Children\ChildController;
 use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
@@ -58,6 +63,38 @@ return static function (Router $r): void {
     $r->post('/children/{uuid}/documents', [DocumentController::class, 'upload'], ['auth', 'perm:children.documents.create']);
     $r->get('/children/{uuid}/documents/{item}', [DocumentController::class, 'download'], ['auth', 'perm:children.documents.view']);
     $r->post('/children/{uuid}/documents/{item}/delete', [DocumentController::class, 'delete'], ['auth', 'perm:children.documents.delete']);
+
+    // Accompagnement (Phase 3) — l'accès réel est décidé par ClinicalAccess (périmètre + équipe / supervision / bris de glace)
+    $r->get('/care/children', [CareController::class, 'index'], ['auth', 'perm:clinical.view|clinical.supervise']);
+    $r->get('/care/breakglass', [CareController::class, 'breakGlassIndex'], ['auth', 'perm:clinical.breakglass.review']);
+    $r->post('/care/breakglass/{item}/review', [CareController::class, 'breakGlassReview'], ['auth', 'perm:clinical.breakglass.review']);
+    $r->get('/care/children/{uuid}', [CareController::class, 'show'], ['auth', 'perm:clinical.view|clinical.supervise|clinical.breakglass']);
+    $r->post('/care/children/{uuid}/team', [CareController::class, 'addMember'], ['auth', 'perm:careteam.manage']);
+    $r->post('/care/children/{uuid}/team/{item}/end', [CareController::class, 'endMember'], ['auth', 'perm:careteam.manage']);
+    $r->post('/care/children/{uuid}/breakglass', [CareController::class, 'breakGlass'], ['auth', 'perm:clinical.breakglass']);
+    $r->get('/care/children/{uuid}/records/new', [RecordController::class, 'create'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records', [RecordController::class, 'store'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/medical', [RecordController::class, 'medical'], ['auth', 'perm:clinical.medical.view']);
+    $r->get('/care/children/{uuid}/records/{item}', [RecordController::class, 'show'], ['auth', 'perm:clinical.view|clinical.supervise']);
+    $r->get('/care/children/{uuid}/records/{item}/edit', [RecordController::class, 'edit'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records/{item}', [RecordController::class, 'update'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records/{item}/validate', [RecordController::class, 'validateRecord'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records/{item}/delete', [RecordController::class, 'delete'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records/{item}/addendum', [RecordController::class, 'addendum'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->post('/care/children/{uuid}/records/{item}/share', [RecordController::class, 'share'], ['auth', 'perm:clinical.share']);
+    $r->get('/care/children/{uuid}/ppa', [PpaController::class, 'index'], ['auth', 'perm:clinical.view|clinical.supervise']);
+    $r->post('/care/children/{uuid}/ppa', [PpaController::class, 'create'], ['auth', 'perm:ppa.create']);
+    $r->post('/care/children/{uuid}/ppa/{item}/objectives', [PpaController::class, 'addObjective'], ['auth', 'perm:ppa.create']);
+    $r->post('/care/children/{uuid}/ppa/{item}/objectives/{obj}/status', [PpaController::class, 'objectiveStatus'], ['auth', 'perm:ppa.create']);
+    $r->post('/care/children/{uuid}/ppa/{item}/activate', [PpaController::class, 'activate'], ['auth', 'perm:ppa.validate']);
+    $r->get('/care/sessions', [SessionController::class, 'index'], ['auth', 'perm:sessions.view|sessions.schedule|sessions.manage']);
+    $r->get('/care/sessions/new', [SessionController::class, 'create'], ['auth', 'perm:sessions.schedule|sessions.manage']);
+    $r->post('/care/sessions', [SessionController::class, 'store'], ['auth', 'perm:sessions.schedule|sessions.manage']);
+    $r->get('/care/sessions/{uuid}', [SessionController::class, 'show'], ['auth', 'perm:sessions.view|sessions.schedule|sessions.manage']);
+    $r->post('/care/sessions/{uuid}/cancel', [SessionController::class, 'cancel'], ['auth', 'perm:sessions.schedule|sessions.manage']);
+    $r->post('/care/sessions/{uuid}/complete', [SessionController::class, 'complete'], ['auth', 'perm:sessions.schedule|sessions.manage']);
+    $r->get('/school/attendance', [AttendanceController::class, 'index'], ['auth', 'perm:attendance.view|attendance.take']);
+    $r->post('/school/attendance', [AttendanceController::class, 'save'], ['auth', 'perm:attendance.take']);
 
     // Administration
     $r->get('/admin/antennes', [AntenneController::class, 'index'], ['auth', 'perm:admin.antennes.view']);

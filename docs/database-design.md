@@ -172,6 +172,11 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 8. État d'implémentation (Phase 3)
+
+Migrations `0007_equipe_dossier_clinique` (`child_care_team`, `clinical_records`, `clinical_record_addenda`, `clinical_visibility_log`, `break_glass_grants`), `0008_ppa` (`ppa`, `ppa_objectives`), `0009_seances` (`therapy_sessions`, `session_participants`), `0010_presences` (`class_group_staff`, `attendance_sessions`, `attendances`).
+Écarts par rapport à la conception : les observations, événements ABC, évaluations, bilans, comptes rendus de séance et données médicales partagent **une seule table** `clinical_records` (colonne `kind`) pour appliquer une politique d'accès et de chiffrement unique ; les modèles d'évaluation (`assessment_templates`) et les spécialités (`specialties`) ne sont pas créés (différés) ; le « personnel » est représenté par `users` (le module Personnel arrive en Phase 4). Toute colonne `*_enc` est chiffrée (libsodium, usage `clinical`, clé versionnée). Colonnes `active_key` NULL/1 pour « une seule ligne active » (équipe, PPA).
+
 ## 7. État d'implémentation (Phase 2)
 
 Migrations `0004_enfants` (`sequences`, `children`, `child_status_history`, `enrollments`, `child_transfers`), `0005_responsables_legaux` (`guardians`, `child_guardians`, `guardian_permissions`, `emergency_contacts`), `0006_documents` (`documents`). Contraintes d'unicité « une seule ligne active » via colonnes générées/clés (`active_key`, `pending_key`). La pièce d'identité du responsable est chiffrée (usage `guardian_id`) ; les fichiers sont chiffrés (usage `document`). Tables de consentement : reportées à la Phase 5.

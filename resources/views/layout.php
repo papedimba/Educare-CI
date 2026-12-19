@@ -21,6 +21,10 @@
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
         <?php if ($v->can('children.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/children') ?>" href="/children">Enfants</a></li><?php endif; ?>
+        <?php if ($v->can('clinical.view') || $v->can('clinical.supervise')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/children') ?>" href="/care/children">Suivi</a></li><?php endif; ?>
+        <?php if ($v->can('sessions.view') || $v->can('sessions.schedule') || $v->can('sessions.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/sessions') ?>" href="/care/sessions">Séances</a></li><?php endif; ?>
+        <?php if ($v->can('attendance.view') || $v->can('attendance.take')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school') ?>" href="/school/attendance">Présences</a></li><?php endif; ?>
+        <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
         <?php if ($v->can('admin.users.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/users') ?>" href="/admin/users">Utilisateurs</a></li><?php endif; ?>
         <?php if ($v->can('admin.roles.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/roles') ?>" href="/admin/roles">Rôles</a></li><?php endif; ?>

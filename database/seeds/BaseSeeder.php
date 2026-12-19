@@ -39,9 +39,33 @@ final class BaseSeeder
         'children.documents.view' => ['Consulter/télécharger les documents administratifs', 1],
         'children.documents.create' => ['Téléverser un document administratif', 0],
         'children.documents.delete' => ['Supprimer un document administratif', 0],
+        // Phase 3 — accompagnement (dossier clinique : accès = permission + périmètre + équipe de suivi)
+        'clinical.view' => ['Accéder au dossier de suivi (observations, comportement) des enfants de son équipe', 1],
+        'clinical.assess' => ['Lire/écrire évaluations, bilans et comptes rendus de séance', 1],
+        'clinical.create' => ['Rédiger des notes de suivi (brouillon, validation, addendum)', 0],
+        'clinical.share' => ['Partager un de ses écrits au portail parent (acte journalisé)', 1],
+        'clinical.supervise' => ['Supervision : lire le dossier de suivi de toute l\'antenne (lecture journalisée)', 1],
+        'clinical.medical.view' => ['Consulter les données médicales (motif obligatoire, journalisé)', 1],
+        'clinical.medical.write' => ['Saisir des données médicales', 1],
+        'clinical.breakglass' => ['Accès exceptionnel motivé (bris de glace)', 1],
+        'clinical.breakglass.review' => ['Relire les accès exceptionnels', 1],
+        'careteam.manage' => ['Gérer l\'équipe de prise en charge d\'un enfant', 1],
+        'ppa.create' => ['Rédiger un projet personnalisé (PPA)', 0],
+        'ppa.validate' => ['Valider/activer un PPA', 1],
+        'sessions.view' => ['Voir le planning des séances', 0],
+        'sessions.schedule' => ['Planifier ses propres séances', 0],
+        'sessions.manage' => ['Planifier/annuler les séances de tout professionnel de son périmètre', 0],
+        'attendance.view' => ['Voir les présences scolaires', 0],
+        'attendance.take' => ['Faire l\'appel', 0],
+        'attendance.manage_all' => ['Faire l\'appel pour toute classe du périmètre', 0],
     ];
 
     private const BASIC = ['dashboard.view'];
+
+    private const THERAPIST = [
+        'clinical.view', 'clinical.assess', 'clinical.create', 'clinical.share', 'clinical.breakglass',
+        'ppa.create', 'ppa.validate', 'sessions.view', 'sessions.schedule', 'attendance.view',
+    ];
 
     /** code => [libellé, type, requires_mfa] */
     public static function roles(): array
@@ -52,14 +76,14 @@ final class BaseSeeder
             'directeur_antenne' => ['Directeur d\'antenne', 'STAFF', 1],
             'administrateur' => ['Administrateur', 'STAFF', 0],
             'secretaire' => ['Secrétaire', 'STAFF', 0],
-            'responsable_pedagogique' => ['Responsable pédagogique', 'STAFF', 0],
-            'enseignant' => ['Enseignant', 'STAFF', 0],
-            'educateur_specialise' => ['Éducateur spécialisé', 'STAFF', 0],
+            'responsable_pedagogique' => ['Responsable pédagogique', 'STAFF', 1],
+            'enseignant' => ['Enseignant', 'STAFF', 1],
+            'educateur_specialise' => ['Éducateur spécialisé', 'STAFF', 1],
             'psychologue' => ['Psychologue', 'STAFF', 1],
-            'orthophoniste' => ['Orthophoniste', 'STAFF', 0],
-            'psychomotricien' => ['Psychomotricien', 'STAFF', 0],
-            'ergotherapeute' => ['Ergothérapeute', 'STAFF', 0],
-            'kinesitherapeute' => ['Kinésithérapeute', 'STAFF', 0],
+            'orthophoniste' => ['Orthophoniste', 'STAFF', 1],
+            'psychomotricien' => ['Psychomotricien', 'STAFF', 1],
+            'ergotherapeute' => ['Ergothérapeute', 'STAFF', 1],
+            'kinesitherapeute' => ['Kinésithérapeute', 'STAFF', 1],
             'infirmier' => ['Personnel infirmier', 'STAFF', 1],
             'comptable' => ['Comptable', 'STAFF', 1],
             'caissier' => ['Caissier', 'STAFF', 1],
@@ -107,6 +131,29 @@ final class BaseSeeder
                 'administrateur' => [...self::CHILDREN_ADMIN, 'children.transfer.request'],
                 'secretaire' => self::CHILDREN_ADMIN,
                 'responsable_pedagogique' => ['children.view'],
+            ],
+            // Phase 3 : le personnel de suivi n'accède qu'aux enfants de SON équipe (vérifié côté serveur, pas par la permission seule).
+            3 => [
+                'directeur_general' => ['clinical.supervise', 'clinical.medical.view', 'sessions.view', 'attendance.view'],
+                'directeur_antenne' => [
+                    'clinical.supervise', 'clinical.breakglass.review', 'careteam.manage', 'sessions.view', 'sessions.manage',
+                    'attendance.view', 'attendance.take', 'attendance.manage_all',
+                ],
+                'administrateur' => ['sessions.view', 'sessions.manage', 'attendance.view', 'attendance.take', 'attendance.manage_all'],
+                'secretaire' => ['sessions.view', 'sessions.manage', 'attendance.view', 'attendance.take', 'attendance.manage_all'],
+                'responsable_pedagogique' => [
+                    'clinical.view', 'clinical.assess', 'clinical.create', 'clinical.share', 'careteam.manage', 'ppa.create', 'ppa.validate',
+                    'sessions.view', 'sessions.manage', 'attendance.view', 'attendance.take', 'attendance.manage_all',
+                ],
+                'enseignant' => ['clinical.view', 'clinical.create', 'sessions.view', 'attendance.view', 'attendance.take'],
+                'educateur_specialise' => ['clinical.view', 'clinical.assess', 'clinical.create', 'ppa.create', 'sessions.view', 'sessions.schedule', 'attendance.view', 'attendance.take'],
+                'psychologue' => [
+                    'clinical.view', 'clinical.assess', 'clinical.create', 'clinical.share', 'clinical.medical.view', 'clinical.breakglass',
+                    'ppa.create', 'ppa.validate', 'sessions.view', 'sessions.schedule', 'attendance.view',
+                ],
+                'orthophoniste' => self::THERAPIST, 'psychomotricien' => self::THERAPIST,
+                'ergotherapeute' => self::THERAPIST, 'kinesitherapeute' => self::THERAPIST,
+                'infirmier' => ['clinical.view', 'clinical.medical.view', 'clinical.medical.write', 'clinical.breakglass', 'sessions.view', 'attendance.view'],
             ],
         ];
     }

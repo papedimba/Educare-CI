@@ -17,6 +17,13 @@ use App\Services\GuardianService;
 use App\Services\SequenceService;
 use App\Services\TransferService;
 use App\Services\UploadVerifier;
+use App\Services\ClinicalAccess;
+use App\Services\CareTeamService;
+use App\Services\ClinicalService;
+use App\Services\PpaService;
+use App\Services\TherapyService;
+use App\Services\AttendanceService;
+use App\Services\BreakGlassService;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 use App\Services\AccessControl;
@@ -104,6 +111,13 @@ final class App
             Env::get('DOCUMENTS_DIR') ?: $root . '/storage/documents', (int) Env::get('DOCUMENT_MAX_BYTES', '5242880')
         ));
         $def(TransferService::class, static fn ($c) => new TransferService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(AntenneRepository::class), $c->get(AuditLogger::class)));
+        $def(ClinicalAccess::class, static fn ($c) => new ClinicalAccess($c->get(Database::class), $c->get(ChildRepository::class)));
+        $def(CareTeamService::class, static fn ($c) => new CareTeamService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(AccessControl::class), $c->get(AuditLogger::class)));
+        $def(ClinicalService::class, static fn ($c) => new ClinicalService($c->get(Database::class), $c->get(Crypto::class), $c->get(ClinicalAccess::class), $c->get(AuditLogger::class)));
+        $def(PpaService::class, static fn ($c) => new PpaService($c->get(Database::class), $c->get(Crypto::class), $c->get(ClinicalAccess::class), $c->get(AuditLogger::class)));
+        $def(TherapyService::class, static fn ($c) => new TherapyService($c->get(Database::class), $c->get(AccessControl::class), $c->get(ClinicalAccess::class), $c->get(AuditLogger::class)));
+        $def(AttendanceService::class, static fn ($c) => new AttendanceService($c->get(Database::class), $c->get(AuditLogger::class)));
+        $def(BreakGlassService::class, static fn ($c) => new BreakGlassService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(ClinicalAccess::class), $c->get(AuditLogger::class)));
         $def(AuthMiddleware::class, static fn ($c) => new AuthMiddleware($c->get(Session::class), $c->get(UserRepository::class), $c->get(AccessControl::class)));
         $def(SecurityHeaders::class, static fn () => new SecurityHeaders(Env::get('APP_ENV') === 'production'));
     }
@@ -151,7 +165,11 @@ final class App
                 $view->user = $request->attr('user');
             } elseif (str_starts_with($mw, 'perm:')) {
                 $actor = $request->attr('actor');
-                if ($actor === null || !$actor->can(substr($mw, 5))) {
+                $ok = false;
+                foreach (explode('|', substr($mw, 5)) as $perm) { // « perm:a|b » = l'une ou l'autre
+                    $ok = $ok || ($actor !== null && $actor->can($perm));
+                }
+                if (!$ok) {
                     throw HttpException::forbidden();
                 }
             }

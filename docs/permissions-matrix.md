@@ -81,6 +81,15 @@ Ces défauts sont des **propositions**. Toute restriction (ex. séparation de pa
 
 Pour chaque rôle × module : accès autorisé, refusé, hors antenne, hors équipe, modification d'identifiant dans l'URL, donnée `PRIVATE_AUTHOR` d'un collègue, parent d'un autre enfant, responsable restreint, export hors périmètre.
 
+## 8. Implémentation Phase 3
+
+Principe : **permission + périmètre d'antenne + (équipe de prise en charge | supervision | accès exceptionnel actif)**. Hors de ces cas, un dossier est indiscernable d'un dossier inexistant (404) ; seul un détenteur de `clinical.breakglass` voit le matricule et le formulaire d'accès exceptionnel (403).
+- **Types d'écrits lisibles** : `clinical.view` → observations et événements ABC ; `clinical.assess` → + évaluations, bilans, comptes rendus de séance ; `clinical.medical.view` → médical, uniquement sur motif (journalisé). Supervision (DG, directeur d'antenne) : tous types sauf médical (DG seulement, avec motif), **jamais** les notes privées ni les brouillons des autres.
+- **Écriture** : réservée aux membres de l'équipe, jamais en supervision ni en accès exceptionnel. Seul l'auteur modifie son brouillon, le valide, y ajoute un addendum, ou le partage aux parents.
+- **Rôles** : thérapeutes (ortho, psychomot., ergo, kiné) et psychologue : suivi complet + PPA (création et validation) ; éducateur spécialisé : suivi complet + PPA (création) ; enseignant : observations/ABC + appel ; infirmier : médical ; responsable pédagogique : suivi + gestion d'équipe + planning ; directeur d'antenne : supervision + gestion d'équipe + relecture des accès exceptionnels ; secrétariat/administrateur : planning et appel **sans** aucun accès clinique ; finance, transport, restauration : aucun accès clinique.
+- **2FA** désormais exigée pour tout le personnel de suivi (responsable pédagogique, enseignant, éducateur, ortho, psychomot., ergo, kiné, en plus de psychologue, infirmier, DG, directeurs).
+- **Conséquence sur l'anti-escalade** : le rôle DG porte désormais des permissions (données médicales) que le directeur d'antenne n'a pas ; un directeur d'antenne ne peut donc plus créer de compte DG (la mise en garde Phase 1 est levée).
+
 ## 7. Implémentation Phase 2
 
 Nouvelles permissions : `children.view|create|update|admit`, `children.transfer.request|approve`, `children.guardians.view|update`, `children.documents.view|create|delete`.

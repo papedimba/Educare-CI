@@ -1,0 +1,31 @@
+<?php $base = '/care/children/' . $ch['uuid'] . '/records/' . $rec['uuid']; $c = $rec['content']; ?>
+<a class="btn btn-link ps-0 no-print" href="/care/children/<?= e($ch['uuid']) ?>">← Dossier</a>
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex flex-wrap gap-2 mb-2"><span class="badge text-bg-primary"><?= e($kinds[$rec['kind']] ?? $rec['kind']) ?></span>
+    <span class="badge text-bg-<?= $rec['status'] === 'VALIDE' ? 'success' : 'secondary' ?>"><?= $rec['status'] === 'VALIDE' ? 'Validé' : 'Brouillon' ?></span>
+    <span class="badge text-bg-light"><?= e(App\Services\ClinicalService::VISIBILITIES[$rec['visibility']] ?? $rec['visibility']) ?></span></div>
+  <h2 class="h5"><?= e($c['title'] ?? '') ?></h2>
+  <p class="small text-muted"><?= e(App\Core\Time::local($rec['occurred_at'])) ?> — <?= e($rec['author']) ?><?= isset($c['instrument']) && $c['instrument'] !== '' ? ' — ' . e($c['instrument']) : '' ?></p>
+  <?php foreach ($abc as $k => $label): if (!empty($c[$k])): ?><h3 class="h6"><?= e($label) ?></h3><p class="pre-wrap"><?= e($c[$k]) ?></p><?php endif; endforeach; ?>
+  <?php if ($rec['kind'] === 'ABC'): ?><p class="small">Intensité <?= e($c['intensity'] ?? '') ?>/5 · durée <?= e($c['duration_seconds'] ?? 0) ?> s<?= !empty($c['context']) ? ' · ' . e($c['context']) : '' ?></p><?php endif; ?>
+  <?php if (!empty($c['text'])): ?><p class="pre-wrap"><?= e($c['text']) ?></p><?php endif; ?>
+</div></div>
+<?php foreach ($rec['addenda'] as $a): ?>
+  <div class="card mb-2 border-info"><div class="card-body"><div class="small text-muted">Addendum du <?= e(App\Core\Time::local($a['created_at'])) ?> — <?= e($a['author']) ?></div><p class="pre-wrap mb-0"><?= e($a['content']['text'] ?? '') ?></p></div></div>
+<?php endforeach; ?>
+<?php if ($mine): ?>
+<div class="d-flex flex-wrap gap-2 no-print mt-3">
+  <?php if ($rec['status'] === 'BROUILLON'): ?>
+    <a class="btn btn-outline-secondary" href="<?= e($base) ?>/edit">Modifier</a>
+    <form method="post" action="<?= e($base) ?>/validate" data-confirm="Valider ? L'écrit ne sera plus modifiable."><?= $v->csrfField() ?><button class="btn btn-ec" type="submit">Valider</button></form>
+    <form method="post" action="<?= e($base) ?>/delete" data-confirm="Supprimer ce brouillon ?"><?= $v->csrfField() ?><button class="btn btn-outline-danger" type="submit">Supprimer le brouillon</button></form>
+  <?php else: ?>
+    <form method="post" action="<?= e($base) ?>/addendum" class="d-flex gap-2 w-100"><?= $v->csrfField() ?><textarea class="form-control" name="text" rows="2" required minlength="5" maxlength="10000" placeholder="Addendum (correction ou précision après validation)" aria-label="Addendum"></textarea><button class="btn btn-outline-secondary" type="submit">Ajouter</button></form>
+    <?php if ($canShare && $rec['status'] === 'VALIDE'): $shared = $rec['visibility'] === 'PARENT'; ?>
+    <form method="post" action="<?= e($base) ?>/share" class="d-flex gap-2 w-100" data-confirm="<?= $shared ? 'Retirer le partage aux parents ?' : 'Partager cet écrit aux parents ? Cet acte est journalisé.' ?>"><?= $v->csrfField() ?>
+      <input type="hidden" name="share" value="<?= $shared ? '0' : '1' ?>"><input class="form-control" name="reason" required minlength="5" maxlength="255" placeholder="Motif du <?= $shared ? 'retrait' : 'partage' ?>" aria-label="Motif">
+      <button class="btn btn-<?= $shared ? 'outline-secondary' : 'outline-warning' ?>" type="submit"><?= $shared ? 'Retirer le partage' : 'Partager aux parents' ?></button></form>
+    <?php endif; ?>
+  <?php endif; ?>
+</div>
+<?php endif; ?>

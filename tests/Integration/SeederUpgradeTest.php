@@ -20,4 +20,29 @@ final class SeederUpgradeTest extends TestCase
             (int) $this->db->value("SELECT COUNT(*) FROM role_permissions rp JOIN roles r ON r.id = rp.role_id WHERE r.code = 'super_admin'")
         );
     }
+
+    public function testPhase3GrantsLeastPrivilege(): void
+    {
+        $has = fn (string $role, string $perm): bool => (int) $this->db->value(
+            'SELECT COUNT(*) FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.code = ? AND p.code = ?',
+            [$role, $perm]
+        ) > 0;
+        $this->assertTrue($has('psychologue', 'clinical.view'));
+        $this->assertTrue($has('infirmier', 'clinical.medical.write'));
+        $this->assertTrue($has('directeur_antenne', 'clinical.supervise'));
+        // aucune lecture médicale ni clinique pour l'administratif, la finance, le transport, la restauration
+        foreach (['secretaire', 'administrateur', 'comptable', 'caissier', 'responsable_transport', 'responsable_restauration'] as $role) {
+            foreach (['clinical.view', 'clinical.assess', 'clinical.supervise', 'clinical.medical.view', 'clinical.breakglass'] as $perm) {
+                $this->assertFalse($has($role, $perm), "$role ne doit pas détenir $perm");
+            }
+        }
+        // le dossier médical n'est ouvert qu'à l'infirmerie, au psychologue et au DG (motif obligatoire)
+        $this->assertSame(['directeur_general', 'infirmier', 'psychologue', 'super_admin'], array_column($this->db->all(
+            "SELECT r.code FROM roles r JOIN role_permissions rp ON rp.role_id = r.id JOIN permissions p ON p.id = rp.permission_id WHERE p.code = 'clinical.medical.view' ORDER BY r.code"
+        ), 'code'));
+        // le personnel de suivi exige la 2FA
+        foreach (['psychologue', 'orthophoniste', 'enseignant', 'educateur_specialise', 'infirmier'] as $role) {
+            $this->assertSame(1, (int) $this->db->value('SELECT requires_mfa FROM roles WHERE code = ?', [$role]), $role);
+        }
+    }
 }

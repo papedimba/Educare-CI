@@ -13,3 +13,4 @@ body { background: var(--ec-bg); }
 
 .search-narrow { max-width: 18rem; }
 .child-photo { object-fit: cover; }
+.pre-wrap { white-space: pre-wrap; }

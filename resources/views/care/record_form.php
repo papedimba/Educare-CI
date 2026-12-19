@@ -1,0 +1,27 @@
+<?php $f = static fn (string $k): string => (string) ($rec[$k] ?? ''); $inv = static fn (string $k): string => isset($errors[$k]) ? ' is-invalid' : ''; ?>
+<p class="text-muted"><?= e($ch['matricule'] . ' — ' . $ch['last_name'] . ' ' . $ch['first_name']) ?></p>
+<form method="post" action="<?= e($action) ?>" class="col-lg-8"><?= $v->csrfField() ?>
+  <input type="hidden" name="kind" value="<?= e($kind) ?>">
+  <?php if ($errors): ?><div class="alert alert-danger"><?= e(implode(' ', $errors)) ?></div><?php endif; ?>
+  <div class="mb-3"><label class="form-label" for="title">Titre</label><input class="form-control<?= $inv('title') ?>" id="title" name="title" value="<?= e($f('title')) ?>" required maxlength="150">
+    <div class="form-text">Le titre est chiffré comme le reste du contenu.</div></div>
+  <?php if ($isNew): ?><div class="mb-3"><label class="form-label" for="occurred_at">Date et heure des faits</label><input class="form-control<?= $inv('occurred_at') ?>" type="datetime-local" id="occurred_at" name="occurred_at" value="<?= e($f('occurred_at')) ?>"></div>
+  <?php else: ?><input type="hidden" name="occurred_at" value="<?= e($f('occurred_at')) ?>"><?php endif; ?>
+  <?php if ($kind === 'EVALUATION'): ?><div class="mb-3"><label class="form-label" for="instrument">Outil / grille utilisé(e)</label><input class="form-control" id="instrument" name="instrument" value="<?= e($f('instrument')) ?>" maxlength="150"></div><?php endif; ?>
+  <?php if ($kind === 'SEANCE'): ?><div class="mb-3"><label class="form-label" for="session">Séance concernée</label><select class="form-select<?= $inv('session') ?>" id="session" name="session" required>
+    <option value="">—</option><?php foreach ($sessions as $s): ?><option value="<?= e($s['uuid']) ?>"<?= $f('session') === $s['uuid'] ? ' selected' : '' ?>><?= e(App\Core\Time::local($s['starts_at']) . ' — ' . $s['specialty']) ?></option><?php endforeach; ?></select></div><?php endif; ?>
+  <?php if ($kind === 'ABC'): ?>
+    <?php foreach ($abc as $k => $label): ?><div class="mb-3"><label class="form-label" for="<?= e($k) ?>"><?= e($label) ?></label><textarea class="form-control<?= $inv($k) ?>" id="<?= e($k) ?>" name="<?= e($k) ?>" rows="3" required maxlength="2000"><?= e($f($k)) ?></textarea></div><?php endforeach; ?>
+    <div class="row g-3 mb-3"><div class="col-md-4"><label class="form-label" for="intensity">Intensité (1-5)</label><input class="form-control" type="number" min="1" max="5" id="intensity" name="intensity" value="<?= e($f('intensity') ?: '1') ?>"></div>
+      <div class="col-md-4"><label class="form-label" for="duration_seconds">Durée (secondes)</label><input class="form-control" type="number" min="0" id="duration_seconds" name="duration_seconds" value="<?= e($f('duration_seconds') ?: '0') ?>"></div>
+      <div class="col-md-4"><label class="form-label" for="context">Contexte</label><input class="form-control" id="context" name="context" maxlength="255" value="<?= e($f('context')) ?>"></div></div>
+  <?php endif; ?>
+  <div class="mb-3"><label class="form-label" for="text"><?= $kind === 'ABC' ? 'Commentaire (facultatif)' : 'Contenu' ?></label><textarea class="form-control<?= $inv('text') ?>" id="text" name="text" rows="8" <?= $kind === 'ABC' ? '' : 'required' ?> maxlength="20000"><?= e($f('text')) ?></textarea>
+    <div class="form-text">Décrivez les faits observés. Aucun diagnostic automatique : toute interprétation relève du professionnel.</div></div>
+  <?php if ($kind !== 'MEDICAL'): ?><div class="mb-3"><label class="form-label" for="visibility">Visibilité</label><select class="form-select" id="visibility" name="visibility">
+    <option value="TEAM"<?= $f('visibility') !== 'PRIVATE' ? ' selected' : '' ?>>Équipe de suivi</option><option value="PRIVATE"<?= $f('visibility') === 'PRIVATE' ? ' selected' : '' ?>>Note privée (moi seul)</option></select>
+    <div class="form-text">Le partage aux parents est un acte distinct, possible après validation.</div></div>
+  <?php else: ?><input type="hidden" name="visibility" value="TEAM"><?php endif; ?>
+  <?php if ($isNew): ?><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="validate_now" name="validate_now" value="1"><label class="form-check-label" for="validate_now">Valider immédiatement (irréversible : addendum seulement ensuite)</label></div><?php endif; ?>
+  <button class="btn btn-ec" type="submit">Enregistrer</button> <a class="btn btn-link" href="/care/children/<?= e($ch['uuid']) ?>">Annuler</a>
+</form>

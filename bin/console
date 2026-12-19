@@ -72,6 +72,13 @@ switch ($cmd) {
         echo "Changement de mot de passe et activation de la double authentification exigés à la première connexion.\n";
         break;
 
+    case 'crypto:rotate':
+        // Après ajout d'une nouvelle clé (APP_KEY_VERSION incrémentée, anciennes clés conservées) : rechiffre le contenu clinique.
+        $svc = $boot()->c->get(\App\Services\ClinicalService::class);
+        echo 'Lignes cliniques rechiffrées avec la clé courante : ' . $svc->rotateKeys() . "\n";
+        echo "(Les anciennes clés doivent être conservées tant que d'autres données chiffrées — pièces, documents, MFA — n'ont pas été migrées.)\n";
+        break;
+
     case 'health:check':
         $ok = true;
         $check = static function (string $label, bool $pass, string $detail = '') use (&$ok): void {
@@ -98,5 +105,5 @@ switch ($cmd) {
         exit($ok ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | health:check\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | health:check\n";
 }
