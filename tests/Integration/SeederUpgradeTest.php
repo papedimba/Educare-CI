@@ -40,9 +40,12 @@ final class SeederUpgradeTest extends TestCase
         $this->assertSame(['directeur_general', 'infirmier', 'psychologue', 'super_admin'], array_column($this->db->all(
             "SELECT r.code FROM roles r JOIN role_permissions rp ON rp.role_id = r.id JOIN permissions p ON p.id = rp.permission_id WHERE p.code = 'clinical.medical.view' ORDER BY r.code"
         ), 'code'));
-        // le personnel de suivi exige la 2FA
-        foreach (['psychologue', 'orthophoniste', 'enseignant', 'educateur_specialise', 'infirmier'] as $role) {
+        // 2FA : obligatoire seulement pour les rôles validés en Phase 1 ; facultative pour le reste du personnel de suivi
+        foreach (['psychologue', 'infirmier', 'directeur_antenne'] as $role) {
             $this->assertSame(1, (int) $this->db->value('SELECT requires_mfa FROM roles WHERE code = ?', [$role]), $role);
+        }
+        foreach (['orthophoniste', 'enseignant', 'educateur_specialise', 'responsable_pedagogique', 'psychomotricien', 'ergotherapeute', 'kinesitherapeute'] as $role) {
+            $this->assertSame(0, (int) $this->db->value('SELECT requires_mfa FROM roles WHERE code = ?', [$role]), $role);
         }
     }
 }
