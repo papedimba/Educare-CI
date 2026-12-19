@@ -60,7 +60,8 @@ final class RbacTest extends TestCase
         $this->db->execute("INSERT INTO role_permissions (role_id, permission_id) SELECT r.id, p.id FROM roles r, permissions p WHERE r.code='secretaire' AND p.code IN ('admin.roles.view','admin.roles.update')");
         $u = $this->makeUser('rolemgr@test.local', ['secretaire'], ['SIEGE']);
         $c = $this->client()->loginAs($u);
-        $target = $this->roleUuid('caissier');
+        $target = \App\Core\Uuid::v4();
+        $this->db->execute("INSERT INTO roles (uuid, code, label, user_type, is_system, requires_mfa, created_at, updated_at) VALUES (?, 'role_test_vide', 'Rôle de test', 'STAFF', 0, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP())", [$target]);
         $r = $c->post("/admin/roles/$target", ['permissions' => ['dashboard.view', 'audit.logs.view']]);
         $this->assertSame(403, $r->status, 'ne peut pas accorder audit.logs.view qu\'il ne détient pas');
         $this->assertSame(302, $c->post("/admin/roles/$target", ['permissions' => ['dashboard.view']])->status);

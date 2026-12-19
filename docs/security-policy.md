@@ -80,6 +80,16 @@ Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de
 
 Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
 
+## 9. Phase 4a — rappels de sécurité implémentés
+
+- **Aucune donnée clinique côté finance** : les rôles financiers n'ont ni `children.view` ni droit clinique ; la facturation n'affiche que le matricule et le nom (recherche d'identité minimale).
+- **Mobile Money / paiement en ligne** : jamais `CONFIRME` sans verdict du prestataire (`PaymentProvider::verify`), imposé par l'application **et** par une contrainte SQL. Le provider manuel ne confirme jamais : le paiement reste `EN_ATTENTE`.
+- **Remboursement** : demandeur ≠ approbateur (application et contrainte SQL), approbation réservée à `payments.refund.approve` dans le périmètre de l'antenne, solde de caisse jamais négatif, uniquement sur la part non affectée.
+- **Comptabilité** : écritures immuables (application + triggers), débit = crédit, correction par contrepassation (manuelles) ou avoir/remboursement (automatiques), périodes clôturables seulement par `acct.close` et **jamais tant que le référentiel n'est pas validé par un expert-comptable**.
+- **Idempotence** : clé aléatoire par formulaire ; un double envoi ne crée ni second paiement, ni seconde facture, ni second remboursement.
+- **Périmètre** : toute lecture/écriture financière est filtrée par antenne côté serveur ; hors périmètre = 404. Les écritures sans antenne ne sont visibles que du périmètre « toutes antennes ».
+- **Audit** : identifiants, numéros et montants ; jamais d'identité de l'enfant ni de contenu clinique.
+
 ## 8. Phase 3b — rappels de sécurité implémentés
 
 - **Usages de chiffrement applicatif** (sous-clés distinctes, clés versionnées) : `mfa`, `guardian_id`, `document`, `clinical`, **`school`** (commentaires, appréciations) et **`appointment`** (notes de rendez-vous). `crypto:rotate` ne couvre aujourd'hui que `clinical` ; l'extension aux autres usages reste à faire avant toute exploitation.

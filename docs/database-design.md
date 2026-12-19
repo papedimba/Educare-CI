@@ -172,6 +172,11 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 10. État d'implémentation (Phase 4a)
+
+Migrations `0015_comptabilite` (`accounting_fiscal_years`, `accounting_periods`, `accounts`, `journals`, `posting_accounts`, `journal_entries`, `journal_entry_lines`), `0016_facturation` (`payers`, `service_catalog`, `tariffs`, `invoices`, `invoice_lines`), `0017_tresorerie` (`financial_accounts`, `payments`, `payment_allocations`, `refunds`, `financial_transactions`), `0018_immuabilite_comptable` (6 triggers `BEFORE UPDATE/DELETE` sur `journal_entries`, `journal_entry_lines`, `financial_transactions`).
+Garde-fous en base : `CHECK total_debit = total_credit > 0`, une seule des deux colonnes débit/crédit non nulle par ligne, `CHECK paid_total + credited_total <= total`, `CHECK allocated_total + refunded_total <= amount`, `ck_pay_remote` (Mobile Money / en ligne jamais `CONFIRME` sans `confirmation_source = 'PRESTATAIRE'` et référence), `ck_rf_four_eyes` (`decided_by <> requested_by`), clés uniques d'idempotence, `UNIQUE (source_type, source_id)` sur les mouvements de trésorerie, un seul contrepassement par écriture. Montants : BIGINT en unité mineure (XOF). Les écritures n'existent jamais à l'état de brouillon : elles naissent validées. Les brouillons de facture (non comptabilisés) peuvent perdre des lignes ; aucune écriture, facture émise, paiement ou mouvement n'est jamais supprimé. Les triggers sont isolés dans une migration à part : si l'hébergeur refuse `CREATE TRIGGER`, `accounting:verify` le signale et l'immuabilité repose alors sur l'application.
+
 ## 9. État d'implémentation (Phase 3b)
 
 Migrations `0012_modeles_evaluation` (`assessment_templates` versionnée, `clinical_records.template_id`), `0013_emploi_du_temps_scolaire` (`timetable_slots`, `school_grades`, `report_cards`), `0014_rendez_vous_conges` (`appointments`, `appointment_participants`, `staff_leaves`, `session_replacements`).

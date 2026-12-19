@@ -120,3 +120,16 @@ Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, 
 - **Rendez-vous** : voir les siens (`appointments.view`, tout le personnel métier), planifier/annuler dans le périmètre (`appointments.manage` : direction, administrateur, secrétaire, responsable pédagogique). La note d'un rendez-vous n'est lisible que de l'organisateur et des participants.
 - **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
 - Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.
+
+## 10. Implémentation Phase 4a (grants version 5)
+
+Nouvelles permissions : `billing.view|manage|credit`, `catalog.manage`, `payments.view|receive|refund.request|refund.approve`, `treasury.manage`, `acct.view|post_manual|reverse|manage|close`.
+| Rôle | Droits financiers |
+|---|---|
+| comptable | `billing.view/manage/credit`, `catalog.manage`, `payments.view/receive/refund.request`, `treasury.manage`, `acct.view/post_manual/reverse/manage` — **ni clôture, ni approbation de remboursement** |
+| caissier | `billing.view`, `payments.view`, `payments.receive` |
+| directeur_antenne | `billing.view`, `payments.view`, `payments.refund.approve`, `acct.view` |
+| directeur_general | idem + `acct.close` |
+| administrateur | `billing.view` |
+| secrétaire, rôles cliniques et scolaires | aucun |
+`super_admin` reçoit tout. Les rôles financiers n'ont pas `children.view`. Test : `FinanceTest::testLeastPrivilegeGrants`, `SeederUpgradeTest`.
