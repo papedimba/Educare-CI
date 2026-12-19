@@ -25,6 +25,8 @@ use App\Controllers\Planning\LeaveController;
 use App\Controllers\Finance\BillingController;
 use App\Controllers\Finance\PaymentController;
 use App\Controllers\Finance\AccountingController;
+use App\Controllers\Finance\ExpenseController;
+use App\Controllers\Finance\TreasuryController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -156,6 +158,20 @@ return static function (Router $r): void {
     $r->get('/finance/accounting/periods', [AccountingController::class, 'periods'], ['auth', 'perm:acct.view']);
     $r->post('/finance/accounting/years', [AccountingController::class, 'openYear'], ['auth', 'perm:acct.manage']);
     $r->post('/finance/accounting/periods/{item}/close', [AccountingController::class, 'closePeriod'], ['auth', 'perm:acct.close']);
+    $r->get('/finance/suppliers', [ExpenseController::class, 'suppliers'], ['auth', 'perm:suppliers.manage|expenses.view']);
+    $r->post('/finance/suppliers', [ExpenseController::class, 'createSupplier'], ['auth', 'perm:suppliers.manage']);
+    $r->get('/finance/expenses', [ExpenseController::class, 'index'], ['auth', 'perm:expenses.view|expenses.create']);
+    $r->post('/finance/expenses', [ExpenseController::class, 'store'], ['auth', 'perm:expenses.create']);
+    $r->get('/finance/expenses/{uuid}', [ExpenseController::class, 'show'], ['auth', 'perm:expenses.view|expenses.create']);
+    $r->post('/finance/expenses/{uuid}/approve', [ExpenseController::class, 'approve'], ['auth', 'perm:expenses.approve']);
+    $r->post('/finance/expenses/{uuid}/refuse', [ExpenseController::class, 'refuse'], ['auth', 'perm:expenses.approve']);
+    $r->post('/finance/expenses/{uuid}/pay', [ExpenseController::class, 'pay'], ['auth', 'perm:expenses.pay']);
+    $r->get('/finance/transfers', [TreasuryController::class, 'transfers'], ['auth', 'perm:treasury.transfer']);
+    $r->post('/finance/transfers', [TreasuryController::class, 'transfer'], ['auth', 'perm:treasury.transfer']);
+    $r->get('/finance/cash-closings', [TreasuryController::class, 'closings'], ['auth', 'perm:cash.close|reports.finance']);
+    $r->post('/finance/cash-closings', [TreasuryController::class, 'close'], ['auth', 'perm:cash.close']);
+    $r->get('/finance/reports', [TreasuryController::class, 'reports'], ['auth', 'perm:reports.finance']);
+    $r->get('/finance/reports/export/{item}', [TreasuryController::class, 'export'], ['auth', 'perm:reports.finance']);
     $r->get('/school/groups', [GroupController::class, 'index'], ['auth', 'perm:timetable.view|timetable.manage']);
     $r->get('/school/groups/{uuid}', [GroupController::class, 'show'], ['auth', 'perm:timetable.view|timetable.manage']);
     $r->post('/school/groups/{uuid}/slots', [GroupController::class, 'addSlot'], ['auth', 'perm:timetable.manage']);
