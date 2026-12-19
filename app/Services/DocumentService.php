@@ -132,11 +132,20 @@ final class DocumentService
     {
         $child = $this->children->findByUuidInScope($childUuid, $actor->scope) ?? throw HttpException::notFound();
         $doc = $this->db->one("SELECT * FROM documents WHERE uuid = ? AND owner_type = 'child' AND owner_id = ? AND deleted_at IS NULL", [$docUuid, $child['id']]) ?? throw HttpException::notFound();
+        return $this->readRow($doc, (int) $child['id'], $actor->id, $request);
+    }
+
+    /**
+     * Lecture d'un document déjà autorisé par l'appelant (portail : le droit est vérifié par PortalAccess, jamais par ce service).
+     * @param array<string,mixed> $doc @return array{meta:array<string,mixed>,bytes:string}
+     */
+    public function readRow(array $doc, int $childId, int $userId, Request $request): array
+    {
         $bytes = $this->crypto->decrypt((string) file_get_contents($this->path($doc)), 'document');
         if (!hash_equals((string) $doc['sha256'], hash('sha256', $bytes))) {
             throw new \RuntimeException('Intégrité du document compromise.');
         }
-        $this->db->insert('access_logs', ['user_id' => $actor->id, 'child_id' => $child['id'], 'resource' => 'document.' . $doc['category'], 'purpose' => $doc['uuid'], 'ip' => $request->ip(), 'created_at' => gmdate('Y-m-d H:i:s')]);
+        $this->db->insert('access_logs', ['user_id' => $userId, 'child_id' => $childId, 'resource' => 'document.' . $doc['category'], 'purpose' => $doc['uuid'], 'ip' => $request->ip(), 'created_at' => gmdate('Y-m-d H:i:s')]);
         return ['meta' => $doc, 'bytes' => $bytes];
     }
 

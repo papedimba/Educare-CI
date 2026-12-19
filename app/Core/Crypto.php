@@ -60,6 +60,12 @@ final class Crypto
         return sodium_crypto_kdf_derive_from_key(SODIUM_CRYPTO_SECRETBOX_KEYBYTES, $id, 'EDUCARE1', $this->keys[$version]);
     }
 
+    /** Signature HMAC (liens signés à courte durée). Clé dérivée distincte du chiffrement ; liée à la version courante. */
+    public function mac(string $data, string $purpose): string
+    {
+        return hash_hmac('sha256', $data, $this->subKey($this->currentVersion, 'mac:' . $purpose));
+    }
+
     public function encrypt(string $plain, string $purpose): string
     {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);

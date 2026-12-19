@@ -61,7 +61,7 @@ final class GuardianService
     public function listForChild(int $childId): array
     {
         $rows = $this->db->all(
-            'SELECT cg.*, g.uuid AS guardian_uuid, g.last_name, g.first_name, g.phone, g.phone_alt, g.email, g.address, g.profession, g.id_document_no
+            'SELECT cg.*, g.uuid AS guardian_uuid, g.user_id, g.last_name, g.first_name, g.phone, g.phone_alt, g.email, g.address, g.profession, g.id_document_no
              FROM child_guardians cg JOIN guardians g ON g.id = cg.guardian_id WHERE cg.child_id = ? ORDER BY cg.valid_to IS NOT NULL, cg.is_primary DESC, g.last_name',
             [$childId]
         );

@@ -103,6 +103,9 @@ final class BaseSeeder
         'subscriptions.view' => ['Voir les abonnements transport et restauration', 1],
         'subscriptions.transport' => ['Gérer les abonnements transport', 1],
         'subscriptions.catering' => ['Gérer les abonnements restauration', 1],
+        'portal.invite' => ['Inviter un responsable légal au portail parents', 1],
+        'portal.requests.handle' => ['Traiter les demandes des parents', 1],
+        'portal.messages.staff' => ['Répondre à la messagerie des parents', 1],
     ];
 
     private const BASIC = ['dashboard.view'];
@@ -248,6 +251,13 @@ final class BaseSeeder
                 'comptable' => ['hr.view', 'payroll.prepare', 'payroll.pay', 'subscriptions.view', 'subscriptions.transport', 'subscriptions.catering'],
                 'responsable_transport' => ['subscriptions.view', 'subscriptions.transport'],
                 'responsable_restauration' => ['subscriptions.view', 'subscriptions.catering'],
+            ],
+            // Phase 5. Portail parents : le secrétariat invite et répond ; la direction aussi. Les rôles cliniques n'y ont pas accès par défaut.
+            8 => [
+                'secretaire' => ['portal.invite', 'portal.requests.handle', 'portal.messages.staff'],
+                'directeur_general' => ['portal.invite', 'portal.requests.handle', 'portal.messages.staff'],
+                'directeur_antenne' => ['portal.invite', 'portal.requests.handle', 'portal.messages.staff'],
+                'responsable_pedagogique' => ['portal.requests.handle', 'portal.messages.staff'],
             ],
         ];
     }
