@@ -347,6 +347,19 @@ final class AccountingService
         if ($ap !== $exp) {
             $issues[] = 'Compte 401 : le grand livre ne correspond pas aux dépenses approuvées et aux décaissements.';
         }
+        foreach ($this->db->all('SELECT r.id, r.period FROM payroll_runs r LEFT JOIN payroll_lines l ON l.run_id = r.id GROUP BY r.id, r.period, r.total_gross, r.total_deductions, r.total_employer, r.total_net
+             HAVING COALESCE(SUM(l.gross),0) <> r.total_gross OR COALESCE(SUM(l.deductions),0) <> r.total_deductions OR COALESCE(SUM(l.employer_charges),0) <> r.total_employer OR COALESCE(SUM(l.net),0) <> r.total_net') as $r) {
+            $issues[] = "Paie {$r['period']} : totaux différents de la somme des lignes.";
+        }
+        // Rapprochement : comptes 421 (net dû) et 431 (organismes) = paies validées − paiements ; hors écritures manuelles
+        foreach (['421' => ['net', 'total_net'], '431' => ['org', 'total_deductions + total_employer']] as $code => [$k, $col]) {
+            $code = (string) $code;
+            $led = (int) $this->db->value("SELECT COALESCE(SUM(CAST(l.credit AS SIGNED) - CAST(l.debit AS SIGNED)),0) FROM journal_entry_lines l JOIN accounts a ON a.id = l.account_id JOIN journal_entries e ON e.id = l.entry_id WHERE a.code = ? AND e.source_type IN ('PAYROLL','PAYROLL_PAY')", [$code]);
+            $exp = (int) $this->db->value("SELECT COALESCE(SUM($col),0) FROM payroll_runs WHERE status IN ('VALIDE','PAYE')") - ($code === '421' ? (int) $this->db->value("SELECT COALESCE(SUM(total_net),0) FROM payroll_runs WHERE status = 'PAYE'") : 0);
+            if ($led !== $exp) {
+                $issues[] = "Compte $code : le grand livre ne correspond pas aux paies validées et payées.";
+            }
+        }
         $triggers = (int) $this->db->value("SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME LIKE 'trg\\_%\\_no\\_%'");
         if ($triggers < 12) {
             $issues[] = 'AVERTISSEMENT : les triggers d\'immuabilité sont absents (' . $triggers . '/12) ; l\'immuabilité repose alors sur l\'application seule.';

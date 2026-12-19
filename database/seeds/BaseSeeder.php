@@ -95,6 +95,14 @@ final class BaseSeeder
         'treasury.transfer' => ['Transférer entre comptes financiers', 1],
         'cash.close' => ['Clôturer la caisse (comptage)', 1],
         'reports.finance' => ['Consulter et exporter les rapports financiers', 1],
+        'hr.view' => ['Voir les contrats et salaires du personnel', 1],
+        'hr.manage' => ['Gérer les contrats du personnel', 1],
+        'payroll.prepare' => ['Préparer la paie', 1],
+        'payroll.validate' => ['Valider la paie (jamais celle qu\'on a préparée)', 1],
+        'payroll.pay' => ['Payer les salaires', 1],
+        'subscriptions.view' => ['Voir les abonnements transport et restauration', 1],
+        'subscriptions.transport' => ['Gérer les abonnements transport', 1],
+        'subscriptions.catering' => ['Gérer les abonnements restauration', 1],
     ];
 
     private const BASIC = ['dashboard.view'];
@@ -232,6 +240,14 @@ final class BaseSeeder
                 'caissier' => ['cash.close'],
                 'directeur_antenne' => ['expenses.view', 'expenses.approve', 'reports.finance'],
                 'directeur_general' => ['expenses.view', 'expenses.approve', 'reports.finance'],
+            ],
+            // Phase 4c. Contrats : direction. Paie : le comptable prépare et paie, la direction valide (jamais la même personne préparer/valider).
+            7 => [
+                'directeur_general' => ['hr.view', 'hr.manage', 'payroll.validate', 'subscriptions.view'],
+                'directeur_antenne' => ['hr.view', 'hr.manage', 'payroll.validate', 'subscriptions.view'],
+                'comptable' => ['hr.view', 'payroll.prepare', 'payroll.pay', 'subscriptions.view', 'subscriptions.transport', 'subscriptions.catering'],
+                'responsable_transport' => ['subscriptions.view', 'subscriptions.transport'],
+                'responsable_restauration' => ['subscriptions.view', 'subscriptions.catering'],
             ],
         ];
     }

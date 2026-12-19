@@ -27,6 +27,8 @@ use App\Services\AccountingService;
 use App\Services\BillingService;
 use App\Services\PaymentService;
 use App\Services\ExpenseService;
+use App\Services\PayrollService;
+use App\Services\SubscriptionService;
 use App\Services\TreasuryService;
 use App\Services\FinanceReportService;
 use App\Services\Payment\PaymentProvider;
@@ -143,6 +145,8 @@ final class App
         $def(ExpenseService::class, static fn ($c) => new ExpenseService($c->get(Database::class), $c->get(SequenceService::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
         $def(TreasuryService::class, static fn ($c) => new TreasuryService($c->get(Database::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
         $def(FinanceReportService::class, static fn ($c) => new FinanceReportService($c->get(Database::class)));
+        $def(PayrollService::class, static fn ($c) => new PayrollService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
+        $def(SubscriptionService::class, static fn ($c) => new SubscriptionService($c->get(Database::class), $c->get(BillingService::class), $c->get(AuditLogger::class)));
         $def(LeaveService::class, static fn ($c) => new LeaveService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AuditLogger::class)));
         $def(AppointmentService::class, static fn ($c) => new AppointmentService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(PlanningGuard::class), $c->get(AuditLogger::class)));
         $def(AttendanceService::class, static fn ($c) => new AttendanceService($c->get(Database::class), $c->get(AuditLogger::class)));
