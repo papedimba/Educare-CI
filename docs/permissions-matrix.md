@@ -121,6 +121,16 @@ Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, 
 - **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
 - Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.
 
+## 12. Implémentation Phase 4c (grants version 7)
+
+Nouvelles permissions : `hr.view|manage`, `payroll.prepare|validate|pay`, `subscriptions.view|transport|catering`.
+| Rôle | Droits |
+|---|---|
+| directeur_general, directeur_antenne | `hr.view`, `hr.manage`, `payroll.validate`, `subscriptions.view` |
+| comptable | `hr.view`, `payroll.prepare`, `payroll.pay`, `subscriptions.view/transport/catering` — **ni gestion des contrats ni validation** |
+| responsable_transport / responsable_restauration | `subscriptions.view` + leur seule catégorie |
+Tests : `HrOperationsTest::testAccessAndWeb`.
+
 ## 11. Implémentation Phase 4b (grants version 6)
 
 Nouvelles permissions : `suppliers.manage`, `expenses.view|create|approve|pay`, `treasury.transfer`, `cash.close`, `reports.finance`.

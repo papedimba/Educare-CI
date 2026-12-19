@@ -80,6 +80,12 @@ Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de
 
 Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
 
+## 11. Phase 4c — rappels de sécurité implémentés
+
+- **Salaires** : lecture réservée à `hr.view` et aux permissions de paie, dans le périmètre d'antenne ; aucun salaire ni montant individuel dans le journal d'audit (identifiants, périodes et types seulement). Le personnel non RH, le caissier et les responsables transport/restauration n'ont aucun accès.
+- **Paie** : préparée, validée et payée par des droits distincts ; on ne valide jamais la paie qu'on a préparée (application + contrainte SQL) ; paie validée gelée ; aucun solde négatif au paiement.
+- **Abonnements** : les enfants ne sont vus que par matricule et nom ; chaque responsable ne voit et ne gère que sa catégorie ; aucune donnée clinique ; les factures générées restent des brouillons.
+
 ## 10. Phase 4b — rappels de sécurité implémentés
 
 - **Séparation des tâches** : le comptable saisit et décaisse mais n'approuve pas ; la direction approuve mais ne saisit ni ne décaisse ; nul n'approuve sa propre dépense (application + contrainte SQL).

@@ -172,6 +172,10 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 12. État d'implémentation (Phase 4c)
+
+Migrations `0021_rh_paie` (`staff_contracts`, `payroll_runs`, `payroll_lines`) et `0022_abonnements` (`child_subscriptions`, `subscription_billing`). Garde-fous SQL : un seul contrat actif par personne (`active_key`), `net = gross − deductions`, retenues ≤ brut, une paie par antenne et par période, validateur ≠ préparateur, paie validée ⇒ écriture liée, paie payée ⇒ payeur, compte et écriture, un seul abonnement actif par enfant et service, `UNIQUE (subscription_id, period)` pour l'idempotence de la facturation mensuelle. Les salaires sont des données sensibles : accès restreint par permission et antenne, jamais dans le journal d'audit.
+
 ## 11. État d'implémentation (Phase 4b)
 
 Migrations `0019_depenses_tresorerie` (`suppliers`, `expenses`, `expense_payments`, `financial_transfers`, `cash_closings`) et `0020_immuabilite_decaissements` (6 triggers : décaissements, transferts et clôtures en ajout seul ; avec la 4a, 12 triggers attendus par `accounting:verify`). Garde-fous SQL : `ck_exp_four_eyes` (approbateur ≠ demandeur), `paid_total <= amount`, dépense approuvée ⇒ écriture liée, `from_account_id <> to_account_id`, écart de caisse ⇒ explication d'au moins 5 caractères, une clôture par caisse et par jour. Les dépenses ne sont jamais supprimées ; une dépense approuvée ne se modifie pas.
