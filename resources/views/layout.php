@@ -37,6 +37,8 @@
         <?php if ($v->can('hr.view') || $v->can('payroll.prepare') || $v->can('payroll.validate') || $v->can('payroll.pay')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/hr') ?>" href="/hr/contracts">Personnel et paie</a></li><?php endif; ?>
         <?php if ($v->can('subscriptions.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/operations') ?>" href="/operations/subscriptions">Transport et cantine</a></li><?php endif; ?>
         <?php if ($v->can('acct.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/accounting') ?>" href="/finance/accounting/entries">Comptabilité</a></li><?php endif; ?>
+        <?php if ($v->can('portal.requests.handle')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/portal-admin/requests') ?>" href="/portal-admin/requests">Demandes parents</a></li><?php endif; ?>
+        <?php if ($v->can('portal.messages.staff')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/portal-admin/messages') ?>" href="/portal-admin/messages">Messages parents</a></li><?php endif; ?>
         <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
         <?php if ($v->can('admin.users.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/users') ?>" href="/admin/users">Utilisateurs</a></li><?php endif; ?>

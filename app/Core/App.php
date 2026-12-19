@@ -28,6 +28,12 @@ use App\Services\BillingService;
 use App\Services\PaymentService;
 use App\Services\ExpenseService;
 use App\Services\PayrollService;
+use App\Services\Portal\InvitationService;
+use App\Services\Portal\MessagingService;
+use App\Services\Portal\NotificationService;
+use App\Services\Portal\PortalAccess;
+use App\Services\Portal\PortalRequestService;
+use App\Services\Portal\PortalService;
 use App\Services\SubscriptionService;
 use App\Services\TreasuryService;
 use App\Services\FinanceReportService;
@@ -147,6 +153,15 @@ final class App
         $def(FinanceReportService::class, static fn ($c) => new FinanceReportService($c->get(Database::class)));
         $def(PayrollService::class, static fn ($c) => new PayrollService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
         $def(SubscriptionService::class, static fn ($c) => new SubscriptionService($c->get(Database::class), $c->get(BillingService::class), $c->get(AuditLogger::class)));
+        $def(PortalAccess::class, static fn ($c) => new PortalAccess($c->get(Database::class)));
+        $def(NotificationService::class, static fn ($c) => new NotificationService($c->get(Database::class), $c->get(Mailer::class), (string) Env::get('APP_URL', 'http://localhost:8000')));
+        $def(PortalService::class, static fn ($c) => new PortalService($c->get(Database::class), $c->get(Crypto::class), $c->get(DocumentService::class)));
+        $def(InvitationService::class, static fn ($c) => new InvitationService(
+            $c->get(Database::class), $c->get(ChildRepository::class), $c->get(UserRepository::class), $c->get(PasswordHasher::class), $c->get(PasswordPolicy::class),
+            $c->get(Mailer::class), $c->get(AuditLogger::class), (string) Env::get('APP_URL', 'http://localhost:8000')
+        ));
+        $def(MessagingService::class, static fn ($c) => new MessagingService($c->get(Database::class), $c->get(Crypto::class), $c->get(PortalAccess::class), $c->get(NotificationService::class), $c->get(AuditLogger::class)));
+        $def(PortalRequestService::class, static fn ($c) => new PortalRequestService($c->get(Database::class), $c->get(Crypto::class), $c->get(NotificationService::class), $c->get(AuditLogger::class)));
         $def(LeaveService::class, static fn ($c) => new LeaveService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AuditLogger::class)));
         $def(AppointmentService::class, static fn ($c) => new AppointmentService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(PlanningGuard::class), $c->get(AuditLogger::class)));
         $def(AttendanceService::class, static fn ($c) => new AttendanceService($c->get(Database::class), $c->get(AuditLogger::class)));
@@ -196,6 +211,11 @@ final class App
                 }
                 $view->actor = $request->attr('actor');
                 $view->user = $request->attr('user');
+            } elseif ($mw === 'portal') { // espace parent : comptes GUARDIAN rattachés à un responsable légal uniquement
+                $u = $request->attr('user');
+                if ($u === null || $u['user_type'] !== 'GUARDIAN' || $this->c->get(PortalAccess::class)->guardianOf((int) $u['id']) === null) {
+                    throw HttpException::forbidden();
+                }
             } elseif (str_starts_with($mw, 'perm:')) {
                 $actor = $request->attr('actor');
                 $ok = false;

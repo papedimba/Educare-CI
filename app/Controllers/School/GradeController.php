@@ -95,6 +95,14 @@ final class GradeController extends BaseController
     public function publishReport(Request $r): Response
     {
         $publish = $r->str('publish') === '1';
-        return $this->act($r, fn ($p) => $this->svc()->setPublished($this->actor($r), $r->params['uuid'], $r->params['item'], $p, $publish, $r->str('reason'), $r), $publish ? 'Bulletin publié aux parents (acte journalisé).' : 'Publication retirée.');
+        return $this->act($r, function ($p) use ($r, $publish): void {
+            $this->svc()->setPublished($this->actor($r), $r->params['uuid'], $r->params['item'], $p, $publish, $r->str('reason'), $r);
+            if ($publish) {
+                $c = $this->c->get(\App\Core\Database::class)->one('SELECT c.id, c.uuid FROM report_cards rc JOIN children c ON c.id = rc.child_id WHERE rc.uuid = ?', [$r->params['item']]);
+                if ($c !== null) {
+                    $this->c->get(\App\Services\Portal\NotificationService::class)->notifyGuardiansOfChild((int) $c['id'], 'Nouveau bulletin disponible', 'Un bulletin a été publié dans votre espace parent.', '/portal/children/' . $c['uuid'] . '/reportcards', 'portal.documents.view');
+                }
+            }
+        }, $publish ? 'Bulletin publié aux parents (acte journalisé).' : 'Publication retirée.');
     }
 }

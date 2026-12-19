@@ -30,6 +30,9 @@ use App\Controllers\Hr\ContractController;
 use App\Controllers\Hr\PayrollController;
 use App\Controllers\Operations\SubscriptionController;
 use App\Controllers\Finance\TreasuryController;
+use App\Controllers\Portal\ActivationController;
+use App\Controllers\Portal\PortalController;
+use App\Controllers\Portal\StaffPortalController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -43,6 +46,9 @@ return static function (Router $r): void {
     $r->post('/password/forgot', [AuthController::class, 'forgot']);
     $r->get('/password/reset/{token}', [AuthController::class, 'showReset']);
     $r->post('/password/reset/{token}', [AuthController::class, 'reset']);
+
+    $r->get('/portal/activate/{token}', [ActivationController::class, 'show']);
+    $r->post('/portal/activate/{token}', [ActivationController::class, 'activate']);
 
     // Authentifié
     $r->get('/', [DashboardController::class, 'index'], ['auth']);
@@ -231,4 +237,34 @@ return static function (Router $r): void {
     $r->post('/admin/ref/{entity}/{uuid}', [ReferenceController::class, 'update'], ['auth', 'perm:admin.reference.update']);
 
     $r->get('/admin/audit', [AuditController::class, 'index'], ['auth', 'perm:audit.logs.view']);
+
+    // Portail parents (Phase 5) — comptes GUARDIAN uniquement ; lien actif + droit vérifiés dans PortalAccess
+    $p = ['auth', 'portal'];
+    $r->get('/portal', [PortalController::class, 'home'], $p);
+    $r->post('/portal/notifications/read', [PortalController::class, 'readNotifications'], $p);
+    $r->get('/portal/dl/{item}', [PortalController::class, 'download'], $p);
+    $r->get('/portal/children/{uuid}', [PortalController::class, 'child'], $p);
+    $r->get('/portal/children/{uuid}/attendance', [PortalController::class, 'attendance'], $p);
+    $r->get('/portal/children/{uuid}/appointments', [PortalController::class, 'appointments'], $p);
+    $r->get('/portal/children/{uuid}/followups', [PortalController::class, 'followups'], $p);
+    $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
+    $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
+    $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);
+    $r->get('/portal/children/{uuid}/invoices', [PortalController::class, 'invoices'], $p);
+    $r->get('/portal/children/{uuid}/requests', [PortalController::class, 'requests'], $p);
+    $r->post('/portal/children/{uuid}/requests', [PortalController::class, 'createRequest'], $p);
+    $r->get('/portal/children/{uuid}/messages', [PortalController::class, 'messages'], $p);
+    $r->post('/portal/children/{uuid}/messages', [PortalController::class, 'openThread'], $p);
+    $r->get('/portal/children/{uuid}/messages/{item}', [PortalController::class, 'thread'], $p);
+    $r->post('/portal/children/{uuid}/messages/{item}', [PortalController::class, 'reply'], $p);
+
+    // Côté établissement
+    $r->post('/children/{uuid}/guardians/{item}/invite', [StaffPortalController::class, 'invite'], ['auth', 'perm:portal.invite']);
+    $r->get('/portal-admin/requests', [StaffPortalController::class, 'requests'], ['auth', 'perm:portal.requests.handle']);
+    $r->get('/portal-admin/requests/{item}', [StaffPortalController::class, 'showRequest'], ['auth', 'perm:portal.requests.handle']);
+    $r->post('/portal-admin/requests/{item}', [StaffPortalController::class, 'handleRequest'], ['auth', 'perm:portal.requests.handle']);
+    $r->get('/portal-admin/messages', [StaffPortalController::class, 'inbox'], ['auth', 'perm:portal.messages.staff']);
+    $r->get('/portal-admin/messages/{item}', [StaffPortalController::class, 'thread'], ['auth', 'perm:portal.messages.staff']);
+    $r->post('/portal-admin/messages/{item}/reply', [StaffPortalController::class, 'reply'], ['auth', 'perm:portal.messages.staff']);
+    $r->post('/portal-admin/messages/{item}/close', [StaffPortalController::class, 'close'], ['auth', 'perm:portal.messages.staff']);
 };

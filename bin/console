@@ -104,6 +104,10 @@ switch ($cmd) {
         }
         exit($ok ? 0 : 1);
 
+    case 'notifications:send':
+        $res = $boot()->c->get(\App\Services\Portal\NotificationService::class)->processQueue(100);
+        echo "Notifications e-mail : {$res['sent']} envoyée(s), {$res['retry']} à réessayer, {$res['failed']} en échec définitif.\n";
+        break;
     case 'accounting:verify':
         $issues = $boot()->c->get(\App\Services\AccountingService::class)->verify();
         foreach ($issues as $i) {
@@ -114,5 +118,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | health:check\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | health:check\n";
 }

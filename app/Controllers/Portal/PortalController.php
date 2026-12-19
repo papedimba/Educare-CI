@@ -1,0 +1,197 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Portal;
+
+use App\Controllers\BaseController;
+use App\Core\Request;
+use App\Core\Response;
+use App\Exceptions\ValidationException;
+use App\Services\Portal\MessagingService;
+use App\Services\Portal\NotificationService;
+use App\Services\Portal\PortalAccess;
+use App\Services\Portal\PortalRequestService;
+use App\Services\Portal\PortalService;
+
+/** Espace parent. Chaque action passe par PortalAccess::link() (lien actif + droit) avant toute lecture. */
+final class PortalController extends BaseController
+{
+    private function uid(Request $r): int
+    {
+        return (int) $this->user($r)['id'];
+    }
+
+    private function link(Request $r, ?string $perm = null): array
+    {
+        return $this->c->get(PortalAccess::class)->link($this->uid($r), $r->params['uuid'], $perm);
+    }
+
+    private function page(string $tpl, string $title, array $link, array $data = [], int $status = 200): Response
+    {
+        return $this->view('portal/' . $tpl, $data + ['title' => $title, 'link' => $link], $status, 'layout_portal');
+    }
+
+    public function home(Request $r): Response
+    {
+        $n = $this->c->get(NotificationService::class);
+        return $this->view('portal/home', [
+            'title' => 'Mon espace parent', 'children' => $this->c->get(PortalAccess::class)->children($this->uid($r)),
+            'notifications' => $n->inbox($this->uid($r), 10), 'unread' => $n->unreadCount($this->uid($r)), 'mfa' => (int) $this->user($r)['mfa_enabled'] === 1,
+        ], 200, 'layout_portal');
+    }
+
+    public function readNotifications(Request $r): Response
+    {
+        $this->c->get(NotificationService::class)->markAllRead($this->uid($r));
+        return $this->redirect('/portal');
+    }
+
+    public function child(Request $r): Response
+    {
+        $link = $this->link($r);
+        return $this->page('child', $link['first_name'] . ' ' . $link['last_name'], $link, ['summary' => $this->c->get(PortalService::class)->summary($link + ['guardian' => $link['guardian']])]);
+    }
+
+    public function attendance(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.attendance.view');
+        return $this->page('attendance', 'Présences et absences', $link, ['rows' => $this->c->get(PortalService::class)->attendance($link)]);
+    }
+
+    public function appointments(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.appointments.view');
+        return $this->page('appointments', 'Rendez-vous', $link, ['rows' => $this->c->get(PortalService::class)->appointments($link)]);
+    }
+
+    public function followups(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.followups.view');
+        return $this->page('followups', 'Suivis partagés', $link, ['rows' => $this->c->get(PortalService::class)->followups($link, $this->uid($r), $r)]);
+    }
+
+    public function reportCards(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.documents.view');
+        return $this->page('reportcards', 'Bulletins', $link, ['rows' => $this->c->get(PortalService::class)->reportCards($link, $this->uid($r), $r)]);
+    }
+
+    public function documents(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.documents.view');
+        return $this->page('documents', 'Documents partagés', $link, ['rows' => $this->c->get(PortalService::class)->documents($link)]);
+    }
+
+    /** Délivre un lien signé (5 min) après revérification du droit. */
+    public function documentLink(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.documents.view');
+        $svc = $this->c->get(PortalService::class);
+        $doc = $svc->sharedDocument($link, $r->params['item']);
+        return $this->redirect($svc->signedDocumentPath($this->uid($r), (string) $doc['uuid']));
+    }
+
+    /** Livraison : signature valide, utilisateur lié, ET droit revérifié. */
+    public function download(Request $r): Response
+    {
+        $svc = $this->c->get(PortalService::class);
+        $docUuid = $r->params['item'];
+        $exp = (int) ($r->query['e'] ?? 0);
+        $sig = (string) ($r->query['s'] ?? '');
+        if (!$svc->verifySignature($this->uid($r), $docUuid, $exp, $sig)) {
+            throw \App\Exceptions\HttpException::forbidden();
+        }
+        $link = $svc->linkForDocument($this->c->get(PortalAccess::class), $this->uid($r), $docUuid);
+        $doc = $svc->sharedDocument($link, $docUuid);
+        $d = $svc->readDocument($link, $doc, $this->uid($r), $r);
+        $name = (string) $d['meta']['original_name'];
+        $ascii = preg_replace('/[^A-Za-z0-9._-]/', '_', $name) ?: 'document';
+        return new Response(200, $d['bytes'], [
+            'Content-Type' => $d['meta']['mime'], 'Content-Length' => (string) strlen($d['bytes']), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store',
+            'Content-Disposition' => 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name),
+        ]);
+    }
+
+    public function invoices(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.invoices.view');
+        $svc = $this->c->get(PortalService::class);
+        return $this->page('invoices', 'Factures et reçus', $link, ['invoices' => $svc->invoices($link), 'receipts' => $svc->receipts($link)]);
+    }
+
+    // ---- demandes ----
+
+    public function requests(Request $r): Response
+    {
+        $link = $this->link($r);
+        return $this->page('requests', 'Mes demandes', $link, $this->requestData($link, [], []));
+    }
+
+    public function createRequest(Request $r): Response
+    {
+        $link = $this->link($r);
+        try {
+            $this->c->get(PortalRequestService::class)->create($link, $this->uid($r), $r->post, $r);
+            $this->flash('success', 'Votre demande a été transmise à l\'établissement.');
+            return $this->redirect('/portal/children/' . $link['uuid'] . '/requests');
+        } catch (ValidationException $e) {
+            return $this->page('requests', 'Mes demandes', $link, $this->requestData($link, $e->errors, $r->post), 422);
+        }
+    }
+
+    private function requestData(array $link, array $errors, array $input): array
+    {
+        $kinds = [];
+        foreach (PortalRequestService::KINDS as $k => $label) {
+            if (!empty($link['perms'][PortalRequestService::permissionFor($k)])) {
+                $kinds[$k] = $label;
+            }
+        }
+        return ['rows' => $this->c->get(PortalRequestService::class)->listFor($link), 'kinds' => $kinds, 'errors' => $errors, 'input' => $input, 'statuses' => PortalRequestService::STATUSES];
+    }
+
+    // ---- messagerie ----
+
+    public function messages(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.messages.use');
+        return $this->page('messages', 'Messagerie', $link, ['threads' => $this->c->get(MessagingService::class)->threadsFor($link), 'services' => MessagingService::SERVICES, 'errors' => [], 'input' => []]);
+    }
+
+    public function openThread(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.messages.use');
+        $svc = $this->c->get(MessagingService::class);
+        try {
+            $uuid = $svc->open($link, $this->uid($r), $r->post, $r);
+            return $this->redirect('/portal/children/' . $link['uuid'] . '/messages/' . $uuid);
+        } catch (ValidationException $e) {
+            return $this->page('messages', 'Messagerie', $link, ['threads' => $svc->threadsFor($link), 'services' => MessagingService::SERVICES, 'errors' => $e->errors, 'input' => $r->post], 422);
+        }
+    }
+
+    public function thread(Request $r): Response
+    {
+        $svc = $this->c->get(MessagingService::class);
+        $t = $svc->threadForGuardian($this->uid($r), $r->params['item']);
+        if ($t['child_uuid'] !== $r->params['uuid']) {
+            throw \App\Exceptions\HttpException::notFound();
+        }
+        return $this->page('thread', $t['subject'], $t['link'], ['thread' => $t, 'messages' => $svc->messages($t, 'GUARDIAN'), 'services' => MessagingService::SERVICES, 'errors' => []]);
+    }
+
+    public function reply(Request $r): Response
+    {
+        $svc = $this->c->get(MessagingService::class);
+        $t = $svc->threadForGuardian($this->uid($r), $r->params['item']);
+        if ($t['child_uuid'] !== $r->params['uuid']) {
+            throw \App\Exceptions\HttpException::notFound();
+        }
+        try {
+            $svc->reply($t, $this->uid($r), (string) ($r->post['body'] ?? ''), $r);
+        } catch (ValidationException $e) {
+            $this->flash('danger', (string) (array_values($e->errors)[0] ?? 'Message invalide.'));
+        }
+        return $this->redirect('/portal/children/' . $t['child_uuid'] . '/messages/' . $t['uuid']);
+    }
+}

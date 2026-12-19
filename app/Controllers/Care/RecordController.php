@@ -147,7 +147,12 @@ final class RecordController extends CareController
     public function share(Request $r): Response
     {
         $share = $r->str('share') === '1';
-        return $this->act($r, fn ($a, $c) => $this->c->get(ClinicalService::class)->setParentSharing($a, $c, $r->params['item'], $share, $r->str('reason'), $r), $share ? 'Écrit partagé aux parents (acte journalisé).' : 'Partage retiré.');
+        return $this->act($r, function ($a, $c) use ($r, $share): void {
+            $this->c->get(ClinicalService::class)->setParentSharing($a, $c, $r->params['item'], $share, $r->str('reason'), $r);
+            if ($share) { // notification générique : jamais le contenu
+                $this->c->get(\App\Services\Portal\NotificationService::class)->notifyGuardiansOfChild((int) $c['id'], 'Nouveau suivi partagé', 'L\'établissement a partagé un nouveau suivi dans votre espace parent.', '/portal/children/' . $c['uuid'] . '/followups', 'portal.followups.view');
+            }
+        }, $share ? 'Écrit partagé aux parents (acte journalisé).' : 'Partage retiré.');
     }
 
     /** Dossier médical : motif obligatoire (POST pour qu'il ne reste ni dans l'URL ni dans l'historique du navigateur). */

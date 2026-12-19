@@ -80,6 +80,9 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(sub
         <?php if ($canGUpdate && $g['valid_to'] === null): ?>
         <div class="d-flex flex-wrap gap-2 mt-2 no-print">
           <a class="btn btn-sm btn-outline-secondary" href="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>">Modifier / droits</a>
+          <?php if ($v->can('portal.invite') && empty($g['user_id']) && !empty($g['email'])): ?>
+          <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/invite" class="m-0" data-confirm="Envoyer une invitation au portail à cette adresse e-mail ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-primary" type="submit">Inviter au portail</button></form>
+          <?php elseif (!empty($g['user_id'])): ?><span class="badge text-bg-success align-self-center">Compte portail actif</span><?php endif; ?>
           <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/end" class="d-flex gap-2" data-confirm="Clore ce lien ?"><?= $v->csrfField() ?>
             <input class="form-control form-control-sm" name="reason" placeholder="Motif de clôture" required maxlength="255" aria-label="Motif de clôture"><button class="btn btn-sm btn-outline-danger" type="submit">Clore</button></form>
         </div>

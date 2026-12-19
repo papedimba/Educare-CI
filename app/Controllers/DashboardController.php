@@ -14,6 +14,9 @@ final class DashboardController extends BaseController
 {
     public function index(Request $r): Response
     {
+        if (($this->user($r)['user_type'] ?? 'STAFF') === 'GUARDIAN') {
+            return $this->redirect('/portal');
+        }
         $actor = $this->actor($r);
         $stats = [];
         if ($actor->can('admin.antennes.view')) {
