@@ -58,9 +58,25 @@ final class BaseSeeder
         'attendance.view' => ['Voir les présences scolaires', 0],
         'attendance.take' => ['Faire l\'appel', 0],
         'attendance.manage_all' => ['Faire l\'appel pour toute classe du périmètre', 0],
+        // Phase 3b — modèles d'évaluation, scolaire, rendez-vous, congés
+        'assessment.templates.manage' => ['Créer/versionner les modèles d\'évaluation', 0],
+        'timetable.view' => ['Voir les emplois du temps', 0],
+        'timetable.manage' => ['Gérer emplois du temps et affectation du personnel aux classes', 0],
+        'school.view' => ['Voir notes et bulletins de ses classes/groupes', 1],
+        'school.read_all' => ['Voir notes et bulletins de toutes les classes du périmètre', 1],
+        'school.grade' => ['Saisir notes et appréciations de ses classes/groupes', 0],
+        'school.grade_all' => ['Saisir notes et appréciations de toute classe du périmètre', 0],
+        'school.report.validate' => ['Valider un bulletin', 1],
+        'school.report.publish' => ['Publier un bulletin validé aux parents (acte journalisé)', 1],
+        'appointments.view' => ['Voir ses rendez-vous', 0],
+        'appointments.manage' => ['Planifier/annuler les rendez-vous du périmètre', 0],
+        'leaves.request' => ['Demander un congé / une absence', 0],
+        'leaves.manage' => ['Décider les congés et organiser les remplacements', 0],
     ];
 
     private const BASIC = ['dashboard.view'];
+
+    private const STAFF_PLAIN = ['appointments.view', 'leaves.request'];
 
     private const THERAPIST = [
         'clinical.view', 'clinical.assess', 'clinical.create', 'clinical.share', 'clinical.breakglass',
@@ -154,6 +170,27 @@ final class BaseSeeder
                 'orthophoniste' => self::THERAPIST, 'psychomotricien' => self::THERAPIST,
                 'ergotherapeute' => self::THERAPIST, 'kinesitherapeute' => self::THERAPIST,
                 'infirmier' => ['clinical.view', 'clinical.medical.view', 'clinical.medical.write', 'clinical.breakglass', 'sessions.view', 'attendance.view'],
+            ],
+            // Phase 3b. Notes/bulletins : lecture globale réservée à la direction pédagogique ; le secrétariat n'y accède pas.
+            4 => [
+                'directeur_general' => ['school.read_all', 'appointments.view', 'leaves.request', 'timetable.view'],
+                'directeur_antenne' => [
+                    'timetable.view', 'timetable.manage', 'school.read_all', 'school.grade_all', 'school.report.validate', 'school.report.publish',
+                    'appointments.view', 'appointments.manage', 'leaves.request', 'leaves.manage',
+                ],
+                'administrateur' => ['timetable.view', 'timetable.manage', 'appointments.view', 'appointments.manage', 'leaves.request', 'leaves.manage'],
+                'secretaire' => ['timetable.view', 'timetable.manage', 'appointments.view', 'appointments.manage', 'leaves.request'],
+                'responsable_pedagogique' => [
+                    'assessment.templates.manage', 'timetable.view', 'timetable.manage', 'school.read_all', 'school.grade_all', 'school.report.validate',
+                    'school.report.publish', 'appointments.view', 'appointments.manage', 'leaves.request', 'leaves.manage',
+                ],
+                'enseignant' => ['timetable.view', 'school.view', 'school.grade', 'appointments.view', 'leaves.request'],
+                'educateur_specialise' => ['timetable.view', 'school.view', 'appointments.view', 'leaves.request'],
+                'psychologue' => ['assessment.templates.manage', 'appointments.view', 'leaves.request'],
+                'orthophoniste' => self::STAFF_PLAIN, 'psychomotricien' => self::STAFF_PLAIN, 'ergotherapeute' => self::STAFF_PLAIN,
+                'kinesitherapeute' => self::STAFF_PLAIN, 'infirmier' => self::STAFF_PLAIN,
+                'comptable' => ['leaves.request'], 'caissier' => ['leaves.request'],
+                'responsable_transport' => ['leaves.request'], 'responsable_restauration' => ['leaves.request'],
             ],
         ];
     }

@@ -27,6 +27,7 @@ final class TherapyService
         private readonly AccessControl $access,
         private readonly ClinicalAccess $clinical,
         private readonly AuditLogger $audit,
+        private readonly PlanningGuard $guard,
     ) {
     }
 
@@ -131,7 +132,7 @@ final class TherapyService
             foreach ($children as $c) {
                 $this->db->one('SELECT id FROM children WHERE id = ? FOR UPDATE', [$c['id']]);
             }
-            $this->assertNoConflict((int) $therapist['id'], $room === null ? null : (int) $room['id'], array_map(static fn ($c) => (int) $c['id'], $children), $start, $end, null);
+            $this->guard->assertFree([(int) $therapist['id']], $room === null ? null : (int) $room['id'], array_map(static fn ($c) => (int) $c['id'], $children), $start, $end);
             $now = gmdate('Y-m-d H:i:s');
             $sid = $this->db->insert('therapy_sessions', [
                 'uuid' => $uuid, 'antenne_id' => $antenne['id'], 'room_id' => $room['id'] ?? null, 'therapist_id' => $therapist['id'], 'specialty' => $specialty,
@@ -143,26 +144,6 @@ final class TherapyService
             $this->audit->log('session.scheduled', $actor->id, 'therapy_session', $uuid, null, ['therapist' => $therapist['uuid'], 'starts_at' => $start, 'children' => count($children)], (int) $antenne['id'], $request);
         });
         return $uuid;
-    }
-
-    /** @param list<int> $childIds */
-    private function assertNoConflict(int $therapistId, ?int $roomId, array $childIds, string $start, string $end, ?int $excludeId): void
-    {
-        $ex = $excludeId ?? 0;
-        $overlap = "s.status <> 'ANNULEE' AND s.starts_at < ? AND s.ends_at > ? AND s.id <> ?";
-        if ((int) $this->db->value("SELECT COUNT(*) FROM therapy_sessions s WHERE s.therapist_id = ? AND $overlap", [$therapistId, $end, $start, $ex]) > 0) {
-            throw new ValidationException(['starts_at' => 'Conflit : le professionnel a déjà une séance sur ce créneau.']);
-        }
-        if ($roomId !== null && (int) $this->db->value("SELECT COUNT(*) FROM therapy_sessions s WHERE s.room_id = ? AND $overlap", [$roomId, $end, $start, $ex]) > 0) {
-            throw new ValidationException(['room' => 'Conflit : la salle est déjà occupée sur ce créneau.']);
-        }
-        $in = implode(',', array_fill(0, count($childIds), '?'));
-        if ((int) $this->db->value(
-            "SELECT COUNT(*) FROM therapy_sessions s JOIN session_participants p ON p.session_id = s.id WHERE p.child_id IN ($in) AND $overlap",
-            array_merge($childIds, [$end, $start, $ex])
-        ) > 0) {
-            throw new ValidationException(['children' => 'Conflit : l\'un des enfants a déjà une séance sur ce créneau.']);
-        }
     }
 
     /** @return array<string,mixed> séance si l'acteur peut la voir, sinon 404 */
@@ -255,6 +236,54 @@ final class TherapyService
             }
             $this->db->update('therapy_sessions', ['status' => 'REALISEE', 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $s['id']]);
             $this->audit->log('session.completed', $actor->id, 'therapy_session', $uuid, null, null, (int) $s['antenne_id'], $request);
+        });
+    }
+
+    /** Remplace le thérapeute d'une séance planifiée (le remplaçant doit être dans l'équipe de chaque enfant). */
+    public function replace(Actor $actor, string $uuid, string $newTherapistUuid, string $reason, Request $request): void
+    {
+        $reason = trim($reason);
+        if ($reason === '' || mb_strlen($reason) > 255) {
+            throw new ValidationException(['reason' => 'Motif obligatoire (255 caractères max).']);
+        }
+        $this->db->transaction(function () use ($actor, $uuid, $newTherapistUuid, $reason, $request): void {
+            $row = $this->db->one('SELECT * FROM therapy_sessions WHERE uuid = ?', [$uuid]);
+            if ($row === null || !$actor->scope->allows((int) $row['antenne_id'])) {
+                throw HttpException::notFound();
+            }
+            if (!$actor->can('leaves.manage') && !$actor->can('sessions.manage')) {
+                throw HttpException::forbidden();
+            }
+            $new = $this->db->one("SELECT * FROM users WHERE uuid = ? AND status = 'ACTIVE' AND user_type = 'STAFF'", [$newTherapistUuid]);
+            if ($new === null || !$this->access->can((int) $new['id'], 'sessions.schedule') || !$this->access->scopeFor((int) $new['id'])->allows((int) $row['antenne_id'])) {
+                throw new ValidationException(['therapist' => 'Remplaçant invalide pour cette antenne.']);
+            }
+            // verrous ordonnés : anciens/nouveaux utilisateurs par id croissant, salle, enfants
+            $ids = [(int) $row['therapist_id'], (int) $new['id']];
+            sort($ids);
+            foreach (array_unique($ids) as $id) {
+                $this->db->one('SELECT id FROM users WHERE id = ? FOR UPDATE', [$id]);
+            }
+            $row = $this->db->one('SELECT * FROM therapy_sessions WHERE id = ? FOR UPDATE', [$row['id']]);
+            if ($row['status'] !== 'PLANIFIEE' || $row['starts_at'] <= gmdate('Y-m-d H:i:s')) {
+                throw new ValidationException(['session' => 'Seule une séance planifiée et à venir peut être remplacée.']);
+            }
+            if ((int) $new['id'] === (int) $row['therapist_id']) {
+                throw new ValidationException(['therapist' => 'Le remplaçant doit être une autre personne.']);
+            }
+            $childIds = array_map('intval', array_column($this->db->all('SELECT child_id FROM session_participants WHERE session_id = ? ORDER BY child_id', [$row['id']]), 'child_id'));
+            foreach ($childIds as $cid) {
+                if (!$this->clinical->isTeamMember((int) $new['id'], $cid)) {
+                    throw new ValidationException(['therapist' => 'Le remplaçant doit faire partie de l\'équipe de suivi de chaque enfant.']);
+                }
+            }
+            $this->guard->assertFree([(int) $new['id']], null, [], $row['starts_at'], $row['ends_at'], ['session' => (int) $row['id']]);
+            $this->db->update('therapy_sessions', ['therapist_id' => $new['id'], 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $row['id']]);
+            $this->db->insert('session_replacements', [
+                'session_id' => $row['id'], 'original_user_id' => $row['therapist_id'], 'replacement_user_id' => $new['id'],
+                'reason' => $reason, 'decided_by' => $actor->id, 'decided_at' => gmdate('Y-m-d H:i:s'),
+            ]);
+            $this->audit->log('session.replaced', $actor->id, 'therapy_session', $uuid, ['therapist_id' => (int) $row['therapist_id']], ['therapist_id' => (int) $new['id']], (int) $row['antenne_id'], $request);
         });
     }
 }

@@ -23,6 +23,8 @@
         <?php if ($v->can('children.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/children') ?>" href="/children">Enfants</a></li><?php endif; ?>
         <?php if ($v->can('clinical.view') || $v->can('clinical.supervise')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/children') ?>" href="/care/children">Suivi</a></li><?php endif; ?>
         <?php if ($v->can('sessions.view') || $v->can('sessions.schedule') || $v->can('sessions.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/sessions') ?>" href="/care/sessions">Séances</a></li><?php endif; ?>
+        <?php if ($v->can('appointments.view') || $v->can('appointments.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/appointments') ?>" href="/planning/appointments">Rendez-vous</a></li><?php endif; ?>
+        <?php if ($v->can('leaves.request') || $v->can('leaves.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/leaves') ?>" href="/planning/leaves">Congés</a></li><?php endif; ?>
         <?php if ($v->can('attendance.view') || $v->can('attendance.take')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school') ?>" href="/school/attendance">Présences</a></li><?php endif; ?>
         <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>

@@ -74,7 +74,7 @@ final class SessionConcurrencyTest extends TestCase
     private function service(Database $db): TherapyService
     {
         $ac = new AccessControl($db);
-        return new TherapyService($db, $ac, new ClinicalAccess($db, new \App\Repositories\ChildRepository($db)), new AuditLogger($db));
+        return new TherapyService($db, $ac, new ClinicalAccess($db, new \App\Repositories\ChildRepository($db)), new AuditLogger($db), new \App\Services\PlanningGuard($db));
     }
 
     /** @return array<string,mixed> */

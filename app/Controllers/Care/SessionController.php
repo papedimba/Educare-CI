@@ -88,6 +88,11 @@ final class SessionController extends BaseController
         return $this->run($r, fn () => $this->c->get(TherapyService::class)->complete($this->actor($r), $r->params['uuid'], $att, $r), 'Séance clôturée. Rédigez le compte rendu depuis le dossier de chaque enfant.');
     }
 
+    public function replace(Request $r): Response
+    {
+        return $this->run($r, fn () => $this->c->get(TherapyService::class)->replace($this->actor($r), $r->params['uuid'], $r->str('therapist'), $r->str('reason'), $r), 'Séance réaffectée.');
+    }
+
     private function run(Request $r, callable $fn, string $ok): Response
     {
         try {

@@ -17,6 +17,8 @@ use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
+use App\Controllers\Planning\AppointmentController;
+use App\Controllers\Planning\LeaveController;
 use App\Core\Router;
 
 return static function (Router $r): void {
@@ -93,6 +95,18 @@ return static function (Router $r): void {
     $r->get('/care/sessions/{uuid}', [SessionController::class, 'show'], ['auth', 'perm:sessions.view|sessions.schedule|sessions.manage']);
     $r->post('/care/sessions/{uuid}/cancel', [SessionController::class, 'cancel'], ['auth', 'perm:sessions.schedule|sessions.manage']);
     $r->post('/care/sessions/{uuid}/complete', [SessionController::class, 'complete'], ['auth', 'perm:sessions.schedule|sessions.manage']);
+    $r->post('/care/sessions/{uuid}/replace', [SessionController::class, 'replace'], ['auth', 'perm:leaves.manage|sessions.manage']);
+    $r->get('/planning/appointments', [AppointmentController::class, 'index'], ['auth', 'perm:appointments.view|appointments.manage']);
+    $r->get('/planning/appointments/new', [AppointmentController::class, 'create'], ['auth', 'perm:appointments.manage']);
+    $r->post('/planning/appointments', [AppointmentController::class, 'store'], ['auth', 'perm:appointments.manage']);
+    $r->get('/planning/appointments/{uuid}', [AppointmentController::class, 'show'], ['auth', 'perm:appointments.view|appointments.manage']);
+    $r->post('/planning/appointments/{uuid}/cancel', [AppointmentController::class, 'cancel'], ['auth', 'perm:appointments.view|appointments.manage']);
+    $r->get('/planning/leaves', [LeaveController::class, 'index'], ['auth', 'perm:leaves.request|leaves.manage']);
+    $r->post('/planning/leaves', [LeaveController::class, 'store'], ['auth', 'perm:leaves.request']);
+    $r->get('/planning/leaves/{uuid}', [LeaveController::class, 'show'], ['auth', 'perm:leaves.request|leaves.manage']);
+    $r->post('/planning/leaves/{uuid}/approve', [LeaveController::class, 'approve'], ['auth', 'perm:leaves.manage']);
+    $r->post('/planning/leaves/{uuid}/refuse', [LeaveController::class, 'refuse'], ['auth', 'perm:leaves.manage']);
+    $r->post('/planning/leaves/{uuid}/cancel', [LeaveController::class, 'cancel'], ['auth', 'perm:leaves.request']);
     $r->get('/school/attendance', [AttendanceController::class, 'index'], ['auth', 'perm:attendance.view|attendance.take']);
     $r->post('/school/attendance', [AttendanceController::class, 'save'], ['auth', 'perm:attendance.take']);
 
