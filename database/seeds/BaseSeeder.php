@@ -72,6 +72,21 @@ final class BaseSeeder
         'appointments.manage' => ['Planifier/annuler les rendez-vous du périmètre', 0],
         'leaves.request' => ['Demander un congé / une absence', 0],
         'leaves.manage' => ['Décider les congés et organiser les remplacements', 0],
+        // Phase 4a — finance et comptabilité
+        'billing.view' => ['Voir factures, avoirs et payeurs', 1],
+        'billing.manage' => ['Créer et émettre des factures, gérer les payeurs', 1],
+        'billing.credit' => ['Émettre des avoirs', 1],
+        'catalog.manage' => ['Gérer catalogue de services et tarifs', 1],
+        'payments.view' => ['Voir les encaissements', 1],
+        'payments.receive' => ['Enregistrer et affecter des encaissements', 1],
+        'payments.refund.request' => ['Demander un remboursement', 1],
+        'payments.refund.approve' => ['Approuver un remboursement (jamais le sien)', 1],
+        'treasury.manage' => ['Gérer les comptes financiers (caisse, banque, Mobile Money)', 1],
+        'acct.view' => ['Consulter écritures, grand livre et balance', 1],
+        'acct.post_manual' => ['Saisir des écritures manuelles (OD)', 1],
+        'acct.reverse' => ['Contrepasser une écriture manuelle', 1],
+        'acct.manage' => ['Gérer exercices et plan comptable', 1],
+        'acct.close' => ['Clôturer une période comptable', 1],
     ];
 
     private const BASIC = ['dashboard.view'];
@@ -192,6 +207,17 @@ final class BaseSeeder
                 'comptable' => ['leaves.request'], 'caissier' => ['leaves.request'],
                 'responsable_transport' => ['leaves.request'], 'responsable_restauration' => ['leaves.request'],
             ],
+            // Phase 4a. Séparation des tâches : celui qui demande un remboursement ne l'approuve pas ; la clôture revient au DG.
+            5 => [
+                'comptable' => [
+                    'billing.view', 'billing.manage', 'billing.credit', 'catalog.manage', 'payments.view', 'payments.receive', 'payments.refund.request',
+                    'treasury.manage', 'acct.view', 'acct.post_manual', 'acct.reverse', 'acct.manage',
+                ],
+                'caissier' => ['billing.view', 'payments.view', 'payments.receive'],
+                'directeur_antenne' => ['billing.view', 'payments.view', 'payments.refund.approve', 'acct.view'],
+                'directeur_general' => ['billing.view', 'payments.view', 'payments.refund.approve', 'acct.view', 'acct.close'],
+                'administrateur' => ['billing.view'],
+            ],
         ];
     }
 
@@ -225,12 +251,44 @@ final class BaseSeeder
                     ]);
                 }
             }
-            $this->applyGrants($now);
+            $this->seedAccounting($now);
+        $this->applyGrants($now);
             // super_admin : toujours toutes les permissions (rôle verrouillé)
             $this->db->execute(
                 "INSERT IGNORE INTO role_permissions (role_id, permission_id) SELECT r.id, p.id FROM roles r CROSS JOIN permissions p WHERE r.code = 'super_admin'"
             );
         });
+    }
+
+    /** Référentiel comptable SIMPLIFIÉ, marqué « à valider » par un expert-comptable (open-questions B3). Idempotent. */
+    private function seedAccounting(string $now): void
+    {
+        $ref = 'SYSCOHADA-REV-SIMPLIFIE-A-VALIDER';
+        $accounts = [
+            ['101', 'Fonds propres / capital (à adapter au statut juridique)', 1, 'BILAN', 1], ['121', 'Report à nouveau créditeur', 1, 'BILAN', 1],
+            ['131', 'Résultat net : excédent', 1, 'BILAN', 0], ['139', 'Résultat net : déficit', 1, 'BILAN', 0],
+            ['401', 'Fournisseurs', 4, 'TIERS', 1], ['411', 'Clients (payeurs)', 4, 'TIERS', 0], ['419', 'Clients créditeurs, avances et acomptes', 4, 'TIERS', 0],
+            ['421', 'Personnel, rémunérations dues', 4, 'TIERS', 1], ['431', 'Sécurité sociale', 4, 'TIERS', 1], ['471', 'Compte d\'attente', 4, 'TIERS', 1],
+            ['521', 'Banques', 5, 'TRESORERIE', 0], ['571', 'Caisse', 5, 'TRESORERIE', 0], ['572', 'Mobile Money (compte à valider)', 5, 'TRESORERIE', 0],
+            ['604', 'Achats de fournitures consommables', 6, 'GESTION', 1], ['605', 'Autres achats', 6, 'GESTION', 1], ['622', 'Locations et charges locatives', 6, 'GESTION', 1], ['661', 'Rémunérations du personnel', 6, 'GESTION', 1],
+            ['7061', 'Droits d\'inscription', 7, 'GESTION', 0], ['7062', 'Scolarité et mensualités', 7, 'GESTION', 0], ['7063', 'Thérapies et accompagnement', 7, 'GESTION', 0],
+            ['7064', 'Restauration', 7, 'GESTION', 0], ['7065', 'Transport', 7, 'GESTION', 0], ['7066', 'Activités', 7, 'GESTION', 0],
+        ];
+        foreach ($accounts as [$code, $label, $class, $type, $manual]) {
+            $this->db->execute(
+                'INSERT IGNORE INTO accounts (code, label, class, type, is_active, allow_manual_posting, referentiel_version, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)',
+                [$code, $label, $class, $type, $manual, $ref, $now]
+            );
+        }
+        foreach ([['VT', 'Journal des ventes', 'VT'], ['CA', 'Journal de caisse', 'CA'], ['BQ', 'Journal de banque et Mobile Money', 'BQ'], ['OD', 'Opérations diverses', 'OD'], ['AN', 'À-nouveaux', 'AN']] as [$c, $l, $k]) {
+            $this->db->execute('INSERT IGNORE INTO journals (code, label, kind) VALUES (?, ?, ?)', [$c, $l, $k]);
+        }
+        foreach (['RECEIVABLE' => '411', 'ADVANCES' => '419', 'SUSPENSE' => '471'] as $role => $code) {
+            $this->db->execute('INSERT IGNORE INTO posting_accounts (role_code, account_id) SELECT ?, id FROM accounts WHERE code = ?', [$role, $code]);
+        }
+        if ($this->db->one("SELECT 1 FROM settings WHERE antenne_id IS NULL AND setting_key = 'accounting.referential_validated'") === null) {
+            $this->db->insert('settings', ['antenne_id' => null, 'setting_key' => 'accounting.referential_validated', 'setting_value' => '0', 'updated_at' => $now]);
+        }
     }
 
     private function applyGrants(string $now): void

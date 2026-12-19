@@ -104,6 +104,15 @@ switch ($cmd) {
         }
         exit($ok ? 0 : 1);
 
+    case 'accounting:verify':
+        $issues = $boot()->c->get(\App\Services\AccountingService::class)->verify();
+        foreach ($issues as $i) {
+            echo ($i !== '' && str_starts_with($i, 'AVERTISSEMENT') ? '[AVERT] ' : '[KO] ') . $i . "\n";
+        }
+        $errors = array_filter($issues, static fn (string $i): bool => !str_starts_with($i, 'AVERTISSEMENT'));
+        echo $issues === [] ? "[OK] Comptabilité cohérente.\n" : '';
+        exit($errors === [] ? 0 : 1);
+
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | health:check\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | health:check\n";
 }
