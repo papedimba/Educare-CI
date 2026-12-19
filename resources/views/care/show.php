@@ -2,7 +2,8 @@
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <a class="btn btn-link ps-0" href="/care/children">← Mes enfants</a>
   <?php if ($mode !== 'team'): ?><span class="badge text-bg-warning align-self-center"><?= $mode === 'supervise' ? 'Supervision — lecture seule' : 'Accès exceptionnel — lecture seule' ?></span><?php endif; ?>
-  <a class="btn btn-outline-secondary ms-auto" href="<?= e($base) ?>/ppa">PPA</a>
+  <a class="btn btn-outline-secondary ms-auto" href="<?= e($base) ?>/timeline">Chronologie</a>
+  <a class="btn btn-outline-secondary" href="<?= e($base) ?>/ppa">PPA</a>
 </div>
 <div class="row g-3">
   <div class="col-lg-6"><div class="card"><div class="card-body">

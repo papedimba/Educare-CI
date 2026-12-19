@@ -23,6 +23,7 @@ use App\Services\ClinicalService;
 use App\Services\PpaService;
 use App\Services\TherapyService;
 use App\Services\PlanningGuard;
+use App\Services\FollowUpService;
 use App\Services\TimetableService;
 use App\Services\SchoolService;
 use App\Services\AssessmentTemplateService;
@@ -126,6 +127,7 @@ final class App
         $def(AssessmentTemplateService::class, static fn ($c) => new AssessmentTemplateService($c->get(Database::class), $c->get(AuditLogger::class)));
         $def(TimetableService::class, static fn ($c) => new TimetableService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class)));
         $def(SchoolService::class, static fn ($c) => new SchoolService($c->get(Database::class), $c->get(Crypto::class), $c->get(AuditLogger::class)));
+        $def(FollowUpService::class, static fn ($c) => new FollowUpService($c->get(Database::class), $c->get(ClinicalAccess::class), $c->get(ClinicalService::class), $c->get(PpaService::class), $c->get(CareTeamService::class)));
         $def(LeaveService::class, static fn ($c) => new LeaveService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AuditLogger::class)));
         $def(AppointmentService::class, static fn ($c) => new AppointmentService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(PlanningGuard::class), $c->get(AuditLogger::class)));
         $def(AttendanceService::class, static fn ($c) => new AttendanceService($c->get(Database::class), $c->get(AuditLogger::class)));

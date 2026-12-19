@@ -73,6 +73,8 @@ return static function (Router $r): void {
     $r->get('/care/children', [CareController::class, 'index'], ['auth', 'perm:clinical.view|clinical.supervise']);
     $r->get('/care/breakglass', [CareController::class, 'breakGlassIndex'], ['auth', 'perm:clinical.breakglass.review']);
     $r->post('/care/breakglass/{item}/review', [CareController::class, 'breakGlassReview'], ['auth', 'perm:clinical.breakglass.review']);
+    $r->get('/care/due', [CareController::class, 'due'], ['auth', 'perm:clinical.view|clinical.supervise']);
+    $r->get('/care/children/{uuid}/timeline', [CareController::class, 'timeline'], ['auth', 'perm:clinical.view|clinical.supervise|clinical.breakglass']);
     $r->get('/care/children/{uuid}', [CareController::class, 'show'], ['auth', 'perm:clinical.view|clinical.supervise|clinical.breakglass']);
     $r->post('/care/children/{uuid}/team', [CareController::class, 'addMember'], ['auth', 'perm:careteam.manage']);
     $r->post('/care/children/{uuid}/team/{item}/end', [CareController::class, 'endMember'], ['auth', 'perm:careteam.manage']);

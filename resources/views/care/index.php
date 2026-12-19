@@ -1,3 +1,4 @@
+<div class="d-flex mb-3 no-print"><a class="btn btn-outline-secondary ms-auto" href="/care/due">Échéances de suivi</a></div>
 <h2 class="h5">Mes enfants (équipe de suivi)</h2>
 <div class="table-responsive mb-4"><table class="table table-hover align-middle">
   <thead><tr><th>Matricule</th><th>Nom</th><th>Mon rôle</th><th></th></tr></thead><tbody>

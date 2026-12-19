@@ -72,6 +72,24 @@ class CareController extends BaseController
         ]);
     }
 
+    public function timeline(Request $r): Response
+    {
+        $actor = $this->actor($r);
+        $access = $this->c->get(ClinicalAccess::class);
+        $child = $this->c->get(ChildRepository::class)->findByUuidInScope($r->params['uuid'], $actor->scope) ?? throw HttpException::notFound();
+        $mode = $access->modeFor($actor, $child);
+        if ($mode === null) {
+            throw HttpException::notFound(); // pas de formulaire d'accès exceptionnel ici : on passe par la fiche
+        }
+        $access->logAccess($actor, (int) $child['id'], 'care.timeline.' . $mode, null, $r->ip());
+        return $this->view('care/timeline', ['title' => 'Chronologie — ' . $child['first_name'] . ' ' . $child['last_name'], 'ch' => $child, 'events' => $this->c->get(\App\Services\FollowUpService::class)->timeline($actor, ['child' => $child, 'mode' => $mode], $r)]);
+    }
+
+    public function due(Request $r): Response
+    {
+        return $this->view('care/due', ['title' => 'Échéances de suivi', 'rows' => $this->c->get(\App\Services\FollowUpService::class)->due($this->actor($r))]);
+    }
+
     public function addMember(Request $r): Response
     {
         $uuid = $r->params['uuid'];
