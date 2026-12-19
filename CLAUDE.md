@@ -1,0 +1,66 @@
+# CLAUDE.md — EDUCARE CI
+
+Guide de travail pour Claude Code sur ce dépôt. À lire avant toute modification.
+
+## Projet
+
+Système d'information d'un établissement ivoirien spécialisé dans l'accompagnement d'enfants avec troubles du neurodéveloppement (autisme notamment) : >300 enfants, >50 professionnels, plusieurs antennes. Interface 100 % française (i18n prévue). Mobile-first + PWA.
+
+**Priorités, dans l'ordre : sécurité et confidentialité des enfants > cohérence des données > fiabilité > simplicité d'usage.**
+
+## État actuel
+
+- **Phase 0 (conception) : livrables rédigés, en attente de validation.** Aucun code métier n'existe. Ne pas démarrer la Phase 1 sans validation explicite de l'utilisateur.
+- Voir `docs/development-roadmap.md` pour la suite et `docs/open-questions.md` pour les décisions bloquantes.
+
+## Décisions métier VALIDÉES (ne pas simplifier, ne pas redemander)
+
+1. **SINGLE_MULTI** : un établissement principal, N antennes, direction centrale, transferts d'enfants avec historique, droits par antenne.
+2. **Gestion financière intégrée** : facturation → encaissement/décaissement → comptabilisation (trois couches strictement séparées), comptabilité en partie double, SYSCOHADA révisé (règles exactes à valider, voir open-questions).
+3. **Portail parents complet**, avec droits par responsable légal et règle de visibilité sur chaque information.
+
+## Contraintes techniques (hébergement mutualisé cPanel / Likuid)
+
+- PHP **8.2 minimum** (code compatible 8.2, cible 8.4). Ne pas utiliser de fonctionnalité PHP ≥ 8.3 (ex. typed class constants, `json_validate`, `#[\Override]`).
+- MySQL/MariaDB, InnoDB, utf8mb4. PDO uniquement, requêtes préparées uniquement.
+- Interdits : Docker en prod, Redis, Node permanent, workers permanents, microservices, root.
+- Tâches planifiées = **cron cPanel** appelant `php bin/console …`. Files d'attente = table SQL traitée par cron.
+- Code, config, storage, sauvegardes **hors DocumentRoot** ; seul `public/` est exposé.
+- Dépendances Composer minimales, versions vérifiées sur Packagist avant ajout.
+- Pas de build front obligatoire : Bootstrap 5, JS natif, Chart.js servis en fichiers statiques versionnés.
+
+## Règles absolues
+
+- **Aucune donnée réelle d'enfant** dans le dépôt, les tests, les fixtures, ni sur l'hébergement tant que la validation juridique (hébergement Canada, loi 2013-450, ARTCI) n'est pas obtenue. Données fictives uniquement.
+- Jamais de secret, `.env`, clé de chiffrement ou sauvegarde dans Git.
+- Contrôle d'accès **côté serveur** à chaque requête (permission + périmètre antenne + lien avec l'enfant). Jamais seulement dans l'UI.
+- Notes privées, évaluations confidentielles, observations internes, données médicales : **jamais visibles des parents par défaut**. Partage = acte explicite, journalisé, avec règle de visibilité.
+- Écritures comptables validées : **immuables** (contrepassation uniquement). Débit = crédit toujours.
+- Aucune transaction Mobile Money « simulée » présentée comme confirmée. Statut `CONFIRMED` uniquement après confirmation du prestataire (webhook/API vérifié).
+- Aucun diagnostic automatique.
+- Ne jamais déclarer un test/commande/migration exécuté sans l'avoir réellement exécuté.
+
+## Conventions
+
+- Montants : entiers en **unité mineure de la devise** (XOF = 1, pas de décimales), type `BIGINT`. Jamais de float.
+- Dates en UTC en base, affichage `Africa/Abidjan`.
+- Identifiants publics exposés aux URL : UUID v4 (pas d'ID auto-incrémentés dans les URL).
+- Suppressions : logiques (`deleted_at`) pour données métier ; jamais de DELETE sur finance/compta/audit.
+- Namespaces PSR-4 `App\`. Un module = un sous-dossier dans chaque couche (`Controllers/Children/…`).
+- Contrôleurs fins ; logique dans `Services/` ; SQL dans `Repositories/`.
+- Migrations SQL versionnées dans `database/migrations/NNNN_description.sql`, jamais modifiées après fusion.
+- Commits en français ou anglais, explicites, un sujet par commit.
+
+## Git
+
+- Ne pas travailler sur `main`. Branches : `feature/*`, `fix/*`, `security/*`, `refactor/*`, `docs/*`.
+- Branche de travail imposée par l'environnement de cette session : `claude/happy-franklin-8vg9r1` (équivalent de `docs/phase-0-project-foundation` pour la Phase 0).
+- Pas de Pull Request sans demande explicite.
+
+## Documentation à maintenir
+
+`README.md`, `docs/functional-specifications.md`, `docs/technical-architecture.md`, `docs/database-design.md`, `docs/permissions-matrix.md`, `docs/security-policy.md`, `docs/deployment-guide.md`, `docs/development-roadmap.md`, `docs/open-questions.md`.
+
+## Rapport de fin de phase
+
+Format imposé (section 18 du prompt maître) : objectifs, fonctionnalités, fichiers créés/modifiés, tables, tests réellement exécutés, risques, problèmes non résolus, décisions attendues, branche, commit, prochaine étape.

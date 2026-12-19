@@ -1,0 +1,82 @@
+# Matrice des rôles et permissions — EDUCARE CI
+
+Version 0.1 (Phase 0) — **proposition à valider par la direction**. Les rôles sont configurables : cette matrice décrit les rôles système initiaux (seed).
+
+## 1. Modèle
+
+Permission = `module.ressource.action`. Actions : `view`, `create`, `update`, `delete` (logique, là où autorisé), `validate`, `export`, `print`, `share`, `sensitive` (données sensibles).
+
+Un accès effectif exige : **permission** ∩ **antenne autorisée** ∩ **lien avec l'enfant** (pour les données d'un enfant) ∩ **visibilité de l'enregistrement**. Voir `technical-architecture.md` §4.
+
+Légende des cellules : **V** voir · **C** créer · **M** modifier · **S** supprimer · **A** valider · **X** exporter · **I** imprimer · **P** partager · **D** données sensibles · `—` aucun accès · `(eq)` limité aux enfants de son équipe de prise en charge · `(own)` limité à ses propres enregistrements.
+
+## 2. Périmètre par rôle
+
+| Rôle | Antennes | Accès enfant |
+|---|---|---|
+| Super administrateur | Toutes | Aucun contenu clinique par défaut (technique/compte) |
+| Directeur général | Toutes | Administratif + clinique en lecture avec journalisation renforcée |
+| Directeur d'antenne | Les siennes | Idem sur son périmètre |
+| Administrateur | Selon attribution | Administratif |
+| Secrétaire | Selon attribution | Administratif |
+| Responsable pédagogique | Selon attribution | Scolaire + PPA/bilans communicables |
+| Enseignant | Selon attribution | Ses classes/groupes |
+| Éducateur spécialisé | Selon attribution | Équipe de prise en charge |
+| Psychologue / Orthophoniste / Psychomotricien / Ergothérapeute / Kinésithérapeute | Selon attribution | Équipe de prise en charge (eq) |
+| Personnel infirmier | Selon attribution | Équipe + données médicales |
+| Comptable / Caissier | Selon attribution | Finance uniquement, aucun clinique |
+| Responsable transport / restauration | Selon attribution | Listes minimales (sans clinique) |
+| Parent / Responsable légal | Ses enfants | Selon `guardian_permissions` |
+
+## 3. Matrice par module
+
+Colonnes : **Adm** administration · **Enf** enfants (administratif) · **Cli** dossier clinique (évaluations, PPA, bilans) · **Med** données médicales · **Cpt** comportement/thérapies · **Sco** scolaire/présences · **Pla** planning/RDV · **Fac** facturation · **Cai** caisse/encaissements · **Tré** trésorerie/dépenses · **Cpa** comptabilité · **Per** personnel · **T&R** transport/restauration · **Com** communication · **Rap** rapports.
+
+| Rôle | Adm | Enf | Cli | Med | Cpt | Sco | Pla | Fac | Cai | Tré | Cpa | Per | T&R | Com | Rap |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Super administrateur | V C M | — | — | — | — | — | — | — | — | — | — | — | — | V | V (technique) |
+| Directeur général | V M | V X I | V X (journalisé) | V D (motif) | V (journalisé) | V X | V | V A X | V | V A | V A X | V C M A | V | V C P | V X I |
+| Directeur d'antenne | V M (périm.) | V C M A X I | V (périm., journalisé) | — | V (périm.) | V C M | V C M | V A | V | V | V | V (périm.) | V C M | V C P | V X I |
+| Administrateur | V C M | V C M X I | — | — | — | V C M | V C M | V C M | V | — | — | V C M | V C M | V C | V X |
+| Secrétaire | — | V C M I | — | — | — | V C M | V C M | V C | V C | — | — | — | V | V C | V |
+| Responsable pédagogique | — | V | V C M A P | — | V | V C M A | V C M | — | — | — | — | V (eq) | — | V C | V X |
+| Enseignant | — | V (eq) | V (partagé équipe) | — | V C (own) | V C M (classes) | V | — | — | — | — | — | — | V C | V (classes) |
+| Éducateur spécialisé | — | V (eq) | V C M (eq) | — | V C M (eq) | V | V C | — | — | — | — | — | — | V C | V (eq) |
+| Psychologue | — | V (eq) | V C M A P D (eq) | V (eq, motif) | V C M A (eq) | V | V C M | — | — | — | — | — | — | V C | V (eq) X |
+| Orthophoniste | — | V (eq) | V C M A P (eq) | — | V C M A (eq) | V | V C M | — | — | — | — | — | — | V C | V (eq) |
+| Psychomotricien | — | V (eq) | V C M A P (eq) | — | V C M A (eq) | V | V C M | — | — | — | — | — | — | V C | V (eq) |
+| Ergothérapeute | — | V (eq) | V C M A P (eq) | — | V C M A (eq) | V | V C M | — | — | — | — | — | — | V C | V (eq) |
+| Kinésithérapeute | — | V (eq) | V C M A P (eq) | — | V C M A (eq) | V | V C M | — | — | — | — | — | — | V C | V (eq) |
+| Personnel infirmier | — | V (eq) | V (eq) | V C M D (eq) | V (eq) | V | V C | — | — | — | — | — | V (régimes) | V C | V (eq) |
+| Comptable | — | V (identité, payeur) | — | — | — | — | — | V C M A X | V X | V C M A X | V C M A X | — | — | — | V X (finance) |
+| Caissier | — | V (identité, payeur) | — | — | — | — | — | V | V C I | V (sa caisse) | — | — | — | — | V (sa caisse) |
+| Responsable transport | — | V (liste, adresse, arrêt) | — | — | — | V (présences) | V | V (abonnements) | — | V (dépenses transport) | — | V (chauffeurs) | V C M A | V C | V |
+| Responsable restauration | — | V (liste) | — | — | — | V (présences repas) | V | V (abonnements) | — | V (dépenses repas) | — | — | V C M A | V C | V |
+| Parent | — | via droits | — | — | — | via droits | via droits | via droits | — | — | — | — | — | V C | — |
+| Responsable légal | — | via droits | — | — | — | via droits | via droits | via droits | — | — | — | — | — | V C | — |
+
+Notes :
+- « Parent » et « Responsable légal » sont des rôles du portail ; les droits réels se règlent par enfant dans `guardian_permissions` (le responsable légal avec autorité parentale reçoit un jeu par défaut plus large, modifiable).
+- Aucune ligne n'accorde `*.sensitive` par défaut en dehors de : psychologue (clinique), infirmier (médical), directeur général (avec motif).
+- Le super administrateur gère comptes et configuration technique mais **n'a pas** de lecture clinique ; en cas de besoin il doit s'attribuer un rôle, ce qui est journalisé et notifié.
+- Principe des quatre yeux : validation de remboursement > seuil, réouverture de période comptable, suppression d'enfant → deux acteurs distincts.
+
+## 4. Droits des responsables légaux (par enfant)
+
+| Code | Description | Défaut autorité parentale | Défaut autre responsable |
+|---|---|---|---|
+| `portal.attendance.view` | Présences/absences | ✔ | ✔ |
+| `portal.appointments.view` / `.request` | RDV | ✔ | ✔ voir, ✘ demander |
+| `portal.followups.view` | Suivis marqués `GUARDIAN_SHARED` | ✔ | ✘ |
+| `portal.documents.view` | Documents partagés | ✔ | ✘ |
+| `portal.invoices.view` | Factures | ✔ si responsable financier | ✘ |
+| `portal.payments.make` | Payer en ligne | ✔ si responsable financier | ✘ |
+| `portal.messages.use` | Messagerie | ✔ | ✔ |
+| `portal.notifications.receive` | Notifications | ✔ | ✔ |
+| `portal.requests.create` | Demandes administratives | ✔ | ✘ |
+
+Ces défauts sont des **propositions**. Toute restriction (ex. séparation de parents, décision judiciaire) est enregistrée avec justificatif, début/fin et auteur.
+
+## 5. Tests de permissions à écrire (Phase 1+)
+
+Pour chaque rôle × module : accès autorisé, refusé, hors antenne, hors équipe, modification d'identifiant dans l'URL, donnée `PRIVATE_AUTHOR` d'un collègue, parent d'un autre enfant, responsable restreint, export hors périmètre.

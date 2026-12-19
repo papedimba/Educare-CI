@@ -1,0 +1,56 @@
+# Questions ouvertes et décisions à valider
+
+Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet) sont **actées** et ne sont pas rouvertes ici.
+
+## A. Bloquantes (avant ou pendant la Phase 1)
+
+| ID | Question | Pourquoi bloquant | Proposition par défaut |
+|---|---|---|---|
+| B1 | **Hébergement et conformité** : Likuid confirme-t-il par écrit la localisation (Canada ?) des serveurs et sauvegardes ? Un avis juridique/ARTCI est-il engagé ? | Conditionne tout passage aux données réelles (R1) | Développer avec données fictives ; décision d'hébergement avant Phase 6 |
+| B2 | **Accès à l'hébergement pour l'audit** (PHP, extensions dont `sodium`, privilège TRIGGER, cron, SSH, Composer) : qui peut fournir ces informations ? | Détermine triggers, chiffrement, procédure de déploiement | Audit via un `info.php` temporaire ou captures cPanel |
+| B3 | **Statut juridique de l'établissement** (association/ONG, entreprise, établissement privé agréé) et **régime comptable** (SYSCOHADA révisé système normal, SMT, ou système des entités à but non lucratif) ; existence d'un **expert-comptable** pour valider plan comptable et états | Plan comptable, états financiers, TVA | Plan SYSCOHADA révisé complet en seed, marqué « à valider » ; aucune clôture réelle avant validation |
+| B4 | **Prestataire de paiement Mobile Money** (Orange Money, MTN MoMo, Moov Money, Wave, ou agrégateur) et **SMS/WhatsApp** : choix, coûts, contrats | Paiement en ligne portail, notifications | v1 : saisie manuelle + e-mail ; interfaces prêtes pour brancher |
+| B5 | **Nom de domaine et sous-domaine** (CESPSY.org : site vitrine existant ? sous-domaine `app.` ?) ; e-mail expéditeur/SMTP | Déploiement, cookies, e-mails | `app.cespsy.org` |
+
+## B. Importantes (avant les phases concernées)
+
+| ID | Question | Phase | Défaut proposé |
+|---|---|---|---|
+| Q1 | Nombre et noms des antennes initiales ; l'établissement principal est-il aussi une antenne ? | 1 | Siège = antenne `SIEGE` |
+| Q2 | Durées de conservation (dossiers cliniques, administratifs, comptables, logs) | 2–3 | À définir par juriste ; aucune purge automatique |
+| Q3 | Textes de consentement et base légale par traitement (photo, partage portail, communication) | 2 | Gabarits à faire valider |
+| Q4 | Le DG/directeur d'antenne doivent-ils lire les dossiers cliniques ? Motif obligatoire ? | 3 | Lecture avec motif + journal renforcé |
+| Q5 | Accès d'urgence « bris de glace » souhaité ? | 3 | Oui, motivé et notifié |
+| Q6 | Échelles d'évaluation/modèles utilisés (outils reconnus, grilles internes) | 3 | Modèles configurables vides + 2 exemples fictifs |
+| Q7 | Seuil de validation double des remboursements et décaissements | 4 | À fixer par la direction |
+| Q8 | TVA applicable aux prestations ? Frais/pénalités de retard ? | 4 | TVA 0 %, pas de pénalité automatique |
+| Q9 | Règles de tarification : facturation mensuelle, trimestrielle, prorata d'entrée en cours de mois, séances facturables à l'acte | 4 | Mensuel, prorata journalier |
+| Q10 | Paie : hors périmètre ? Gestion des salaires souhaitée ? | 4 | Hors périmètre v1 |
+| Q11 | Plan analytique (par antenne, par service/projet bailleur) | 4 | Antenne seule |
+| Q12 | Politique de MFA pour parents (e-mail OTP, TOTP, aucune) | 5 | TOTP recommandé, non obligatoire |
+| Q13 | Langues futures prévues (anglais ? langues locales ?) | 1 | i18n prête, `fr` seul |
+| Q14 | Fournisseur de relevés bancaires (format CSV de la banque) | 4 | CSV générique paramétrable |
+| Q15 | Données historiques à migrer (Excel/papier) ? | 2 | Aucune migration en v1 |
+| Q16 | Responsable de la protection des données / interlocuteur référent côté établissement | 1 | À désigner |
+| Q17 | Charte graphique (logo, couleurs) | 1 | Thème sobre neutre |
+| Q18 | Calendrier scolaire et exercice comptable (dates de début/fin) | 1 | Année scolaire sept.–juin ; exercice = année civile |
+
+## C. Décisions techniques prises (à confirmer en revue)
+
+| ID | Décision | Alternative écartée |
+|---|---|---|
+| D1 | Routeur/Container maison léger | Slim/Laravel : plus lourds ou dépendants du mutualisé |
+| D2 | Montants en BIGINT (unité mineure) | DECIMAL : risque d'arrondis et incohérence XOF sans décimales |
+| D3 | Écritures comptables générées dans la même transaction que l'événement | File asynchrone : plus de cas d'incohérence |
+| D4 | Chiffrement libsodium au niveau applicatif, clé hors BD/Git | Chiffrement transparent BD : non disponible sur mutualisé |
+| D5 | Sauvegardes chiffrées par clé publique | Clé symétrique sur le serveur : moins sûr |
+| D6 | PHPUnit 11.5 (PHP 8.2 compatible) | PHPUnit 12 : exige PHP ≥ 8.3 |
+| D7 | Pas de cache PWA de pages authentifiées | Cache hors-ligne : risque sur appareils partagés |
+| D8 | Branche de Phase 0 : `claude/happy-franklin-8vg9r1` (imposée par l'environnement de la session) | `docs/phase-0-project-foundation` suggérée par le prompt |
+
+## D. Limites de la Phase 0
+
+- Aucune exécution de MySQL/MariaDB (non installé dans l'environnement actuel) : le modèle de données n'est **pas** validé par migration réelle.
+- Versions Packagist consultées, mais **aucun `composer install` n'a été exécuté** ; la compatibilité PHP 8.2 des dépendances est à confirmer en Phase 1.
+- L'environnement Likuid n'a pas été inspecté (aucun accès) ; les contraintes listées sont des hypothèses à vérifier (B2).
+- Les références réglementaires (loi 2013-450, ARTCI, SYSCOHADA révisé) sont citées d'après le cahier des charges et les connaissances générales ; elles n'ont pas été vérifiées sur les textes officiels dans cette phase.

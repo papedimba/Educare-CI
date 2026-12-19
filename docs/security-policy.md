@@ -1,0 +1,81 @@
+# Politique de sécurité, conformité et risques — EDUCARE CI
+
+Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de risques**, pas un avis juridique. Aucune mesure technique ne suffit à garantir la conformité légale : les points marqués ⚖ doivent être validés par un juriste ou un conseil spécialisé en protection des données en Côte d'Ivoire.
+
+## 1. Classification des données
+
+| Classe | Exemples | Traitement |
+|---|---|---|
+| C4 — Sensible santé/mineur | diagnostics, évaluations, comptes rendus de séance, observations ABC, données médicales, allergies | Chiffrement applicatif, permission `sensitive`, journal de consultation, jamais en cache navigateur/PWA, jamais dans une notification |
+| C3 — Personnel mineur/famille | identité enfant, photo, adresses, contacts, pièces d'identité | Accès par périmètre + lien enfant, stockage privé |
+| C2 — Administratif/financier | factures, paiements, contrats du personnel | Accès par rôle, audit |
+| C1 — Interne non personnel | paramètres, plannings anonymisés | Accès authentifié |
+
+## 2. Contrôles techniques (exigences)
+
+| Domaine | Exigence | Vérification |
+|---|---|---|
+| Authentification | Argon2id/bcrypt, ≥12 caractères, verrouillage progressif, réponses génériques, MFA TOTP pour profils sensibles | Tests d'authentification |
+| Sessions | Cookie `Secure/HttpOnly/SameSite`, régénération d'ID, expiration inactivité/absolue, stockage hors webroot | Tests + revue config |
+| CSRF | Jeton par session sur toute requête modifiante, `SameSite=Lax` en défense en profondeur | Tests de sécurité |
+| XSS | Échappement systématique en sortie (`e()`), CSP stricte sans `unsafe-inline` (scripts avec nonce), validation d'entrée | Tests + revue |
+| Injection SQL | PDO préparé, `EMULATE_PREPARES=false`, listes blanches pour tri/colonnes dynamiques | Revue de code, tests |
+| IDOR | Policy objet à chaque accès ; UUID en URL ; tests d'énumération | Tests d'isolation |
+| Uploads | Liste blanche, `finfo`, renommage aléatoire, stockage hors webroot, taille limitée, pas d'exécution | Tests |
+| En-têtes | HSTS, `X-Content-Type-Options`, `Referrer-Policy: same-origin`, `Permissions-Policy`, `frame-ancestors 'none'`, `Cache-Control: no-store` pages authentifiées | Test automatisé d'en-têtes |
+| HTTPS | Redirection forcée, cookies Secure, HSTS | Vérification de production |
+| Journalisation | `audit_logs`, `access_logs` append-only ; logs techniques sans donnée perso | Revue |
+| Sauvegardes | Quotidiennes, chiffrées par clé publique (clé privée hors serveur), copie hors hébergeur, **test de restauration trimestriel** | Procédure + preuve |
+| Dépendances | `composer audit` à chaque mise à jour, versions figées par `composer.lock` | CI |
+| Secrets | `.env` et clés hors Git et hors webroot, droits 0400/0600 | Revue + `.gitignore` |
+| Finance | Idempotence, transactions, verrouillage, immutabilité des écritures, contrôle `accounting:verify` | Tests finance |
+| Webhooks | Signature vérifiée, anti-rejeu, idempotence, journalisation du brut | Tests |
+
+## 3. Protection des mineurs et droits des personnes
+
+- **Consentements** : table `consents` append-only (type, version du texte, responsable, date, preuve, retrait). Les partages vers le portail et les usages (photo, communication) exigent un consentement actif correspondant. ⚖ Base légale exacte (consentement vs obligation/mission) à déterminer par traitement.
+- **Droits des responsables** : par enfant, historisés, avec restriction possible (décision judiciaire, séparation).
+- **Traçabilité des accès** : tout accès à une donnée C4 est journalisé (qui, quand, quel enfant, motif).
+- **Demandes d'accès/rectification/suppression/opposition** : registre `data_requests`, échéance suivie, export du dossier par procédure contrôlée.
+- **Conservation/archivage** : table `retention_rules`; durées **non fixées** (⚖ à définir) ; commande `retention:review` produit une liste soumise à validation humaine ; aucune suppression automatique de données cliniques ou comptables.
+- **Minimisation** : le service restauration reçoit « allergie : X », pas le dossier ; les notifications ne contiennent pas de données de santé ; les statistiques masquent les petits effectifs.
+
+## 4. Conformité Côte d'Ivoire ⚖
+
+- **Loi n° 2013-450 du 19 juin 2013** relative à la protection des données à caractère personnel : autorité de contrôle = **ARTCI**. Points à instruire (sans en préjuger le contenu exact, à confirmer sur les textes en vigueur) : formalités préalables (déclaration/autorisation) pour le traitement, traitement des **données de santé** (régime renforcé), **transfert hors du pays** (conditions d'autorisation/pays offrant une protection adéquate), obligations de sécurité et de confidentialité, droits des personnes, désignation éventuelle d'un correspondant/DPO.
+- **Hébergement Likuid** : le stockage semble se situer au **Canada** (information fournie à valider par écrit auprès de l'hébergeur : localisation exacte du serveur, sauvegardes, sous-traitants). Un transfert international de données de santé de mineurs est un **risque réglementaire majeur** (R1).
+- **Règle projet** : *aucune donnée réelle* sur cet hébergement avant validation (voir §6). Tests et démonstrations avec données fictives uniquement ; script de génération de données fictives dans `database/seeds/`.
+- Vérifier également : obligations sectorielles (secret professionnel des psychologues/médecins/infirmiers), durée légale de conservation des pièces comptables, exigences OHADA sur la conservation des documents comptables.
+- Hypothèse de travail : si une autorisation ARTCI ou un hébergement local/africain est requis, l'architecture (monolithe PHP/MySQL sans service tiers obligatoire) permet de migrer vers un autre hébergeur sans refonte.
+
+## 5. Registre des risques
+
+| ID | Risque | Gravité | Probabilité | Mitigation | Statut |
+|---|---|---|---|---|---|
+| R1 | Transfert international (Canada) de données de santé de mineurs sans base légale/autorisation | Critique | Élevée | Données fictives seulement ; avis juridique ; autorisation ARTCI ; ou hébergement alternatif | **Ouvert — bloquant production** |
+| R2 | Fuite de données cliniques (injection, IDOR, compte compromis) | Critique | Moyenne | Policies multicouches, chiffrement, MFA, audit, tests de sécurité | Mitigé par conception |
+| R3 | Clé de chiffrement accessible sur hébergement mutualisé | Élevée | Moyenne | Clé hors webroot/Git, sauvegardes chiffrées à clé publique, limites documentées ; envisager VPS/HSM si exigé | Risque résiduel accepté à valider |
+| R4 | Incohérence financière (double paiement, écriture déséquilibrée) | Élevée | Moyenne | Transactions, idempotence, verrous, contrôles `accounting:verify`, tests | Mitigé par conception |
+| R5 | Plan comptable/états financiers non conformes SYSCOHADA | Élevée | Moyenne | Validation par expert-comptable avant clôture réelle | Ouvert |
+| R6 | Mobile Money simulé/faux positif de paiement | Élevée | Faible | Statut `CONFIRME` uniquement par prestataire vérifié | Mitigé par conception |
+| R7 | Hébergeur mutualisé : pas de triggers, crons limités, ressources (PDF/exports), pas de SSH | Moyenne | Moyenne | Audit environnement avant Phase 1 ; fallback applicatif ; files + cron | Ouvert (à vérifier) |
+| R8 | Perte de données / sauvegarde non restaurable | Élevée | Faible | Sauvegardes chiffrées hors site, test de restauration | À mettre en œuvre |
+| R9 | Mauvais usage : partage involontaire aux parents | Élevée | Moyenne | Défaut privé, confirmation explicite, aperçu « ce que voit le parent », journal | Mitigé par conception |
+| R10 | Cache PWA exposant des données sur appareil partagé | Élevée | Faible | Aucun cache de données authentifiées | Mitigé par conception |
+| R11 | Perte du savoir/continuité (équipe réduite) | Moyenne | Moyenne | Documentation, tests, conventions | En cours |
+| R12 | Adoption faible (utilisateurs non informaticiens, connexions instables) | Moyenne | Moyenne | UI simple, mobile-first, formation | Phase 6 |
+| R13 | Compte parent partagé entre deux responsables en conflit | Moyenne | Moyenne | Un compte par responsable, restrictions historisées | Mitigé par conception |
+| R14 | Dépendances vulnérables | Moyenne | Moyenne | `composer audit`, mises à jour planifiées | CI |
+
+## 6. Conditions de passage à des données réelles
+
+1. Avis juridique écrit sur le transfert et l'hébergement ; formalités ARTCI accomplies si requises.
+2. Contrat/DPA avec l'hébergeur (localisation, sous-traitants, sauvegardes, notification d'incident).
+3. Politique de conservation validée ; textes de consentement validés.
+4. Audit de sécurité (Phase 6) sans écart critique ; restauration de sauvegarde testée.
+5. Nomination d'un responsable de la protection des données côté établissement.
+6. Validation écrite de la direction.
+
+## 7. Gestion d'incident (squelette)
+
+Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
