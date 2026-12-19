@@ -172,6 +172,11 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 9. État d'implémentation (Phase 3b)
+
+Migrations `0012_modeles_evaluation` (`assessment_templates` versionnée, `clinical_records.template_id`), `0013_emploi_du_temps_scolaire` (`timetable_slots`, `school_grades`, `report_cards`), `0014_rendez_vous_conges` (`appointments`, `appointment_participants`, `staff_leaves`, `session_replacements`).
+Points de conception : notes stockées en **centièmes** (`score_x100`, jamais de flottant) avec `CHECK score ≤ max` ; commentaires, appréciations et notes de rendez-vous chiffrés (usages `school` et `appointment`) ; `CHECK (published_at IS NULL OR status = 'VALIDE')` interdit la publication d'un bulletin non validé ; `staff_leaves.kind` limité à CONGE/FORMATION/ABSENCE (aucun motif de santé du personnel) ; `appointments.requested_by_guardian_id` réservé à la Phase 5 ; un seul modèle actif par nom via `active_key`. La table `specialties` n'est pas créée (les spécialités restent une constante applicative).
+
 ## 8. État d'implémentation (Phase 3)
 
 Migrations `0007_equipe_dossier_clinique` (`child_care_team`, `clinical_records`, `clinical_record_addenda`, `clinical_visibility_log`, `break_glass_grants`), `0008_ppa` (`ppa`, `ppa_objectives`), `0009_seances` (`therapy_sessions`, `session_participants`), `0010_presences` (`class_group_staff`, `attendance_sessions`, `attendances`).

@@ -81,7 +81,9 @@ final class SchoolTest extends TestCase
         $c = $this->as($this->dirA);
         $slot = ['weekday' => '1', 'start_time' => '08:00', 'end_time' => '09:00', 'subject' => 'Lecture', 'staff' => $this->teacher['uuid'], 'room' => $room['uuid']];
         $this->assertSame(302, $c->post("$u/slots", $slot)->status);
-        $this->assertSame(422, $c->post("$u/slots", ['start_time' => '08:30', 'end_time' => '09:30', 'subject' => 'X'] + $slot)->status, 'même classe');
+        $rr = $c->post("$u/slots", ['start_time' => '08:30', 'end_time' => '09:30', 'subject' => 'X'] + $slot);
+        $this->assertSame(422, $rr->status, 'même classe');
+        $this->assertStringContainsString('Conflit', $rr->body, 'le message d\'erreur doit être affiché');
         $this->assertSame(302, $c->post("$u/slots", ['start_time' => '09:00', 'end_time' => '10:00', 'subject' => 'Calcul'] + $slot)->status, 'adjacent permis');
         // autre classe, même intervenant / même salle
         $now = gmdate('Y-m-d H:i:s');

@@ -2,7 +2,7 @@
 
 Plateforme de gestion d'un établissement spécialisé dans l'accompagnement éducatif, scolaire, psychologique et thérapeutique d'enfants avec troubles du neurodéveloppement (Côte d'Ivoire).
 
-> **Statut : Phase 3 (socle clinique)** — équipe de suivi, dossier chiffré à visibilité contrôlée, PPA versionné, séances/planning, présences, bris de glace — sur la gestion des enfants (Phase 2) et le socle (Phase 1). Aucun module finance encore.
+> **Statut : Phase 3 (3a socle clinique + 3b modèles d'évaluation, emplois du temps, notes/bulletins, rendez-vous, congés/remplacements, chronologie et échéances)** — équipe de suivi, dossier chiffré à visibilité contrôlée, PPA versionné, séances/planning, présences, bris de glace — sur la gestion des enfants (Phase 2) et le socle (Phase 1). Aucun module finance encore.
 > **Aucune donnée réelle d'enfant ne doit être saisie** (ni en test) tant que la validation juridique de l'hébergement n'est pas obtenue (voir `docs/security-policy.md`, §Conformité).
 
 ## Périmètre

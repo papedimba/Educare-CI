@@ -110,3 +110,13 @@ Règles de gouvernance appliquées et testées :
 - Le rôle `super_admin` n'est pas modifiable ; modifier les permissions d'un rôle exige de détenir soi-même les permissions concernées.
 - Créer une antenne et gérer les années scolaires exigent un périmètre global.
 - Conséquence à connaître : tant que les permissions du rôle « Directeur général » sont un sous-ensemble de celles du « Directeur d'antenne » (c'est le cas en Phase 1), un directeur d'antenne peut créer un compte DG **limité à son antenne**. Cela ne donne aucun droit supplémentaire ; la règle se resserrera d'elle-même quand le DG gagnera des permissions propres.
+
+## 9. Implémentation Phase 3b (grants version 4)
+
+Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, `school.view|read_all|grade|grade_all|report.validate|report.publish`, `appointments.view|manage`, `leaves.request|manage`.
+- **Notes et bulletins** : l'enseignant saisit et lit les notes **de ses classes** (`school.grade`, classes affectées) ; la lecture/saisie de toute classe du périmètre est réservée au responsable pédagogique et au directeur d'antenne (DG : lecture seule). Valider un bulletin : responsable pédagogique, directeur d'antenne ; **publier aux parents** : mêmes rôles, motif obligatoire, journalisé. **Secrétariat, administrateur, finance, thérapeutes : aucun accès aux notes.** Classe non affectée ou autre antenne : 404.
+- **Emplois du temps / affectation du personnel** : consultation pour les enseignants et éducateurs (leurs classes), gestion pour direction d'antenne, administrateur, secrétaire, responsable pédagogique.
+- **Modèles d'évaluation** : psychologue et responsable pédagogique ; tout membre pouvant rédiger une évaluation utilise les modèles actifs.
+- **Rendez-vous** : voir les siens (`appointments.view`, tout le personnel métier), planifier/annuler dans le périmètre (`appointments.manage` : direction, administrateur, secrétaire, responsable pédagogique). La note d'un rendez-vous n'est lisible que de l'organisateur et des participants.
+- **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
+- Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.

@@ -81,7 +81,9 @@ final class PlanningTest extends TestCase
         $this->assertStringNotContainsString('NOTE-RDV-FICTIVE', $raw, 'note chiffrée');
         // organisateur d'office participant ; la note est lisible du participant, pas de la gestion extérieure
         $this->assertSame(2, (int) $this->db->value('SELECT COUNT(*) FROM appointment_participants p JOIN appointments a ON a.id = p.appointment_id WHERE a.uuid = ?', [$uuid]));
-        $this->assertStringContainsString('NOTE-RDV-FICTIVE', $this->as($this->ortho)->get("/planning/appointments/$uuid")->body);
+        $page = $this->as($this->ortho)->get("/planning/appointments/$uuid")->body;
+        $this->assertStringContainsString('NOTE-RDV-FICTIVE', $page);
+        $this->assertDoesNotMatchRegularExpression('/\sstyle=|\sonclick=/', $page, 'pas de style/handler inline (CSP)');
         $dir = $this->as($this->dirA)->get("/planning/appointments/$uuid");
         $this->assertSame(200, $dir->status);
         $this->assertStringNotContainsString('NOTE-RDV-FICTIVE', $dir->body, 'la gestion non participante ne lit pas la note');

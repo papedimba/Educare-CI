@@ -26,12 +26,12 @@ final class GroupController extends BaseController
     {
         $actor = $this->actor($r);
         $g = $this->svc()->group($actor, $r->params['uuid']);
-        return $this->view('school/group', [
+        return $this->view('school/group', $extra + [
             'title' => $g['name'] . ' — ' . $g['year_label'], 'g' => $g, 'slots' => $this->svc()->slots($g), 'staff' => $this->svc()->staff($g),
             'assignable' => $actor->can('timetable.manage') ? $this->svc()->assignable($g) : [], 'rooms' => $actor->can('timetable.manage') ? $this->svc()->rooms($g) : [],
             'weekdays' => TimetableService::WEEKDAYS, 'canManage' => $actor->can('timetable.manage'), 'errors' => [], 'in' => [],
             'canGrades' => $actor->can('school.view') || $actor->can('school.grade') || $actor->can('school.read_all') || $actor->can('school.grade_all'),
-        ] + $extra, $status);
+        ], $status);
     }
 
     public function show(Request $r): Response

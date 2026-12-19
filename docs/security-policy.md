@@ -79,3 +79,11 @@ Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de
 ## 7. Gestion d'incident (squelette)
 
 Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
+
+## 8. Phase 3b — rappels de sécurité implémentés
+
+- **Usages de chiffrement applicatif** (sous-clés distinctes, clés versionnées) : `mfa`, `guardian_id`, `document`, `clinical`, **`school`** (commentaires, appréciations) et **`appointment`** (notes de rendez-vous). `crypto:rotate` ne couvre aujourd'hui que `clinical` ; l'extension aux autres usages reste à faire avant toute exploitation.
+- **Bulletins** : jamais visibles des parents par défaut ; la publication est un acte explicite, motivé, journalisé, réservé à `school.report.publish`, et impossible tant que le bulletin n'est pas validé (contrainte SQL). Aucun accès parent n'existe avant la Phase 5.
+- **Congés** : aucun motif de santé du personnel n'est collecté ; on ne décide jamais sa propre demande ; la décision est limitée au personnel du périmètre.
+- **Journal d'audit** : identifiants et métadonnées seulement, jamais les notes, appréciations, notes de rendez-vous ni contenus d'évaluation.
+- **Frise et échéances** : aucune donnée médicale ni note privée d'autrui ; les rappels portant sur un type d'écrit ne sont montrés qu'à qui peut lire ce type.

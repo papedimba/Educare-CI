@@ -48,4 +48,25 @@ final class SeederUpgradeTest extends TestCase
             $this->assertSame(0, (int) $this->db->value('SELECT requires_mfa FROM roles WHERE code = ?', [$role]), $role);
         }
     }
+
+    public function testPhase3bGrantsLeastPrivilege(): void
+    {
+        $holders = fn (string $perm): array => array_column($this->db->all(
+            'SELECT r.code FROM roles r JOIN role_permissions rp ON rp.role_id = r.id JOIN permissions p ON p.id = rp.permission_id WHERE p.code = ? ORDER BY r.code',
+            [$perm]
+        ), 'code');
+        // notes/bulletins : jamais le secrétariat, l'administratif, la finance ni les thérapeutes
+        $this->assertSame(['directeur_antenne', 'directeur_general', 'responsable_pedagogique', 'super_admin'], $holders('school.read_all'));
+        $this->assertSame(['directeur_antenne', 'responsable_pedagogique', 'super_admin'], $holders('school.report.publish'));
+        $this->assertSame(['directeur_antenne', 'responsable_pedagogique', 'super_admin'], $holders('school.grade_all'));
+        $this->assertSame(['enseignant', 'super_admin'], $holders('school.grade'));
+        // décision sur les congés : direction et administration seulement
+        $this->assertSame(['administrateur', 'directeur_antenne', 'responsable_pedagogique', 'super_admin'], $holders('leaves.manage'));
+        // modèles d'évaluation : psychologue et responsable pédagogique
+        $this->assertSame(['psychologue', 'responsable_pedagogique', 'super_admin'], $holders('assessment.templates.manage'));
+        // chaque personnel peut demander un congé
+        foreach (['orthophoniste', 'enseignant', 'comptable', 'caissier'] as $role) {
+            $this->assertContains($role, $holders('leaves.request'));
+        }
+    }
 }
