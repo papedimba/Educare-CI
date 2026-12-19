@@ -1,0 +1,154 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use App\Controllers\Admin;
+use App\Controllers\AuthController;
+use App\Controllers\DashboardController;
+use App\Exceptions\HttpException;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\SecurityHeaders;
+use App\Repositories\AntenneRepository;
+use App\Repositories\RoleRepository;
+use App\Repositories\UserRepository;
+use App\Services\AccessControl;
+use App\Services\AntenneService;
+use App\Services\AuditLogger;
+use App\Services\Auth\AuthService;
+use App\Services\Auth\PasswordHasher;
+use App\Services\Auth\PasswordPolicy;
+use App\Services\Auth\PasswordResetService;
+use App\Services\Auth\RateLimiter;
+use App\Services\LogMailer;
+use App\Services\Mailer;
+use App\Services\ReferenceService;
+use App\Services\RoleService;
+use App\Services\UserService;
+use Throwable;
+
+final class App
+{
+    public readonly Container $c;
+    public readonly Router $router;
+
+    public function __construct(public readonly string $root, ?Container $container = null)
+    {
+        $this->c = $container ?? new Container();
+        $this->registerServices();
+        $this->router = new Router();
+        (require $root . '/routes/web.php')($this->router);
+    }
+
+    private function registerServices(): void
+    {
+        $c = $this->c;
+        $root = $this->root;
+        $def = static function (string $id, callable $f) use ($c): void {
+            // Les surcharges (tests) enregistrées avant le constructeur restent prioritaires.
+            try {
+                $c->get($id);
+            } catch (\RuntimeException) {
+                $c->set($id, $f);
+            }
+        };
+        $def(Database::class, static fn () => Database::connect(
+            Env::get('DB_HOST', '127.0.0.1'), (int) Env::get('DB_PORT', '3306'),
+            (string) Env::get('DB_NAME'), (string) Env::get('DB_USER'), (string) Env::get('DB_PASS', '')
+        ));
+        $def(Logger::class, static fn () => new Logger($root . '/storage/logs'));
+        $def(Crypto::class, static fn () => Crypto::fromEnv());
+        $def(Session::class, static fn () => new Session());
+        $def(Csrf::class, static fn ($c) => new Csrf($c->get(Session::class)));
+        $def(View::class, static fn ($c) => new View($root . '/resources/views', $c->get(Session::class), $c->get(Csrf::class)));
+        $def(PasswordHasher::class, static fn () => new PasswordHasher());
+        $def(PasswordPolicy::class, static fn () => new PasswordPolicy());
+        $def(RateLimiter::class, static fn ($c) => new RateLimiter($c->get(Database::class)));
+        $def(UserRepository::class, static fn ($c) => new UserRepository($c->get(Database::class)));
+        $def(AntenneRepository::class, static fn ($c) => new AntenneRepository($c->get(Database::class)));
+        $def(RoleRepository::class, static fn ($c) => new RoleRepository($c->get(Database::class)));
+        $def(AccessControl::class, static fn ($c) => new AccessControl($c->get(Database::class)));
+        $def(AuditLogger::class, static fn ($c) => new AuditLogger($c->get(Database::class)));
+        $def(Mailer::class, static fn () => new LogMailer($root . '/storage/logs/mail-dev.log', Env::get('APP_ENV') === 'production'));
+        $def(AuthService::class, static fn ($c) => new AuthService(
+            $c->get(Database::class), $c->get(UserRepository::class), $c->get(PasswordHasher::class), $c->get(PasswordPolicy::class),
+            $c->get(RateLimiter::class), $c->get(AccessControl::class), $c->get(Crypto::class), $c->get(AuditLogger::class)
+        ));
+        $def(PasswordResetService::class, static fn ($c) => new PasswordResetService(
+            $c->get(Database::class), $c->get(UserRepository::class), $c->get(PasswordHasher::class), $c->get(PasswordPolicy::class),
+            $c->get(Mailer::class), $c->get(AuditLogger::class), (string) Env::get('APP_URL', 'http://localhost:8000')
+        ));
+        $def(UserService::class, static fn ($c) => new UserService(
+            $c->get(Database::class), $c->get(UserRepository::class), $c->get(RoleRepository::class), $c->get(AntenneRepository::class),
+            $c->get(AccessControl::class), $c->get(PasswordHasher::class), $c->get(AuditLogger::class)
+        ));
+        $def(RoleService::class, static fn ($c) => new RoleService($c->get(Database::class), $c->get(RoleRepository::class), $c->get(AuditLogger::class)));
+        $def(AntenneService::class, static fn ($c) => new AntenneService($c->get(Database::class), $c->get(AntenneRepository::class), $c->get(AuditLogger::class)));
+        $def(ReferenceService::class, static fn ($c) => new ReferenceService($c->get(Database::class), $c->get(AuditLogger::class)));
+        $def(AuthMiddleware::class, static fn ($c) => new AuthMiddleware($c->get(Session::class), $c->get(UserRepository::class), $c->get(AccessControl::class)));
+        $def(SecurityHeaders::class, static fn () => new SecurityHeaders(Env::get('APP_ENV') === 'production'));
+    }
+
+    public function handle(Request $request): Response
+    {
+        try {
+            $response = $this->dispatch($request);
+        } catch (HttpException $e) {
+            $response = $this->errorResponse($request, $e->status, $e->getMessage());
+        } catch (Throwable $e) {
+            $this->c->get(Logger::class)->error('Exception non gérée', ['class' => $e::class, 'file' => basename($e->getFile()), 'line' => $e->getLine()]);
+            $debug = Env::bool('APP_DEBUG') && Env::get('APP_ENV') !== 'production';
+            $response = $this->errorResponse($request, 500, $debug ? $e->getMessage() : "Une erreur est survenue. Réessayez ou contactez l'administrateur.");
+        }
+        return $this->c->get(SecurityHeaders::class)->apply($request, $response);
+    }
+
+    private function dispatch(Request $request): Response
+    {
+        $m = $this->router->match($request->method === 'HEAD' ? 'GET' : $request->method, $request->path);
+        if ($m === null) {
+            throw HttpException::notFound();
+        }
+        $request->params = $m['params'];
+
+        // CSRF sur toute requête modifiante
+        if (!in_array($request->method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            $given = $request->post['_token'] ?? $request->header('X-CSRF-Token');
+            if (!$this->c->get(Csrf::class)->verify(is_string($given) ? $given : null)) {
+                throw new HttpException(419, 'Formulaire expiré ou invalide. Rechargez la page et réessayez.');
+            }
+        }
+
+        $view = $this->c->get(View::class);
+        $view->currentPath = $request->path;
+
+        foreach ($m['middleware'] as $mw) {
+            if ($mw === 'auth') {
+                $r = $this->c->get(AuthMiddleware::class)->handle($request);
+                if ($r !== null) {
+                    return $r;
+                }
+                $view->actor = $request->attr('actor');
+                $view->user = $request->attr('user');
+            } elseif (str_starts_with($mw, 'perm:')) {
+                $actor = $request->attr('actor');
+                if ($actor === null || !$actor->can(substr($mw, 5))) {
+                    throw HttpException::forbidden();
+                }
+            }
+        }
+
+        [$class, $method] = $m['handler'];
+        $controller = new $class($this->c);
+        return $controller->$method($request);
+    }
+
+    private function errorResponse(Request $request, int $status, string $message): Response
+    {
+        $titles = [403 => 'Accès refusé', 404 => 'Page introuvable', 419 => 'Session expirée', 500 => 'Erreur'];
+        $view = $this->c->get(View::class);
+        $view->currentPath = $request->path;
+        $html = $view->render('error', ['status' => $status, 'heading' => $titles[$status] ?? 'Erreur', 'message' => $message]);
+        return Response::html($html, $status);
+    }
+}

@@ -2,7 +2,7 @@
 
 Plateforme de gestion d'un établissement spécialisé dans l'accompagnement éducatif, scolaire, psychologique et thérapeutique d'enfants avec troubles du neurodéveloppement (Côte d'Ivoire).
 
-> **Statut : Phase 0 — conception.** Aucun code applicatif. Les documents de `docs/` sont en attente de validation.
+> **Statut : Phase 1 — socle technique** (authentification, rôles/permissions, antennes, administration). Aucun module métier enfant/clinique/finance encore.
 > **Aucune donnée réelle d'enfant ne doit être saisie** (ni en test) tant que la validation juridique de l'hébergement n'est pas obtenue (voir `docs/security-policy.md`, §Conformité).
 
 ## Périmètre
@@ -27,3 +27,26 @@ Modules : administration, enfants, dossier individuel, suivi comportemental, th�
 ## Prérequis (développement)
 
 PHP ≥ 8.2 (extensions : pdo_mysql, mbstring, intl, sodium, gd, zip, fileinfo, openssl), Composer 2, MySQL 8 / MariaDB 10.6+.
+
+## Démarrage rapide (développement, données fictives uniquement)
+
+```bash
+composer install
+cp .env.example .env            # renseigner DB_*, APP_ENV=local, APP_DEBUG=true
+php bin/console keys:generate   # copier APP_KEY dans .env (et sauvegarder la clé hors du serveur)
+php bin/console migrate
+php bin/console seed:base
+php bin/console user:create-superadmin admin@example.test "Admin"
+php -S 127.0.0.1:8000 -t public
+php bin/console health:check
+```
+
+## Tests
+
+Créer deux bases vides et un utilisateur (ex. `educare_test`, `educare_mig`), puis adapter `phpunit.xml` si besoin :
+
+```bash
+vendor/bin/phpunit                       # tout
+vendor/bin/phpunit --testsuite Unit      # sans base de données
+```
+Les suites Integration/Security **suppriment et recréent** le schéma de la base de test : ne jamais les pointer vers une base contenant des données.

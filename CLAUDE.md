@@ -10,8 +10,11 @@ Système d'information d'un établissement ivoirien spécialisé dans l'accompag
 
 ## État actuel
 
-- **Phase 0 (conception) : livrables rédigés, en attente de validation.** Aucun code métier n'existe. Ne pas démarrer la Phase 1 sans validation explicite de l'utilisateur.
-- Voir `docs/development-roadmap.md` pour la suite et `docs/open-questions.md` pour les décisions bloquantes.
+- **Phase 0 (conception) : validée par l'utilisateur.**
+- **Phase 1 (socle technique) : implémentée, en attente de revue.** Contenu : noyau MVC (routeur, conteneur, PDO, session, CSRF, vues), migrateur SQL à checksum, authentification (verrouillage, MFA TOTP anti-rejeu + codes de secours, réinitialisation de mot de passe), RBAC + périmètre d'antennes (`Scope`), anti-escalade de privilèges, audit append-only, administration (antennes, utilisateurs, rôles, années, salles, services, groupes), `bin/console`.
+- Pas de module métier enfant/clinique/finance : à partir de la Phase 2, sur validation explicite.
+- Tests : `vendor/bin/phpunit` (nécessite MariaDB/MySQL, bases `educare_test` et `educare_mig`, voir README).
+- Limites connues de la Phase 1 : voir `docs/development-roadmap.md` §Phase 1.
 
 ## Décisions métier VALIDÉES (ne pas simplifier, ne pas redemander)
 

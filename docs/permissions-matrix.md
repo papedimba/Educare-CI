@@ -80,3 +80,14 @@ Ces défauts sont des **propositions**. Toute restriction (ex. séparation de pa
 ## 5. Tests de permissions à écrire (Phase 1+)
 
 Pour chaque rôle × module : accès autorisé, refusé, hors antenne, hors équipe, modification d'identifiant dans l'URL, donnée `PRIVATE_AUTHOR` d'un collègue, parent d'un autre enfant, responsable restreint, export hors périmètre.
+
+## 6. Implémentation Phase 1
+
+Seules les permissions du socle existent (`dashboard.view`, `admin.antennes.*`, `admin.users.*`, `admin.roles.*`, `admin.reference.*`, `audit.logs.view`) ; les permissions des modules métier seront ajoutées avec chaque phase. Rôles système créés : les 20 de la section 2 (rôles Parent/Responsable légal de type `GUARDIAN`, sans permission avant la Phase 5). Rôles exigeant la 2FA : super administrateur, directeur général, directeur d'antenne, psychologue, personnel infirmier, comptable, caissier.
+
+Règles de gouvernance appliquées et testées :
+- Un utilisateur ne peut attribuer un rôle que si **toutes** ses permissions lui appartiennent aussi (pas d'escalade), et uniquement sur des antennes de son périmètre.
+- Un utilisateur ne peut pas gérer un compte dont les permissions dépassent les siennes, ni modifier ses propres rôles/antennes ni se désactiver.
+- Le rôle `super_admin` n'est pas modifiable ; modifier les permissions d'un rôle exige de détenir soi-même les permissions concernées.
+- Créer une antenne et gérer les années scolaires exigent un périmètre global.
+- Conséquence à connaître : tant que les permissions du rôle « Directeur général » sont un sous-ensemble de celles du « Directeur d'antenne » (c'est le cas en Phase 1), un directeur d'antenne peut créer un compte DG **limité à son antenne**. Cela ne donne aucun droit supplémentaire ; la règle se resserrera d'elle-même quand le DG gagnera des permissions propres.

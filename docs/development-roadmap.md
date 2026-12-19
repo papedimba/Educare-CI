@@ -10,7 +10,7 @@ Version 0.1. Estimations d'effort **indicatives** (jours de développement assis
 ## Phase 0 — Cadrage (en cours)
 Livrables : CLAUDE.md, README, 9 documents `docs/`. **Sortie** : validation de la conception + réponses aux questions bloquantes B1–B5 (`open-questions.md`).
 
-## Phase 1 — Socle technique (≈ 15–20 j)
+## Phase 1 — Socle technique (≈ 15–20 j) — IMPLÉMENTÉE (revue en attente)
 1.1 Audit de l'environnement Likuid (§1 du guide de déploiement) — préalable.
 1.2 Squelette : `composer.json`, autoload, Env/Config, Request/Response, Router, Container, gestion d'erreurs, logs.
 1.3 PDO + migrateur (`schema_migrations`, checksum) + migrations 0001–0003 (organisation, utilisateurs, rôles, permissions, antennes, audit).
@@ -20,6 +20,19 @@ Livrables : CLAUDE.md, README, 9 documents `docs/`. **Sortie** : validation de l
 1.7 CI locale : PHPUnit 11.5, lint 8.2, `composer audit`, MariaDB de test.
 Tests clés : auth, brute force, CSRF, XSS, permissions, isolation antennes.
 **Critères de sortie** : connexion MFA fonctionnelle, CRUD admin avec audit, couverture des tests de sécurité du socle, `health:check` vert.
+
+**Réalisé** : tout ce qui précède sauf les points ci-dessous.
+
+**Non réalisé / limites de la Phase 1 (à traiter ou à décider)** :
+- Audit de l'environnement Likuid (1.1) : non fait, en attente de B2.
+- Tests exécutés sous PHP **8.3.6** uniquement ; la compatibilité 8.2 est vérifiée par recherche statique de constructions ≥ 8.3 et par `composer.json` (`platform.php = 8.2.0`), pas par exécution sous 8.2. À ajouter en CI.
+- Pas de mailer SMTP : `LogMailer` (développement) écrit dans un fichier et **refuse de fonctionner en production**. La réinitialisation de mot de passe par e-mail n'est donc pas utilisable en production avant l'ajout de PHPMailer.
+- MFA : saisie manuelle de la clé ou lien `otpauth://` ; pas de QR code (aucune bibliothèque ajoutée).
+- `audit_logs` est append-only **par convention applicative** : pas de triggers (privilège à confirmer, B2) et pas de compte BD sans `DELETE`.
+- Gestion de la politique « mot de passe expiré » et notification de verrouillage : non faites.
+- Services et classes/groupes : CRUD simple ; pas encore de désactivation en cascade ni de contrôle d'usage.
+- Pas de test navigateur automatisé dans le dépôt : le parcours complet (connexion → changement de mot de passe → 2FA → administration) a été joué manuellement via Playwright pendant le développement, sans violation CSP.
+- PWA, i18n multi-langues, rotation de logs, sauvegardes : prévus en phases suivantes.
 
 ## Phase 2 — Enfants (≈ 12–15 j)
 Préinscription/admission/inscription/réinscription, enfants, responsables et droits (`child_guardians`, `guardian_permissions`), contacts d'urgence, documents privés (upload sécurisé), affectation d'antenne, transferts et historique, matricule.

@@ -171,3 +171,15 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - Triggers autorisés par Likuid ? Version exacte MySQL/MariaDB (CHECK appliqués seulement ≥ 8.0.16 / ≥ 10.2).
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
+
+## 6. État d'implémentation (Phase 1)
+
+Migrations appliquées et testées sur MariaDB 10.11 : `0001_organisation_et_acces`, `0002_audit`, `0003_structure_administrative`.
+
+Écarts par rapport à la conception initiale :
+- `users` : ajout de `display_name`, `mfa_last_step` (anti-rejeu TOTP), `password_changed_at` (révocation des autres sessions) ; `mfa_secret` stocké chiffré (libsodium, usage `mfa`).
+- `roles` : ajout de `requires_mfa` ; `uuid` pour les URL.
+- `settings` : colonnes `setting_key` / `setting_value` (`key` est un mot réservé).
+- `user_roles` / `user_antennes` : affectations historisées (`valid_from` / `valid_to`), jamais écrasées.
+- Tables des domaines suivants (enfants, clinique, finance, compta…) : **non créées**.
+- Contraintes `CHECK` : posées ; effectives sur MariaDB ≥ 10.2 et MySQL ≥ 8.0.16 (à confirmer sur l'hébergeur).

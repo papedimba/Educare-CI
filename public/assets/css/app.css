@@ -1,0 +1,12 @@
+:root { --ec-primary: #1f5f8b; --ec-bg: #f4f6f8; }
+body { background: var(--ec-bg); }
+.navbar-brand { font-weight: 700; letter-spacing: .02em; }
+.bg-ec { background: var(--ec-primary) !important; }
+.btn-ec { background: var(--ec-primary); border-color: var(--ec-primary); color: #fff; }
+.btn-ec:hover, .btn-ec:focus { background: #174a6e; border-color: #174a6e; color: #fff; }
+.auth-card { max-width: 26rem; margin: 8vh auto; }
+.stat-card .display-6 { font-weight: 700; color: var(--ec-primary); }
+.secret-box { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; letter-spacing: .08em; word-break: break-all; }
+.table-responsive { background: #fff; border-radius: .5rem; }
+@media print { .no-print { display: none !important; } body { background: #fff; } }
+.brand-text { color: var(--ec-primary); }

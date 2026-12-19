@@ -1,0 +1,49 @@
+<?php /** @var App\Core\View $v */ ?>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f5f8b">
+<title><?= e($title ?? 'EDUCARE CI') ?> — EDUCARE CI</title>
+<link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
+<link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-ec no-print">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">EDUCARE CI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
+        <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
+        <?php if ($v->can('admin.users.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/users') ?>" href="/admin/users">Utilisateurs</a></li><?php endif; ?>
+        <?php if ($v->can('admin.roles.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/roles') ?>" href="/admin/roles">Rôles</a></li><?php endif; ?>
+        <?php if ($v->can('admin.reference.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/ref') ?>" href="/admin/ref/school-years">Structure</a></li><?php endif; ?>
+        <?php if ($v->can('audit.logs.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/audit') ?>" href="/admin/audit">Audit</a></li><?php endif; ?>
+      </ul>
+      <?php if ($v->user): ?>
+      <div class="d-flex align-items-center gap-2 text-white">
+        <span class="small"><?= e($v->user['display_name']) ?></span>
+        <a class="btn btn-sm btn-outline-light" href="/password/change">Mot de passe</a>
+        <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-sm btn-light" type="submit">Déconnexion</button></form>
+      </div>
+      <?php endif; ?>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  <?php foreach ($v->flashes() as $f): ?>
+    <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
+  <?php endforeach; ?>
+  <h1 class="h3 mb-4"><?= e($title ?? '') ?></h1>
+  <?= $content ?>
+</main>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+</body>
+</html>

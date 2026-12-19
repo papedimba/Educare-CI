@@ -1,0 +1,102 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+$root = require dirname(__DIR__) . '/app/bootstrap.php';
+
+use App\Core\App;
+use App\Core\Crypto;
+use App\Core\Database;
+use App\Core\Env;
+use App\Core\Migrator;
+use App\Core\Uuid;
+use App\Services\Auth\PasswordHasher;
+use App\Services\Auth\PasswordPolicy;
+
+$cmd = $argv[1] ?? 'list';
+$app = null;
+$boot = static function () use ($root, &$app): App {
+    return $app ??= new App($root);
+};
+
+switch ($cmd) {
+    case 'migrate':
+        $db = $boot()->c->get(Database::class);
+        $done = (new Migrator($db, $root . '/database/migrations'))->migrate();
+        echo $done === [] ? "Rien à migrer.\n" : "Migrations appliquées : " . implode(', ', $done) . "\n";
+        break;
+
+    case 'seed:base':
+        require_once $root . '/database/seeds/BaseSeeder.php';
+        (new BaseSeeder($boot()->c->get(Database::class)))->run();
+        echo "Données de base (établissement, antenne siège, permissions, rôles) : OK\n";
+        break;
+
+    case 'keys:generate':
+        echo "APP_KEY=" . Crypto::generateKey() . "\n";
+        echo "(à copier dans .env ; sauvegarder cette clé HORS du serveur : sans elle, les données chiffrées sont perdues)\n";
+        break;
+
+    case 'user:create-superadmin':
+        $email = $argv[2] ?? null;
+        $name = $argv[3] ?? 'Super administrateur';
+        if ($email === null || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            fwrite(STDERR, "Usage : php bin/console user:create-superadmin <email> [nom]\n");
+            exit(1);
+        }
+        $db = $boot()->c->get(Database::class);
+        if ($db->value('SELECT COUNT(*) FROM users WHERE email = ?', [mb_strtolower($email)]) > 0) {
+            fwrite(STDERR, "Cet e-mail existe déjà.\n");
+            exit(1);
+        }
+        $role = $db->one("SELECT id FROM roles WHERE code = 'super_admin'");
+        if ($role === null) {
+            fwrite(STDERR, "Rôles absents : exécuter d'abord seed:base.\n");
+            exit(1);
+        }
+        $temp = \App\Services\UserService::temporaryPassword();
+        $now = gmdate('Y-m-d H:i:s');
+        $db->transaction(function () use ($db, $email, $name, $temp, $role, $now): void {
+            $id = $db->insert('users', [
+                'uuid' => Uuid::v4(), 'email' => mb_strtolower($email), 'display_name' => $name,
+                'password_hash' => (new PasswordHasher())->hash($temp), 'user_type' => 'STAFF', 'status' => 'ACTIVE',
+                'must_change_password' => 1, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $db->insert('user_roles', ['user_id' => $id, 'role_id' => $role['id'], 'valid_from' => $now]);
+            $db->insert('user_antennes', ['user_id' => $id, 'antenne_id' => null, 'valid_from' => $now]);
+        });
+        echo "Compte créé : $email\nMot de passe temporaire (affiché une seule fois) : $temp\n";
+        echo "Changement de mot de passe et activation de la double authentification exigés à la première connexion.\n";
+        break;
+
+    case 'health:check':
+        $ok = true;
+        $check = static function (string $label, bool $pass, string $detail = '') use (&$ok): void {
+            $ok = $ok && $pass;
+            printf("[%s] %s%s\n", $pass ? 'OK' : 'KO', $label, $detail !== '' ? " ($detail)" : '');
+        };
+        $check('PHP >= 8.2', PHP_VERSION_ID >= 80200, PHP_VERSION);
+        foreach (['pdo_mysql', 'mbstring', 'sodium', 'openssl', 'intl', 'fileinfo'] as $ext) {
+            $check("extension $ext", extension_loaded($ext));
+        }
+        $check('APP_KEY défini', (string) Env::get('APP_KEY') !== '');
+        $check('APP_DEBUG désactivé en production', !(Env::get('APP_ENV') === 'production' && Env::bool('APP_DEBUG')));
+        foreach (['logs', 'sessions', 'documents', 'exports', 'backups'] as $d) {
+            $check("storage/$d inscriptible", is_writable($root . '/storage/' . $d));
+        }
+        try {
+            $db = $boot()->c->get(Database::class);
+            $check('connexion base de données', true, (string) $db->value('SELECT VERSION()'));
+            $n = (int) $db->value("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'schema_migrations'");
+            $check('migrations initialisées', $n === 1);
+        } catch (Throwable $e) {
+            $check('connexion base de données', false, $e::class);
+        }
+        exit($ok ? 0 : 1);
+
+    default:
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | health:check\n";
+}
