@@ -26,6 +26,7 @@ final class ClinicalService
         private readonly Crypto $crypto,
         private readonly ClinicalAccess $access,
         private readonly AuditLogger $audit,
+        private readonly AssessmentTemplateService $templates,
     ) {
     }
 
@@ -46,7 +47,7 @@ final class ClinicalService
     }
 
     /** @param array<string,mixed> $in @return array<string,mixed> contenu validé */
-    private function validateContent(string $kind, array $in): array
+    private function validateContent(string $kind, array $in, ?array $template = null): array
     {
         $e = [];
         $title = trim((string) ($in['title'] ?? ''));
@@ -71,12 +72,36 @@ final class ClinicalService
             }
             $content['text'] = $text;
         } else {
-            if ($text === '' || mb_strlen($text) > 20000) {
+            $withGrid = $kind === 'EVALUATION' && $template !== null;
+            if (($text === '' && !$withGrid) || mb_strlen($text) > 20000) {
                 $e['text'] = 'Contenu obligatoire (20 000 caractères maximum).';
             }
             $content['text'] = $text;
             if ($kind === 'EVALUATION') {
                 $content['instrument'] = mb_substr(trim((string) ($in['instrument'] ?? '')), 0, 150);
+                if ($withGrid) {
+                    // Instantané de la grille : le contenu reste lisible même si le modèle est versionné ensuite.
+                    $content['template'] = ['uuid' => $template['uuid'], 'name' => $template['name'], 'version' => (int) $template['version'], 'items' => $template['items']];
+                    $content['instrument'] = $template['name'] . ' v' . $template['version'];
+                    try {
+                        $content['answers'] = AssessmentTemplateService::validateAnswers($template['items'], is_array($in['answers'] ?? null) ? $in['answers'] : []);
+                    } catch (ValidationException $ex) {
+                        $e += $ex->errors;
+                    }
+                }
+            }
+            if ($kind === 'BILAN') {
+                foreach (['period_start', 'period_end'] as $k) {
+                    $d = trim((string) ($in[$k] ?? ''));
+                    $o = $d === '' ? null : \DateTimeImmutable::createFromFormat('!Y-m-d', $d);
+                    if ($d !== '' && ($o === false || $o->format('Y-m-d') !== $d)) {
+                        $e[$k] = 'Date de période invalide.';
+                    }
+                    $content[$k] = $d;
+                }
+                if (empty($e['period_start']) && empty($e['period_end']) && $content['period_start'] !== '' && $content['period_end'] !== '' && $content['period_end'] < $content['period_start']) {
+                    $e['period_end'] = 'La fin de période précède son début.';
+                }
             }
         }
         if ($e !== []) {
@@ -151,7 +176,11 @@ final class ClinicalService
         if ($occurred === null || $occurred > gmdate('Y-m-d H:i:s', time() + 3600)) {
             throw new ValidationException(['occurred_at' => 'Date et heure invalides (pas dans le futur).']);
         }
-        $content = $this->validateContent($kind, $in);
+        $template = null;
+        if ($kind === 'EVALUATION' && trim((string) ($in['template'] ?? '')) !== '') {
+            $template = $this->templates->findActive((string) $in['template']);
+        }
+        $content = $this->validateContent($kind, $in, $template);
         $sessionId = null;
         if ($kind === 'SEANCE') {
             $s = $this->db->one(
@@ -166,11 +195,11 @@ final class ClinicalService
         $uuid = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
         $validateNow = !empty($in['validate_now']);
-        $this->db->transaction(function () use ($actor, $child, $kind, $vis, $occurred, $content, $sessionId, $uuid, $now, $validateNow, $request): void {
+        $this->db->transaction(function () use ($actor, $child, $kind, $vis, $occurred, $content, $sessionId, $uuid, $now, $validateNow, $request, $template): void {
             $this->db->insert('clinical_records', [
                 'uuid' => $uuid, 'child_id' => $child['id'], 'kind' => $kind, 'occurred_at' => $occurred, 'author_id' => $actor->id,
                 'visibility' => $vis, 'status' => $validateNow ? 'VALIDE' : 'BROUILLON', 'content_enc' => $this->seal($content),
-                'session_id' => $sessionId, 'validated_at' => $validateNow ? $now : null, 'created_at' => $now, 'updated_at' => $now,
+                'session_id' => $sessionId, 'template_id' => $template['id'] ?? null, 'validated_at' => $validateNow ? $now : null, 'created_at' => $now, 'updated_at' => $now,
             ]);
             // Journal d'audit : identifiants et métadonnées seulement, jamais le contenu.
             $this->audit->log('clinical.created', $actor->id, 'clinical_record', $uuid, null, ['kind' => $kind, 'visibility' => $vis, 'child' => $child['uuid']], (int) $child['current_antenne_id'], $request);
@@ -187,7 +216,12 @@ final class ClinicalService
         if (!in_array($vis, $rec['kind'] === 'MEDICAL' ? ['TEAM'] : ['TEAM', 'PRIVATE'], true)) {
             throw new ValidationException(['visibility' => 'Visibilité invalide.']);
         }
-        $content = $this->validateContent($rec['kind'], $in);
+        $snapshot = null;
+        if ($rec['template_id'] !== null) { // la grille d'un brouillon ne change pas : on réutilise son instantané
+            $old = $this->open($rec['content_enc']);
+            $snapshot = ['uuid' => $old['template']['uuid'], 'name' => $old['template']['name'], 'version' => $old['template']['version'], 'items' => $old['template']['items']];
+        }
+        $content = $this->validateContent($rec['kind'], $in, $snapshot);
         $this->db->update('clinical_records', ['content_enc' => $this->seal($content), 'visibility' => $vis, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $rec['id']]);
         $this->audit->log('clinical.updated', $actor->id, 'clinical_record', $rec['uuid'], null, ['kind' => $rec['kind']], (int) $child['current_antenne_id'], $request);
     }

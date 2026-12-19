@@ -8,6 +8,9 @@
   <p class="small text-muted"><?= e(App\Core\Time::local($rec['occurred_at'])) ?> — <?= e($rec['author']) ?><?= isset($c['instrument']) && $c['instrument'] !== '' ? ' — ' . e($c['instrument']) : '' ?></p>
   <?php foreach ($abc as $k => $label): if (!empty($c[$k])): ?><h3 class="h6"><?= e($label) ?></h3><p class="pre-wrap"><?= e($c[$k]) ?></p><?php endif; endforeach; ?>
   <?php if ($rec['kind'] === 'ABC'): ?><p class="small">Intensité <?= e($c['intensity'] ?? '') ?>/5 · durée <?= e($c['duration_seconds'] ?? 0) ?> s<?= !empty($c['context']) ? ' · ' . e($c['context']) : '' ?></p><?php endif; ?>
+  <?php if (!empty($c['template'])): ?><table class="table table-sm"><thead><tr><th>Critère</th><th>Réponse</th></tr></thead><tbody>
+    <?php foreach ($c['template']['items'] as $it): ?><tr><td><?= e($it['label']) ?></td><td><?= e(($c['answers'][$it['id']] ?? '—') . ($it['type'] === 'scale' && isset($c['answers'][$it['id']]) ? ' / ' . $it['max'] : '')) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?>
+  <?php if (!empty($c['period_start']) || !empty($c['period_end'])): ?><p class="small">Période couverte : <?= e(($c['period_start'] ?? '') ?: '…') ?> → <?= e(($c['period_end'] ?? '') ?: '…') ?></p><?php endif; ?>
   <?php if (!empty($c['text'])): ?><p class="pre-wrap"><?= e($c['text']) ?></p><?php endif; ?>
 </div></div>
 <?php foreach ($rec['addenda'] as $a): ?>

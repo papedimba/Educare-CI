@@ -446,16 +446,16 @@ final class CareTest extends TestCase
         $k2 = random_bytes(32);
         $audit = new \App\Services\AuditLogger($this->db);
         $access = new \App\Services\ClinicalAccess($this->db, new \App\Repositories\ChildRepository($this->db));
-        $old = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['1' => $k1], '1'), $access, $audit);
+        $old = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['1' => $k1], '1'), $access, $audit, new \App\Services\AssessmentTemplateService($this->db, $audit));
         $actor = new \App\Services\Actor((int) $this->ortho['id'], ['clinical.create', 'clinical.view'], \App\Services\Scope::all());
         $req = new \App\Core\Request('POST', '/', server: ['REMOTE_ADDR' => '10.0.0.1']);
         $uuid = $old->create($actor, $this->child, 'OBSERVATION', ['title' => 'Avant rotation', 'text' => 'ROTATION-FICTIVE', 'validate_now' => '1'], $req);
         $this->assertStringStartsWith('v1:', (string) $this->db->value('SELECT content_enc FROM clinical_records WHERE uuid = ?', [$uuid]));
-        $new = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['1' => $k1, '2' => $k2], '2'), $access, $audit);
+        $new = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['1' => $k1, '2' => $k2], '2'), $access, $audit, new \App\Services\AssessmentTemplateService($this->db, $audit));
         $this->assertGreaterThanOrEqual(1, $new->rotateKeys());
         $this->assertStringStartsWith('v2:', (string) $this->db->value('SELECT content_enc FROM clinical_records WHERE uuid = ?', [$uuid]));
         $this->assertSame(0, $new->rotateKeys(), 'idempotent');
-        $only2 = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['2' => $k2], '2'), $access, $audit);
+        $only2 = new \App\Services\ClinicalService($this->db, new \App\Core\Crypto(['2' => $k2], '2'), $access, $audit, new \App\Services\AssessmentTemplateService($this->db, $audit));
         $shown = $only2->show($actor, ['child' => $this->child, 'mode' => 'team'], $uuid, null, $req);
         $this->assertSame('ROTATION-FICTIVE', $shown['content']['text']);
     }

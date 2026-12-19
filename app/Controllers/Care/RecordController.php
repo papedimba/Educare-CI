@@ -17,6 +17,24 @@ final class RecordController extends CareController
         return ['kind' => $kind, 'kinds' => ClinicalAccess::KIND_LABELS, 'abc' => ClinicalService::ABC_FIELDS];
     }
 
+    /** @return array<string,mixed> modèles disponibles + grille choisie (évaluations) */
+    private function templateCtx(string $kind, string $selected, ?array $snapshot = null): array
+    {
+        $svc = $this->c->get(\App\Services\AssessmentTemplateService::class);
+        if ($kind !== 'EVALUATION') {
+            return ['templates' => [], 'tpl' => null];
+        }
+        $tpl = $snapshot;
+        if ($tpl === null && $selected !== '') {
+            try {
+                $tpl = $svc->findActive($selected);
+            } catch (ValidationException) {
+                $tpl = null;
+            }
+        }
+        return ['templates' => $svc->active(), 'tpl' => $tpl];
+    }
+
     public function create(Request $r): Response
     {
         $actor = $this->actor($r);
@@ -26,7 +44,7 @@ final class RecordController extends CareController
             throw HttpException::forbidden();
         }
         $sessions = $kind === 'SEANCE' ? $this->mySessions((int) $child['id'], $actor->id) : [];
-        return $this->view('care/record_form', $this->formData($kind) + ['title' => ClinicalAccess::KIND_LABELS[$kind], 'ch' => $child, 'rec' => ['session' => $r->str('session')], 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $sessions]);
+        return $this->view('care/record_form', $this->formData($kind) + $this->templateCtx($kind, $r->str('template')) + ['title' => ClinicalAccess::KIND_LABELS[$kind], 'ch' => $child, 'rec' => ['session' => $r->str('session')], 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $sessions]);
     }
 
     /** @return list<array<string,mixed>> */
@@ -48,7 +66,7 @@ final class RecordController extends CareController
             $uuid = $this->c->get(ClinicalService::class)->create($actor, $child, $kind, $r->post, $r);
         } catch (ValidationException $e) {
             $k = isset(ClinicalAccess::KIND_LABELS[$kind]) ? $kind : 'OBSERVATION';
-            return $this->view('care/record_form', $this->formData($k) + ['title' => ClinicalAccess::KIND_LABELS[$k], 'ch' => $child, 'rec' => $r->post, 'errors' => $e->errors, 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $k === 'SEANCE' ? $this->mySessions((int) $child['id'], $actor->id) : []], 422);
+            return $this->view('care/record_form', $this->formData($k) + $this->templateCtx($k, $r->str('template')) + ['title' => ClinicalAccess::KIND_LABELS[$k], 'ch' => $child, 'rec' => $r->post, 'errors' => $e->errors, 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $k === 'SEANCE' ? $this->mySessions((int) $child['id'], $actor->id) : []], 422);
         }
         $this->flash('success', 'Écrit enregistré.');
         return $this->redirect('/care/children/' . $child['uuid'] . ($kind === 'MEDICAL' ? '' : "/records/$uuid"));
@@ -80,7 +98,7 @@ final class RecordController extends CareController
             throw HttpException::forbidden();
         }
         $flat = $rec['content'] + ['visibility' => $rec['visibility'], 'occurred_at' => \App\Core\Time::localInput($rec['occurred_at'])];
-        return $this->view('care/record_form', $this->formData($rec['kind']) + ['title' => 'Modifier : ' . ClinicalAccess::KIND_LABELS[$rec['kind']], 'ch' => $child, 'rec' => $flat, 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records/' . $rec['uuid'], 'isNew' => false, 'sessions' => []]);
+        return $this->view('care/record_form', $this->formData($rec['kind']) + $this->templateCtx($rec['kind'], '', $rec['content']['template'] ?? null) + ['title' => 'Modifier : ' . ClinicalAccess::KIND_LABELS[$rec['kind']], 'ch' => $child, 'rec' => $flat, 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records/' . $rec['uuid'], 'isNew' => false, 'sessions' => []]);
     }
 
     public function update(Request $r): Response
