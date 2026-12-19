@@ -29,6 +29,9 @@
         <?php if ($v->can('timetable.view') || $v->can('timetable.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school/groups') ?>" href="/school/groups">Classes</a></li><?php endif; ?>
         <?php if ($v->can('school.view') || $v->can('school.read_all') || $v->can('school.grade') || $v->can('school.grade_all')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school/grades') ?>" href="/school/grades">Notes</a></li><?php endif; ?>
         <?php if ($v->can('attendance.view') || $v->can('attendance.take')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/school') ?>" href="/school/attendance">Présences</a></li><?php endif; ?>
+        <?php if ($v->can('billing.view') || $v->can('catalog.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/invoices') ?>" href="/finance/invoices">Factures</a></li><?php endif; ?>
+        <?php if ($v->can('payments.view') || $v->can('payments.receive')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/payments') ?>" href="/finance/payments">Encaissements</a></li><?php endif; ?>
+        <?php if ($v->can('acct.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/finance/accounting') ?>" href="/finance/accounting/entries">Comptabilité</a></li><?php endif; ?>
         <?php if ($v->can('clinical.breakglass.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/breakglass') ?>" href="/care/breakglass">Accès exceptionnels</a></li><?php endif; ?>
         <?php if ($v->can('admin.antennes.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/antennes') ?>" href="/admin/antennes">Antennes</a></li><?php endif; ?>
         <?php if ($v->can('admin.users.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/admin/users') ?>" href="/admin/users">Utilisateurs</a></li><?php endif; ?>
