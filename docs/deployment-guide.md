@@ -64,6 +64,7 @@ Préférer un **sous-domaine** (ex. `app.cespsy.org`) dont le DocumentRoot point
 ```
 **Phase 4a** : `accounting:verify` est disponible dès maintenant (code retour ≠ 0 en cas d'incohérence, avertissement si les triggers d'immuabilité sont absents). `invoices:generate`, `queue:work`, `reminders:send`, `backup:run`, `retention:review` restent à venir.
 **Triggers MySQL/MariaDB** : les migrations `0018_immuabilite_comptable` et `0020_immuabilite_decaissements` créent 12 triggers au total ; sur mutualisé, l'utilisateur de base doit avoir le privilège `TRIGGER`. S'il est refusé, noter l'écart, ne pas modifier la migration, et s'appuyer sur `accounting:verify` (avertissement) en attendant une solution.
+**Phase 5** : ajouter `*/5 * * * * … bin/console notifications:send` (traite la file d'e-mails du portail). **Un mailer SMTP est requis avant toute utilisation réelle** : en production, `LogMailer` refuse d'envoyer ; les invitations échouent proprement (aucune invitation créée) et les notifications passent en échec après 5 tentatives. Renseigner `APP_URL` (liens d'invitation).
 Chemin PHP CLI à confirmer (`which php` / MultiPHP). Le PHP CLI doit être de la même version que le web.
 
 ## 5. Mise à jour (déploiement contrôlé)

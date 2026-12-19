@@ -28,7 +28,8 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q9 | Règles de tarification : facturation mensuelle, trimestrielle, prorata d'entrée en cours de mois, séances facturables à l'acte | 4 | Mensuel, prorata journalier |
 | Q10 | Paie : hors périmètre ? Gestion des salaires souhaitée ? | 4 | Hors périmètre v1 |
 | Q11 | Plan analytique (par antenne, par service/projet bailleur) | 4 | Antenne seule |
-| Q12 | Politique de MFA pour parents (e-mail OTP, TOTP, aucune) | 5 | TOTP recommandé, non obligatoire |
+| Q12 | Politique de MFA pour parents (e-mail OTP, TOTP, aucune) | 5 | TOTP recommandé, non obligatoire (**implémenté ainsi en Phase 5**) |
+| Q19 | Phase 5 : fournisseur SMTP (hôte, expéditeur, quotas Likuid) ; un fil de messagerie doit-il être filtré par service ? durée de conservation des messages ; que devient le compte d'un parent dont tous les liens sont clos ? | 5–6 | SMTP à fournir avant mise en service ; fils visibles par tout le personnel autorisé de l'antenne ; aucune purge ; compte conservé sans accès enfant |
 | Q13 | Langues futures prévues (anglais ? langues locales ?) | 1 | i18n prête, `fr` seul |
 | Q14 | Fournisseur de relevés bancaires (format CSV de la banque) | 4 | CSV générique paramétrable |
 | Q15 | Données historiques à migrer (Excel/papier) ? | 2 | Aucune migration en v1 |

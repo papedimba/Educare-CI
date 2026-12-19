@@ -121,6 +121,17 @@ Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, 
 - **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
 - Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.
 
+## 13. Implémentation Phase 5 (grants version 8) — portail parents
+
+Deux niveaux : (1) permissions **personnel** `portal.invite`, `portal.requests.handle`, `portal.messages.staff` ; (2) droits **par responsable et par enfant** (`guardian_permissions`, §4) appliqués côté serveur par `PortalAccess::link()` (lien actif obligatoire → 404 sinon ; droit manquant → 403).
+| Rôle | Droits personnel |
+|---|---|
+| secretaire, directeur_general, directeur_antenne | `portal.invite`, `portal.requests.handle`, `portal.messages.staff` |
+| responsable_pedagogique | `portal.requests.handle`, `portal.messages.staff` |
+Les rôles cliniques n'ont aucun accès par défaut. Le périmètre d'antenne de l'enfant s'applique aux demandes et à la messagerie. Les comptes `GUARDIAN` n'ont **aucune** permission RBAC : ils n'atteignent que `/portal/*` (middleware `portal`), le personnel n'y entre pas (403).
+Correspondance droits parent → données : `attendance.view` (présences), `appointments.view` (RDV de type réunion parents/bilan uniquement), `followups.view` (écrits à visibilité PARENT, validés, non médicaux), `documents.view` (documents `GUARDIAN_SHARED` + bulletins publiés), `invoices.view` (factures émises dont le payeur est ce responsable, pour cet enfant, et reçus), `messages.use`, `requests.create` / `appointments.request` (demandes), `notifications.receive`. `payments.make` : stocké mais **sans effet** (paiement en ligne différé, B4).
+Tests : `PortalTest` (16 tests).
+
 ## 12. Implémentation Phase 4c (grants version 7)
 
 Nouvelles permissions : `hr.view|manage`, `payroll.prepare|validate|pay`, `subscriptions.view|transport|catering`.

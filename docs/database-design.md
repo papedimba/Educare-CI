@@ -172,6 +172,11 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 13. État d'implémentation (Phase 5)
+
+Migration `0023_portail_parents` : `guardian_invitations` (jeton **haché** SHA-256, expiration 72 h, usage unique), `portal_requests` (type RDV/ATTESTATION/COORDONNEES/ABSENCE ; message et réponse **chiffrés**, finalité `message`), `message_threads` + `messages` (un fil par enfant, responsable et service ; corps chiffrés), `notifications` (canaux PORTAL/EMAIL, file SQL avec tentatives et prochaine tentative ; contenu générique, jamais de donnée de santé). Contrainte `UNIQUE(guardians.user_id)` : un compte = un responsable. Les droits par lien restent dans `guardian_permissions` (historisés, Phase 2).
+Différé : pièces jointes de messagerie, demandes de RDV créant directement un `appointments` (`requested_by_guardian_id` reste réservé), préférences de notification par canal.
+
 ## 12. État d'implémentation (Phase 4c)
 
 Migrations `0021_rh_paie` (`staff_contracts`, `payroll_runs`, `payroll_lines`) et `0022_abonnements` (`child_subscriptions`, `subscription_billing`). Garde-fous SQL : un seul contrat actif par personne (`active_key`), `net = gross − deductions`, retenues ≤ brut, une paie par antenne et par période, validateur ≠ préparateur, paie validée ⇒ écriture liée, paie payée ⇒ payeur, compte et écriture, un seul abonnement actif par enfant et service, `UNIQUE (subscription_id, period)` pour l'idempotence de la facturation mensuelle. Les salaires sont des données sensibles : accès restreint par permission et antenne, jamais dans le journal d'audit.

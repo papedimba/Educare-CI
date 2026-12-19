@@ -74,6 +74,9 @@ Tests : facturation, paiements partiels/anticipés, remboursement, équilibre, c
 Comptes et invitations, MFA recommandée, multi-enfants, droits par responsable, consultation (présences, RDV, suivis partagés, documents, factures, reçus), demandes de RDV et administratives, messagerie, notifications (portail + e-mail), paiement en ligne **si** prestataire choisi (B4) sinon différé, PWA (manifest, service worker sans cache de données).
 Tests : parent A ne voit jamais l'enfant de B ; responsable restreint ; contenu non partagé invisible ; téléchargement par lien signé.
 
+**Périmètre livré en Phase 5 (5a) : implémenté, en attente de revue.** Invitation/activation (jeton à usage unique), multi-enfants, droits par responsable appliqués côté serveur, consultation (présences, RDV, suivis partagés, bulletins publiés, documents par lien signé, factures et reçus), demandes (RDV, attestation, coordonnées, absence) avec traitement et réponse motivée, messagerie par enfant/service, notifications portail + e-mail (file SQL, `notifications:send`), PWA sans cache.
+**Différé** : paiement en ligne (B4), pièces jointes de messagerie, création directe d'un RDV depuis une demande, notification de bris de glace, SMS/WhatsApp, préférences de notification, filtrage des fils par service, suppression/anonymisation de compte parent, MFA obligatoire (décision : recommandée).
+
 ## Phase 6 — Exploitation et déploiement (≈ 10–15 j)
 Rapports/statistiques/exports (peuvent être livrés progressivement dès les phases précédentes), tests complets et responsive (Playwright), audit de sécurité, optimisation, sauvegardes + test de restauration, documentation, procédure d'incident, préparation cPanel, déploiement contrôlé sur données fictives, **go/no-go données réelles** conditionné aux critères §6 de `security-policy.md`.
 

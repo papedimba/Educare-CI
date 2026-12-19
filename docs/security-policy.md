@@ -86,6 +86,17 @@ Détection (logs, alertes) → confinement (désactivation de comptes, rotation 
 - **Paie** : préparée, validée et payée par des droits distincts ; on ne valide jamais la paie qu'on a préparée (application + contrainte SQL) ; paie validée gelée ; aucun solde négatif au paiement.
 - **Abonnements** : les enfants ne sont vus que par matricule et nom ; chaque responsable ne voit et ne gère que sa catégorie ; aucune donnée clinique ; les factures générées restent des brouillons.
 
+## 11. Phase 5 — portail parents : rappels de sécurité implémentés
+
+- **Isolation** : un parent n'atteint un enfant que par un lien actif de SON responsable ; l'enfant d'un autre parent ou un lien clos répond 404 (existence non révélée). Droits revérifiés à chaque requête, y compris à la livraison d'un téléchargement.
+- **Visibilité** : seuls sont montrés les écrits explicitement partagés (visibilité PARENT, validés, jamais MEDICAL — contrainte SQL), les documents `GUARDIAN_SHARED`, les bulletins validés ET publiés, les RDV réunion/bilan. Notes privées, synthèses d'équipe, observations internes : jamais.
+- **Comptes** : invitation par le secrétariat uniquement (jeton haché, usage unique, 72 h, l'e-mail doit exister et ne pas être déjà utilisé) ; aucune auto-inscription ; MFA TOTP recommandée (bandeau), non obligatoire ; session parent 60 min d'inactivité.
+- **Téléchargements** : lien signé HMAC (clé dérivée dédiée), 5 minutes, lié à l'utilisateur et au document, droit revérifié, document livré en pièce jointe `nosniff`, accès journalisé (`access_logs`).
+- **Messagerie/demandes** : corps chiffrés au repos, échappement systématique, CSRF, pas de pièce jointe (différé) ; réponses du personnel limitées au périmètre d'antenne ; pas de notification de contenu.
+- **Notifications** : e-mails génériques (ni nom d'enfant ni donnée de santé), file SQL avec reprises (5 tentatives) ; seuls les responsables avec le droit « notifications » (et le droit de lecture concerné) sont notifiés.
+- **PWA** : manifeste + service worker **sans aucun cache** ; aucune donnée d'enfant stockée par l'application dans le navigateur.
+- **Limite connue** : tout le personnel ayant `portal.messages.staff` d'une antenne voit tous les fils de cette antenne, quel que soit le service destinataire (filtrage par service à décider).
+
 ## 10. Phase 4b — rappels de sécurité implémentés
 
 - **Séparation des tâches** : le comptable saisit et décaisse mais n'approuve pas ; la direction approuve mais ne saisit ni ne décaisse ; nul n'approuve sa propre dépense (application + contrainte SQL).
