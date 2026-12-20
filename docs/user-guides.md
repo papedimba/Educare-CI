@@ -67,5 +67,6 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 
 ## Loisirs
 - **Direction / responsable pédagogique** : *Loisirs → Nouvel événement* (antenne, type, date, horaires, places) ; sur la fiche, ajouter les encadrants, inscrire les enfants de l'antenne et **consigner l'autorisation parentale** (choisir le responsable avec autorité parentale, *Obtenue* ou *Refusée*). Les parents sont prévenus à l'inscription et à l'annulation.
+- **Comptable** : *Loisirs* (lecture) → fiche d'un événement payant → choisir payeur et service (catégorie Activité) → *Facturer* : crée un brouillon, à émettre ensuite dans Facturation. Une inscription facturée ne s'annule plus (avoir).
 - **Encadrant** : voit seulement ses événements ; le jour J, *Enregistrer l'appel* (présent / absent). Un enfant sans autorisation obtenue ne peut pas être déclaré présent si l'événement l'exige.
-- **Parents** : bouton *Loisirs* de l'espace parent — événements auxquels leur enfant est inscrit, statut d'autorisation, présence.
+- **Parents** : bouton *Loisirs* de l'espace parent — événements auxquels leur enfant est inscrit, statut d'autorisation, présence ; liste des événements ouverts avec *Inscrire mon enfant* (vaut autorisation parentale) et *Annuler l'inscription* tant que l'événement n'a pas eu lieu et n'est pas facturé.

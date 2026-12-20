@@ -314,6 +314,7 @@ return static function (Router $r): void {
     $r->post('/leisure/events/{uuid}/registrations', [LeisureController::class, 'register'], $lm);
     $r->post('/leisure/registrations/{uuid}/cancel', [LeisureController::class, 'cancelRegistration'], $lm);
     $r->post('/leisure/registrations/{uuid}/authorization', [LeisureController::class, 'authorize'], $lm);
+    $r->post('/leisure/registrations/{uuid}/bill', [LeisureController::class, 'bill'], ['auth', 'perm:billing.manage']);
     $r->post('/leisure/events/{uuid}/attendance', [LeisureController::class, 'attendance'], $la);
     $r->post('/support/objectives/{uuid}/share', [SupportController::class, 'shareObjective'], ['auth', 'perm:support.share']);
 
@@ -364,6 +365,8 @@ return static function (Router $r): void {
     $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
     $r->get('/portal/children/{uuid}/support', [PortalController::class, 'support'], $p);
     $r->get('/portal/children/{uuid}/leisure', [PortalController::class, 'leisure'], $p);
+    $r->post('/portal/children/{uuid}/leisure/{item}/register', [PortalController::class, 'leisureRegister'], $p);
+    $r->post('/portal/children/{uuid}/leisure/{item}/cancel', [PortalController::class, 'leisureCancel'], $p);
     $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
     $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
     $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);

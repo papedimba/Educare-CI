@@ -234,3 +234,5 @@ Migration `0028_soutien_scolaire` (contraintes préfixées `*_sps_*`) : `support
 
 ## 18. État d'implémentation (Phase 7d — loisirs)
 Migration `0029_loisirs` (contraintes préfixées `*_lei_*`) : `leisure_events` (antenne, type, date, horaires, lieu, description courte, capacité, autorisation exigée, statut PLANIFIE/ANNULE), `leisure_event_staff`, `leisure_registrations` (une inscription active par enfant et événement via `active_key` ; statut d'autorisation EN_ATTENTE/OBTENUE/REFUSEE ; CHECK : toute décision porte lien responsable, auteur et date), `leisure_attendance` (PRESENT/ABSENT, sans motif libre). Aucun montant. Droit parent `portal.leisure.view` rattrapé pour les liens actifs avec autorité parentale.
+
+Migration `0030_loisirs_tarif_portail` (décisions Q29) : `leisure_events.fee` (BIGINT ≥ 0, 0 = gratuit) ; `leisure_registrations.invoice_id` (brouillon de facture, une seule par inscription) et `registered_via` (STAFF/PORTAL) ; droit parent `portal.leisure.register` rattrapé pour les liens avec autorité parentale.

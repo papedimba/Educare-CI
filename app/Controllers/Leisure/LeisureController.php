@@ -64,6 +64,7 @@ final class LeisureController extends BaseController
             'authLabels' => LeisureService::AUTH, 'attLabels' => LeisureService::ATTENDANCE,
             'staffCandidates' => $m && $open ? $this->svc()->staffCandidates($ev) : [], 'childCandidates' => $m && $open ? $this->svc()->childCandidates($ev) : [],
             'guardians' => $m && $open ? $this->svc()->guardiansByChild($regs) : [],
+            'billing' => $a->can('billing.manage') && $open ? $this->svc()->billingOptions($a, $ev) : null,
             'canManage' => $m && $open, 'canAnimate' => $a->can('leisure.animate') && $open && $ev['event_date'] <= gmdate('Y-m-d'),
         ]);
     }
@@ -91,6 +92,16 @@ final class LeisureController extends BaseController
     public function authorize(Request $r): Response
     {
         return $this->back($r, fn () => $this->svc()->authorize($this->actor($r), $r->params['uuid'], $r->str('decision'), $r->str('guardian'), $r), 'Autorisation consignée.');
+    }
+
+    public function bill(Request $r): Response
+    {
+        $inv = null;
+        $resp = $this->back($r, function () use ($r, &$inv): string {
+            $inv = $this->svc()->bill($this->actor($r), $r->params['uuid'], $r->str('service'), $r->str('payer'), $r);
+            return $r->str('event');
+        }, 'Brouillon de facture créé.');
+        return $resp;
     }
 
     public function attendance(Request $r): Response

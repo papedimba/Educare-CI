@@ -108,7 +108,9 @@ final class LeisureTest extends TestCase
         $this->assertSame(404, $this->client()->loginAs($this->teacher)->get("/leisure/events/$e2")->status);
         $this->assertSame(404, $this->client()->loginAs($this->other)->get("/leisure/events/$e")->status);
         $this->assertSame(404, $this->client()->loginAs($this->dirB)->get("/leisure/events/$e")->status, 'autre antenne');
-        $this->assertSame(403, $this->client()->loginAs($this->compta)->get('/leisure')->status);
+        $this->assertSame(403, $this->client()->loginAs($this->makeUser('sec@lei.local', ['secretaire'], ['LE_A'], self::MFA))->get('/leisure')->status);
+        $this->assertSame(200, $this->client()->loginAs($this->compta)->get('/leisure')->status, 'comptable : lecture seule');
+        $this->assertSame(403, $this->client()->loginAs($this->compta)->post('/leisure/events', [])->status);
         $this->assertSame(403, $this->client()->loginAs($this->teacher)->post('/leisure/events', [])->status);
         $this->fails(fn () => $this->svc->create($this->actor($this->dirB), ['antenne' => $this->a['uuid'], 'title' => 'Hors périmètre', 'kind' => 'FETE', 'event_date' => gmdate('Y-m-d'), 'start_time' => '09:00', 'end_time' => '10:00', 'capacity' => '3'], $this->req));
         $this->fails(fn () => $this->event(['event_date' => gmdate('Y-m-d', strtotime('-1 day'))]));
@@ -191,7 +193,7 @@ final class LeisureTest extends TestCase
     {
         $d = $this->actor($this->dirA);
         $e = $this->event(['title' => 'FETE-FICTIVE-PARC', 'event_date' => gmdate('Y-m-d', strtotime('+5 days'))]);
-        $other = $this->event(['title' => 'AUTRE-EVENEMENT-FICTIF', 'event_date' => gmdate('Y-m-d', strtotime('+5 days'))]);
+        $other = $this->event(['title' => 'AUTRE-EVENEMENT-FICTIF', 'capacity' => '1', 'event_date' => gmdate('Y-m-d', strtotime('+5 days'))]); // complet : non proposé en ligne
         $this->svc->register($d, $e, $this->child['uuid'], $this->req);
         $this->svc->register($d, $other, $this->child2['uuid'], $this->req);
         $url = '/portal/children/' . $this->child['uuid'] . '/leisure';
@@ -206,5 +208,84 @@ final class LeisureTest extends TestCase
         $this->assertSame(2, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND channel = 'PORTAL' AND subject = 'Loisirs'", [$this->parent['id']]), 'annulation notifiée');
         $this->db->execute("UPDATE guardian_permissions SET granted = 0 WHERE child_guardian_id = ? AND permission_code = 'portal.leisure.view'", [$this->link]);
         $this->assertContains($this->client()->loginAs($this->parent)->get($url)->status, [403, 404]);
+    }
+
+    private function parentLink(array $parentUser, array $child): array
+    {
+        $ctrl = $this->client()->app->c->get(\App\Services\Portal\PortalAccess::class);
+        return $ctrl->link((int) $parentUser['id'], $child['uuid'], 'portal.leisure.register');
+    }
+
+    public function testParentSelfRegistrationCountsAsAuthorization(): void
+    {
+        $d = $this->actor($this->dirA);
+        $e = $this->event(['capacity' => '1', 'event_date' => gmdate('Y-m-d', strtotime('+4 days'))]);
+        $link = $this->parentLink($this->parent, $this->child);
+        $link2 = $this->parentLink($this->parent2, $this->child2);
+        $url = '/portal/children/' . $this->child['uuid'] . '/leisure';
+        $this->assertStringContainsString('Inscrire mon enfant', $this->client()->loginAs($this->parent)->get($url)->body);
+        $res = $this->client()->loginAs($this->parent)->post("$url/$e/register", []);
+        $this->assertContains($res->status, [302, 303]);
+        $row = $this->db->one("SELECT * FROM leisure_registrations WHERE child_id = ? AND status = 'INSCRIT'", [$this->child['id']]);
+        $this->assertSame('OBTENUE', $row['authorization_status']);
+        $this->assertSame('PORTAL', $row['registered_via']);
+        $this->assertSame((int) $this->parent['id'], (int) $row['authorization_by']);
+        $this->assertSame($this->link, (int) $row['authorization_link_id']);
+        $svc = $this->svc;
+        $this->fails(fn () => $svc->registerFromPortal($link, (int) $this->parent['id'], $e, $this->req)); // doublon
+        $this->fails(fn () => $svc->registerFromPortal($link2, (int) $this->parent2['id'], $e, $this->req)); // complet
+        // autre antenne : introuvable
+        $eb = $this->svc->create($this->actor($this->dirB), ['antenne' => $this->b['uuid'], 'title' => 'Autre antenne', 'kind' => 'FETE', 'event_date' => gmdate('Y-m-d', strtotime('+4 days')), 'start_time' => '09:00', 'end_time' => '10:00', 'capacity' => '5'], $this->req);
+        $this->fails(fn () => $svc->registerFromPortal($link2, (int) $this->parent2['id'], $eb, $this->req), HttpException::class);
+        // sans autorité parentale : refusé
+        $weak = $link2;
+        $weak['has_parental_authority'] = 0;
+        $e2 = $this->event(['event_date' => gmdate('Y-m-d', strtotime('+4 days'))]);
+        $this->fails(fn () => $svc->registerFromPortal($weak, (int) $this->parent2['id'], $e2, $this->req), HttpException::class);
+        // droit retiré : 403 sur la route
+        $this->db->execute("UPDATE guardian_permissions SET granted = 0 WHERE child_guardian_id = ? AND permission_code = 'portal.leisure.register'", [$this->link]);
+        $this->assertSame(403, $this->client()->loginAs($this->parent)->post("$url/$e2/register", [])->status);
+        $this->assertStringNotContainsString('Inscrire mon enfant', $this->client()->loginAs($this->parent)->get($url)->body, 'droit retiré');
+        $this->db->execute("UPDATE guardian_permissions SET granted = 1 WHERE child_guardian_id = ? AND permission_code = 'portal.leisure.register'", [$this->link]);
+        // l'enfant d'une autre famille : annulation impossible
+        $this->fails(fn () => $svc->cancelFromPortal($link2, (int) $this->parent2['id'], (string) $row['uuid'], $this->req), HttpException::class);
+        // annulation par le parent, puis place libérée
+        $svc->cancelFromPortal($link, (int) $this->parent['id'], (string) $row['uuid'], $this->req);
+        $svc->registerFromPortal($link2, (int) $this->parent2['id'], $e, $this->req);
+        $this->assertGreaterThan(0, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND subject = 'Loisirs'", [$this->dirA['id']]), 'direction prévenue');
+    }
+
+    public function testPaidEventBillingCreatesDraftOnce(): void
+    {
+        $d = $this->actor($this->dirA);
+        $e = $this->event(['fee' => '5000']);
+        $free = $this->event();
+        $this->svc->register($d, $e, $this->child['uuid'], $this->req);
+        $this->svc->register($d, $free, $this->child2['uuid'], $this->req);
+        $r = $this->regUuid($this->child);
+        $now = gmdate('Y-m-d H:i:s');
+        $payer = Uuid::v4();
+        $this->db->insert('payers', ['uuid' => $payer, 'antenne_id' => $this->a['id'], 'type' => 'FAMILLE', 'name' => 'Famille fictive', 'is_active' => 1, 'created_at' => $now]);
+        $revenue = (int) $this->db->value("SELECT id FROM accounts WHERE code = '7066'");
+        $svc = Uuid::v4();
+        $this->db->insert('service_catalog', ['uuid' => $svc, 'code' => 'LEI-' . substr($svc, 0, 6), 'label' => 'Sortie fictive', 'category' => 'ACTIVITE', 'revenue_account_id' => $revenue, 'is_active' => 1, 'created_at' => $now]);
+        $this->fails(fn () => $this->svc->bill($this->actor($this->teacher), $r, $svc, $payer, $this->req), HttpException::class);
+        $this->fails(fn () => $this->svc->bill($d, $r, $svc, $payer, $this->req), HttpException::class); // dirA sans billing.manage
+        $acc = $this->makeUser('acc.a@lei.local', ['comptable'], ['LE_A'], self::MFA);
+        $this->assertFalse($this->actor($acc)->can('leisure.manage'));
+        $b = $this->actor($acc);
+        $this->assertSame(403, $this->client()->loginAs($this->dirA)->post("/leisure/registrations/$r/bill", [])->status);
+        $this->fails(fn () => $this->svc->bill($b, $this->regUuid($this->child2), $svc, $payer, $this->req)); // gratuit
+        $this->fails(fn () => $this->svc->bill($b, $r, Uuid::v4(), $payer, $this->req)); // service inconnu
+        $this->assertCount(2, $this->svc->events($this->actor($acc)), 'le comptable voit les événements (lecture seule)');
+        $this->fails(fn () => $this->svc->register($this->actor($acc), $e, $this->child2['uuid'], $this->req), HttpException::class);
+        $this->assertSame(200, $this->client()->loginAs($acc)->get("/leisure/events/$e")->status);
+        $inv = $this->svc->bill($b, $r, $svc, $payer, $this->req);
+        $this->assertSame('BROUILLON', $this->db->value('SELECT status FROM invoices WHERE uuid = ?', [$inv]));
+        $this->assertSame(5000, (int) $this->db->value('SELECT SUM(l.line_total) FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id WHERE i.uuid = ?', [$inv]));
+        $this->fails(fn () => $this->svc->bill($b, $r, $svc, $payer, $this->req)); // déjà facturée
+        $this->fails(fn () => $this->svc->cancelFromPortal($this->parentLink($this->parent, $this->child), (int) $this->parent['id'], $r, $this->req)); // facturée : plus d'annulation en ligne
+        $this->fails(fn () => $this->svc->cancelRegistration($d, $r, $this->req)); // facture existante
+        $this->fails(fn () => $this->svc->create($d, ['antenne' => $this->a['uuid'], 'title' => 'Tarif invalide', 'kind' => 'FETE', 'event_date' => gmdate('Y-m-d'), 'start_time' => '09:00', 'end_time' => '10:00', 'capacity' => '3', 'fee' => '12,5'], $this->req));
     }
 }

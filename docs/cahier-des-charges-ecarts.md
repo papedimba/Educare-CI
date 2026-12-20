@@ -31,7 +31,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.6/4.8 | Formation AESH | ✅ | **7b** : vagues, candidats, cours, présences, évaluations, stages/soutenances, résultats validés, attestations, paiements. Différé : fichiers hébergés, jury, rattrapage, indicateurs de direction. |
 | 4.6 | Soutien scolaire (classes, présences, résultats, bulletins) | ✅ | Phase 3b (classes) + **7c** (ateliers de soutien, objectifs individuels, vue parent). |
 | 4.6/4.7 | Internat : admissions et sorties, suivi quotidien (repas, sommeil, activités), transmissions, incidents, santé, appel du soir, rapport aux parents | ✅ **Phase 7a** | Santé : `boarding.health` + lecture journalisée, jamais visible des parents (contrainte SQL). **Reste** : présence du personnel d'internat, planning d'activités dédié, facturation de l'internat (à faire via le catalogue), indicateurs structurés repas/sommeil (texte libre en v1). |
-| 4.6 | Loisirs et attractions : activités, événements et inscriptions | ✅ | **7d** (événements, inscriptions, autorisation parentale, appel, vue parent). Facturation différée (Q29). |
+| 4.6 | Loisirs et attractions : activités, événements et inscriptions | ✅ | **7d** (événements, inscriptions, autorisation parentale, appel, vue parent). Tarif et brouillon de facture, inscription par les parents (Q29). |
 | 4.6 | Interventions scolaires, coaching parental | ❌ | À planifier. |
 | 4.9 | Facturation, paiements, reçus, impayés, dépenses, rémunérations, rapports | ✅ | Phase 4. Paiement en ligne : différé (B4). |
 | 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |

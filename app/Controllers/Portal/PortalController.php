@@ -110,6 +110,28 @@ final class PortalController extends BaseController
         return $this->page('leisure', 'Loisirs', $link, $this->c->get(\App\Services\Leisure\LeisurePortalService::class)->view($link, $this->uid($r), $r) + ['kinds' => \App\Services\Leisure\LeisureService::KINDS]);
     }
 
+    public function leisureRegister(Request $r): Response
+    {
+        return $this->leisureAct($r, fn (array $link) => $this->c->get(\App\Services\Leisure\LeisureService::class)->registerFromPortal($link, $this->uid($r), $r->params['item'], $r), 'Votre enfant est inscrit. Votre inscription vaut autorisation parentale.');
+    }
+
+    public function leisureCancel(Request $r): Response
+    {
+        return $this->leisureAct($r, fn (array $link) => $this->c->get(\App\Services\Leisure\LeisureService::class)->cancelFromPortal($link, $this->uid($r), $r->params['item'], $r), 'Inscription annulée.');
+    }
+
+    private function leisureAct(Request $r, callable $fn, string $ok): Response
+    {
+        $link = $this->link($r, 'portal.leisure.register');
+        try {
+            $fn($link);
+            $this->flash('success', $ok);
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+        }
+        return $this->redirect('/portal/children/' . $link['uuid'] . '/leisure');
+    }
+
     public function support(Request $r): Response
     {
         $link = $this->link($r, 'portal.support.view');

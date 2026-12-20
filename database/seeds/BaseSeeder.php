@@ -285,6 +285,10 @@ final class BaseSeeder
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
             ],
+            // Phase 7d bis : le comptable consulte les événements de son périmètre (lecture seule) pour facturer les inscriptions.
+            15 => [
+                'comptable' => ['leisure.view'],
+            ],
             // Phase 7d : loisirs. L'encadrant n'accède qu'aux événements où il est affecté.
             14 => [
                 'directeur_general' => ['leisure.view'],
