@@ -113,6 +113,9 @@ final class ClinicalAccess
         if ($rec['status'] === 'BROUILLON' && (int) $rec['author_id'] !== $a->id) {
             return false; // un brouillon n'est visible que de son auteur
         }
+        if ($rec['status'] === 'SOUMIS' && (int) $rec['author_id'] !== $a->id && !$a->can('clinical.review')) {
+            return false; // en relecture : auteur et relecteurs seulement
+        }
         if ($rec['visibility'] === 'PRIVATE' && (int) $rec['author_id'] !== $a->id) {
             return false; // note privée : auteur uniquement, jamais la direction
         }

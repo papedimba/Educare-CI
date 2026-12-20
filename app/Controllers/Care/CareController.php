@@ -28,6 +28,17 @@ class CareController extends BaseController
         return implode(' ', array_values($e->errors));
     }
 
+    /** Synthèse périodique (mois / trimestre / année) d'un enfant, imprimable. */
+    public function summary(Request $r): Response
+    {
+        $ctx = $this->ctx($r);
+        $preset = in_array($r->str('preset'), ['week', 'month', 'quarter', 'year'], true) ? $r->str('preset') : 'month';
+        $ref = $r->str('ref') !== '' ? $r->str('ref') : gmdate('Y-m-d');
+        [$from, $to] = ClinicalService::periodBounds($preset, $ref);
+        $data = $this->c->get(ClinicalService::class)->periodSummary($this->actor($r), $ctx, $from, $to, $r);
+        return $this->view('care/summary', ['title' => 'Synthèse périodique', 'ch' => $ctx['child'], 'd' => $data, 'preset' => $preset, 'ref' => $ref, 'kinds' => ClinicalAccess::KIND_LABELS, 'canBilan' => $ctx['mode'] === ClinicalAccess::MODE_TEAM && $this->c->get(ClinicalAccess::class)->canWriteKind($this->actor($r), 'BILAN')]);
+    }
+
     /** « Mes enfants » (équipe) ou, en supervision, l'ensemble du périmètre. */
     public function index(Request $r): Response
     {

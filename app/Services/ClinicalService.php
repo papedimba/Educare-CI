@@ -19,6 +19,11 @@ final class ClinicalService
 {
     public const PURPOSE = 'clinical';
     public const ABC_FIELDS = ['antecedent' => 'Antécédent', 'behavior' => 'Comportement', 'consequence' => 'Conséquence'];
+    /** Point de séance (cahier des charges §4.4) : le champ « text » porte les observations. */
+    public const SEANCE_FIELDS = [
+        'objectives' => 'Objectifs de la séance', 'activities' => 'Activités réalisées', 'participation' => "Participation de l'enfant",
+        'progress' => 'Progrès constatés', 'difficulties' => 'Difficultés rencontrées', 'recommendations' => 'Recommandations', 'next_objectives' => 'Objectifs de la prochaine séance',
+    ];
     public const VISIBILITIES = ['PRIVATE' => 'Note privée (auteur seul)', 'TEAM' => 'Équipe de suivi', 'PARENT' => 'Partagé aux parents'];
 
     public function __construct(
@@ -77,6 +82,15 @@ final class ClinicalService
                 $e['text'] = 'Contenu obligatoire (20 000 caractères maximum).';
             }
             $content['text'] = $text;
+            if ($kind === 'SEANCE') {
+                foreach (self::SEANCE_FIELDS as $k => $label) {
+                    $v = trim((string) ($in[$k] ?? ''));
+                    if (mb_strlen($v) > 3000) {
+                        $e[$k] = "« $label » : 3000 caractères maximum.";
+                    }
+                    $content[$k] = $v;
+                }
+            }
             if ($kind === 'EVALUATION') {
                 $content['instrument'] = mb_substr(trim((string) ($in['instrument'] ?? '')), 0, 150);
                 if ($withGrid) {
@@ -121,9 +135,9 @@ final class ClinicalService
         $in = implode(',', array_fill(0, count($kinds), '?'));
         $rows = $this->db->all(
             "SELECT r.*, u.display_name AS author FROM clinical_records r JOIN users u ON u.id = r.author_id
-             WHERE r.child_id = ? AND r.deleted_at IS NULL AND r.kind IN ($in) AND (r.visibility <> 'PRIVATE' OR r.author_id = ?) AND (r.status = 'VALIDE' OR r.author_id = ?)
+             WHERE r.child_id = ? AND r.deleted_at IS NULL AND r.kind IN ($in) AND (r.visibility <> 'PRIVATE' OR r.author_id = ?) AND (r.status = 'VALIDE' OR r.author_id = ? OR (r.status = 'SOUMIS' AND ? = 1))
              ORDER BY r.occurred_at DESC, r.id DESC LIMIT 200",
-            array_merge([$child['id']], $kinds, [$actor->id, $actor->id])
+            array_merge([$child['id']], $kinds, [$actor->id, $actor->id, $actor->can('clinical.review') ? 1 : 0])
         );
         foreach ($rows as &$r) {
             $r['title'] = $this->open($r['content_enc'])['title'] ?? '';
@@ -152,6 +166,24 @@ final class ClinicalService
             'SELECT a.*, u.display_name AS author FROM clinical_record_addenda a JOIN users u ON u.id = a.author_id WHERE a.record_id = ? ORDER BY a.id',
             [$rec['id']]
         ));
+        $rec['reviews'] = $this->db->all('SELECT l.action, l.reason, l.created_at, u.display_name AS who FROM clinical_review_log l JOIN users u ON u.id = l.user_id WHERE l.record_id = ? ORDER BY l.id', [$rec['id']]);
+        $rec['replies'] = [];
+        $rec['reads'] = [];
+        if ($rec['visibility'] === 'PARENT') { // échanges avec la famille : conservés dans l'historique du dossier
+            foreach ($this->db->all('SELECT r.uuid, r.kind, r.body_enc, r.created_at, g.first_name, g.last_name FROM record_replies r JOIN guardians g ON g.id = r.guardian_id WHERE r.record_id = ? ORDER BY r.id', [$rec['id']]) as $q) {
+                try {
+                    $q['body'] = $this->crypto->decrypt((string) $q['body_enc'], 'message');
+                } catch (\Throwable) {
+                    $q['body'] = '(illisible)';
+                }
+                unset($q['body_enc']);
+                $rec['replies'][] = $q;
+            }
+            $rec['reads'] = $this->db->all('SELECT d.read_at, g.first_name, g.last_name FROM record_reads d JOIN guardians g ON g.id = d.guardian_id WHERE d.record_id = ? ORDER BY d.read_at', [$rec['id']]);
+            if ((int) $rec['author_id'] === $actor->id) {
+                $this->db->execute('UPDATE record_replies SET seen_at = ? WHERE record_id = ? AND seen_at IS NULL', [gmdate('Y-m-d H:i:s'), $rec['id']]);
+            }
+        }
         $this->access->logAccess($actor, (int) $ctx['child']['id'], 'clinical.record.' . strtolower($rec['kind']), $purpose ?? $rec['uuid'], $request?->ip());
         return $rec;
     }
@@ -195,6 +227,9 @@ final class ClinicalService
         $uuid = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
         $validateNow = !empty($in['validate_now']);
+        if ($validateNow && $kind === 'SEANCE') {
+            throw new ValidationException(['record' => 'Un compte rendu de séance est soumis à relecture : enregistrez-le puis soumettez-le.']);
+        }
         $this->db->transaction(function () use ($actor, $child, $kind, $vis, $occurred, $content, $sessionId, $uuid, $now, $validateNow, $request, $template): void {
             $this->db->insert('clinical_records', [
                 'uuid' => $uuid, 'child_id' => $child['id'], 'kind' => $kind, 'occurred_at' => $occurred, 'author_id' => $actor->id,
@@ -242,9 +277,139 @@ final class ClinicalService
         $this->db->transaction(function () use ($actor, $child, $recordUuid, $request): void {
             $rec = $this->find($child, $recordUuid, true);
             $this->assertOwnDraft($actor, $rec);
+            if ($rec['kind'] === 'SEANCE') {
+                throw new ValidationException(['record' => 'Un compte rendu de séance se soumet à un relecteur ; on ne valide pas son propre compte rendu.']);
+            }
             $this->db->update('clinical_records', ['status' => 'VALIDE', 'validated_at' => gmdate('Y-m-d H:i:s'), 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $rec['id']]);
             $this->audit->log('clinical.validated', $actor->id, 'clinical_record', $rec['uuid'], null, ['kind' => $rec['kind']], (int) $child['current_antenne_id'], $request);
         });
+    }
+
+    /** Brouillon → SOUMIS (relecture). Réservé à l'auteur. */
+    public function submit(Actor $actor, array $child, string $recordUuid, Request $request): array
+    {
+        return $this->db->transaction(function () use ($actor, $child, $recordUuid, $request): array {
+            $rec = $this->find($child, $recordUuid, true);
+            $this->assertOwnDraft($actor, $rec);
+            if ($rec['kind'] === 'MEDICAL' || $rec['visibility'] === 'PRIVATE') {
+                throw new ValidationException(['record' => 'Seul un écrit d\'équipe peut être soumis à relecture (ni note privée, ni donnée médicale).']);
+            }
+            $now = gmdate('Y-m-d H:i:s');
+            $this->db->update('clinical_records', ['status' => 'SOUMIS', 'submitted_at' => $now, 'updated_at' => $now], ['id' => $rec['id']]);
+            $this->db->insert('clinical_review_log', ['record_id' => $rec['id'], 'action' => 'SUBMIT', 'user_id' => $actor->id, 'reason' => null, 'created_at' => $now]);
+            $this->audit->log('clinical.submitted', $actor->id, 'clinical_record', $rec['uuid'], null, ['kind' => $rec['kind']], (int) $child['current_antenne_id'], $request);
+            return $rec;
+        });
+    }
+
+    /** Relecteur ≠ auteur : valide (→ VALIDE) ou renvoie avec motif (→ BROUILLON). */
+    public function review(Actor $actor, array $ctx, string $recordUuid, bool $approve, string $reason, Request $request): array
+    {
+        if (!$actor->can('clinical.review')) {
+            throw HttpException::forbidden();
+        }
+        return $this->db->transaction(function () use ($actor, $ctx, $recordUuid, $approve, $reason, $request): array {
+            $child = $ctx['child'];
+            $rec = $this->find($child, $recordUuid, true);
+            if (!$this->access->canReadRecord($actor, $ctx['mode'], $rec)) {
+                throw HttpException::notFound();
+            }
+            if ((int) $rec['author_id'] === $actor->id) {
+                throw new ValidationException(['record' => 'Vous ne pouvez pas relire votre propre compte rendu.']);
+            }
+            if ($rec['status'] !== 'SOUMIS') {
+                throw new ValidationException(['record' => 'Cet écrit n\'est pas en attente de relecture.']);
+            }
+            $reason = trim($reason);
+            if (!$approve && (mb_strlen($reason) < 5 || mb_strlen($reason) > 255)) {
+                throw new ValidationException(['reason' => 'Un motif de 5 à 255 caractères est obligatoire pour renvoyer.']);
+            }
+            if ($approve && mb_strlen($reason) > 255) {
+                throw new ValidationException(['reason' => 'Commentaire trop long (255).']);
+            }
+            $now = gmdate('Y-m-d H:i:s');
+            $this->db->update('clinical_records', $approve
+                ? ['status' => 'VALIDE', 'validated_at' => $now, 'validated_by' => $actor->id, 'updated_at' => $now]
+                : ['status' => 'BROUILLON', 'submitted_at' => null, 'updated_at' => $now], ['id' => $rec['id']]);
+            $this->db->insert('clinical_review_log', ['record_id' => $rec['id'], 'action' => $approve ? 'VALIDATE' : 'RETURN', 'user_id' => $actor->id, 'reason' => $reason === '' ? null : $reason, 'created_at' => $now]);
+            $this->audit->log($approve ? 'clinical.review_validated' : 'clinical.review_returned', $actor->id, 'clinical_record', $rec['uuid'], null, $approve ? ['kind' => $rec['kind']] : ['kind' => $rec['kind'], 'reason' => $reason], (int) $child['current_antenne_id'], $request);
+            return $rec;
+        });
+    }
+
+    /**
+     * Synthèse périodique d'un enfant : FAITS agrégés (séances, présences, écrits validés lisibles par l'acteur). Aucune interprétation automatique :
+     * l'analyse relève du professionnel (bilan rédigé séparément).
+     * @return array<string,mixed>
+     */
+    public function periodSummary(Actor $actor, array $ctx, string $from, string $to, ?Request $request = null): array
+    {
+        $child = $ctx['child'];
+        $end = gmdate('Y-m-d H:i:s', strtotime($to . ' 23:59:59 UTC'));
+        $start = $from . ' 00:00:00';
+        $sessions = ['PLANIFIEE' => 0, 'REALISEE' => 0, 'ANNULEE' => 0];
+        foreach ($this->db->all('SELECT s.status, COUNT(*) n FROM therapy_sessions s JOIN session_participants p ON p.session_id = s.id WHERE p.child_id = ? AND s.starts_at BETWEEN ? AND ? GROUP BY s.status', [$child['id'], $start, $end]) as $r) {
+            $sessions[$r['status']] = (int) $r['n'];
+        }
+        $presence = ['PRESENT' => 0, 'ABSENT' => 0, 'EXCUSE' => 0];
+        foreach ($this->db->all("SELECT p.attendance a, COUNT(*) n FROM therapy_sessions s JOIN session_participants p ON p.session_id = s.id WHERE p.child_id = ? AND s.status = 'REALISEE' AND p.attendance IS NOT NULL AND s.starts_at BETWEEN ? AND ? GROUP BY p.attendance", [$child['id'], $start, $end]) as $r) {
+            $presence[$r['a']] = (int) $r['n'];
+        }
+        $school = ['PRESENT' => 0, 'ABSENT' => 0, 'RETARD' => 0, 'EXCUSE' => 0];
+        foreach ($this->db->all('SELECT a.status, COUNT(*) n FROM attendances a JOIN attendance_sessions s ON s.id = a.session_id WHERE a.child_id = ? AND s.att_date BETWEEN ? AND ? GROUP BY a.status', [$child['id'], $from, $to]) as $r) {
+            $school[$r['status']] = (int) $r['n'];
+        }
+        $kinds = $this->access->readableKinds($actor, $ctx['mode']);
+        $records = [];
+        $byKind = [];
+        if ($kinds !== []) {
+            $in = implode(',', array_fill(0, count($kinds), '?'));
+            foreach ($this->db->all(
+                "SELECT r.* FROM clinical_records r WHERE r.child_id = ? AND r.deleted_at IS NULL AND r.status = 'VALIDE' AND r.kind IN ($in) AND (r.visibility <> 'PRIVATE' OR r.author_id = ?) AND r.occurred_at BETWEEN ? AND ? ORDER BY r.occurred_at LIMIT 300",
+                array_merge([$child['id']], $kinds, [$actor->id, $start, $end])
+            ) as $r) {
+                $c = $this->open($r['content_enc']);
+                $byKind[$r['kind']] = ($byKind[$r['kind']] ?? 0) + 1;
+                $records[] = ['uuid' => $r['uuid'], 'kind' => $r['kind'], 'occurred_at' => $r['occurred_at'], 'title' => (string) ($c['title'] ?? ''),
+                    'progress' => (string) ($c['progress'] ?? ''), 'difficulties' => (string) ($c['difficulties'] ?? ''), 'recommendations' => (string) ($c['recommendations'] ?? '')];
+            }
+        }
+        $this->access->logAccess($actor, (int) $child['id'], 'clinical.summary', $from . '/' . $to, $request?->ip());
+        return ['from' => $from, 'to' => $to, 'sessions' => $sessions, 'presence' => $presence, 'school' => $school, 'records' => $records, 'by_kind' => $byKind];
+    }
+
+    /** @return array{0:string,1:string} [début, fin] d'une période (mois, trimestre, année) contenant la date de référence */
+    public static function periodBounds(string $preset, string $ref): array
+    {
+        $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $ref) ?: new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $y = (int) $d->format('Y');
+        $m = (int) $d->format('n');
+        return match ($preset) {
+            'week' => [$d->modify('monday this week')->format('Y-m-d'), $d->modify('sunday this week')->format('Y-m-d')],
+            'quarter' => [sprintf('%04d-%02d-01', $y, (int) (floor(($m - 1) / 3) * 3 + 1)), (new \DateTimeImmutable(sprintf('%04d-%02d-01', $y, (int) (floor(($m - 1) / 3) * 3 + 1))))->modify('+3 months -1 day')->format('Y-m-d')],
+            'year' => [sprintf('%04d-01-01', $y), sprintf('%04d-12-31', $y)],
+            default => [sprintf('%04d-%02d-01', $y, $m), $d->modify('last day of this month')->format('Y-m-d')],
+        };
+    }
+
+    /** @return list<array<string,mixed>> écrits en attente de relecture dans le périmètre (hors les siens) */
+    public function reviewQueue(Actor $actor, ?Request $request = null): array
+    {
+        if (!$actor->can('clinical.review')) {
+            throw HttpException::forbidden();
+        }
+        [$cond, $p] = $actor->scope->sql('c.current_antenne_id');
+        $rows = $this->db->all(
+            "SELECT r.uuid, r.kind, r.submitted_at, r.content_enc, c.uuid AS child_uuid, c.matricule, c.last_name, c.first_name, u.display_name AS author
+             FROM clinical_records r JOIN children c ON c.id = r.child_id JOIN users u ON u.id = r.author_id
+             WHERE $cond AND r.status = 'SOUMIS' AND r.deleted_at IS NULL AND r.author_id <> ? ORDER BY r.submitted_at LIMIT 100",
+            array_merge($p, [$actor->id])
+        );
+        foreach ($rows as &$r) {
+            $r['title'] = $this->open($r['content_enc'])['title'] ?? '';
+            unset($r['content_enc']);
+        }
+        return $rows;
     }
 
     public function deleteDraft(Actor $actor, array $child, string $recordUuid, Request $request): void

@@ -23,7 +23,39 @@ final class NotificationService
         $now = gmdate('Y-m-d H:i:s');
         $base = ['user_id' => $userId, 'subject' => mb_substr($subject, 0, 160), 'body' => mb_substr($body, 0, 500), 'link' => $link, 'next_attempt_at' => $now, 'created_at' => $now];
         $this->db->insert('notifications', $base + ['channel' => 'PORTAL', 'status' => 'SENT', 'sent_at' => $now]);
-        $this->db->insert('notifications', $base + ['channel' => 'EMAIL', 'status' => 'PENDING']);
+        if ($this->emailEnabled($userId)) {
+            $this->db->insert('notifications', $base + ['channel' => 'EMAIL', 'status' => 'PENDING']);
+        }
+    }
+
+    public function emailEnabled(int $userId): bool
+    {
+        $v = $this->db->value('SELECT email_enabled FROM notification_preferences WHERE user_id = ?', [$userId]);
+        return $v === null || (int) $v === 1;
+    }
+
+    public function setEmailEnabled(int $userId, bool $on): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->execute('INSERT INTO notification_preferences (user_id, email_enabled, updated_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE email_enabled = VALUES(email_enabled), updated_at = VALUES(updated_at)', [$userId, $on ? 1 : 0, $now]);
+    }
+
+    /** Personnel actif détenant une permission dans l'antenne (jamais l'exclu : on ne se notifie pas soi-même). @return int nombre de comptes notifiés */
+    public function notifyPermissionHolders(string $permission, int $antenneId, string $subject, string $body, ?string $link, int $excludeUserId = 0): int
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $rows = $this->db->all(
+            "SELECT DISTINCT u.id FROM users u
+             JOIN user_roles ur ON ur.user_id = u.id AND ur.valid_from <= ? AND (ur.valid_to IS NULL OR ur.valid_to > ?)
+             JOIN role_permissions rp ON rp.role_id = ur.role_id JOIN permissions p ON p.id = rp.permission_id AND p.code = ?
+             JOIN user_antennes ua ON ua.user_id = u.id AND ua.valid_from <= ? AND (ua.valid_to IS NULL OR ua.valid_to > ?) AND (ua.antenne_id IS NULL OR ua.antenne_id = ?)
+             WHERE u.status = 'ACTIVE' AND u.user_type = 'STAFF' AND u.id <> ?",
+            [$now, $now, $permission, $now, $now, $antenneId, $excludeUserId]
+        );
+        foreach ($rows as $r) {
+            $this->notifyUser((int) $r['id'], $subject, $body, $link);
+        }
+        return count($rows);
     }
 
     /**

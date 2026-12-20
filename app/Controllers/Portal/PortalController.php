@@ -7,6 +7,7 @@ use App\Controllers\BaseController;
 use App\Core\Request;
 use App\Core\Response;
 use App\Exceptions\ValidationException;
+use App\Services\Portal\FollowupReplyService;
 use App\Services\Portal\MessagingService;
 use App\Services\Portal\NotificationService;
 use App\Services\Portal\PortalAccess;
@@ -68,6 +69,33 @@ final class PortalController extends BaseController
     {
         $link = $this->link($r, 'portal.followups.view');
         return $this->page('followups', 'Suivis partagés', $link, ['rows' => $this->c->get(PortalService::class)->followups($link, $this->uid($r), $r)]);
+    }
+
+    public function followup(Request $r, array $errors = [], int $code = 200): Response
+    {
+        $link = $this->link($r, 'portal.followups.view');
+        $d = $this->c->get(FollowupReplyService::class)->detail($link, $r->params['item']);
+        return $this->page('followup', $d['title'] !== '' ? $d['title'] : 'Suivi', $link, ['f' => $d, 'kinds' => FollowupReplyService::KINDS, 'errors' => $errors, 'input' => $r->post], $code);
+    }
+
+    public function confirmRead(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.followups.view');
+        $this->c->get(FollowupReplyService::class)->confirmRead($link, $this->uid($r), $r->params['item'], $r);
+        $this->flash('success', 'Lecture confirmée : le professionnel le verra.');
+        return $this->redirect('/portal/children/' . $link['uuid'] . '/followups/' . $r->params['item']);
+    }
+
+    public function replyFollowup(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.followups.view');
+        try {
+            $this->c->get(FollowupReplyService::class)->reply($link, $this->uid($r), $r->params['item'], $r->post, $r);
+            $this->flash('success', 'Votre message a été transmis au professionnel.');
+            return $this->redirect('/portal/children/' . $link['uuid'] . '/followups/' . $r->params['item']);
+        } catch (ValidationException $e) {
+            return $this->followup($r, $e->errors, 422);
+        }
     }
 
     public function reportCards(Request $r): Response

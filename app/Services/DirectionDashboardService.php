@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Database;
+
+/**
+ * Indicateurs de direction (cahier des charges §5) sur le périmètre d'antennes de l'acteur. Agrégats uniquement : aucun contenu clinique,
+ * aucun nom d'enfant. Les montants ne sont fournis qu'à qui détient `reports.finance`.
+ */
+final class DirectionDashboardService
+{
+    private const SPECIALISTS = ['psychologue', 'orthophoniste', 'psychomotricien', 'ergotherapeute', 'kinesitherapeute', 'educateur_specialise'];
+
+    public function __construct(private readonly Database $db)
+    {
+    }
+
+    /** @return array<string,mixed> */
+    public function indicators(Actor $actor, string $from, string $to): array
+    {
+        $start = $from . ' 00:00:00';
+        $end = $to . ' 23:59:59';
+        [$cc, $cp] = $actor->scope->sql('c.current_antenne_id');
+        [$sc, $sp] = $actor->scope->sql('s.antenne_id');
+        $n = fn (string $sql, array $p): int => (int) $this->db->value($sql, $p);
+
+        $out = [
+            'children' => [
+                'inscrits' => $n("SELECT COUNT(*) FROM children c WHERE $cc AND c.status = 'INSCRIT'", $cp),
+                'suivis' => $n("SELECT COUNT(DISTINCT c.id) FROM children c JOIN child_care_team t ON t.child_id = c.id AND t.valid_to IS NULL WHERE $cc AND c.status = 'INSCRIT'", $cp),
+                'nouveaux' => $n("SELECT COUNT(*) FROM children c WHERE $cc AND c.created_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+                'admissions' => $n("SELECT COUNT(*) FROM child_status_history h JOIN children c ON c.id = h.child_id WHERE $cc AND h.to_status = 'INSCRIT' AND h.decided_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+            ],
+        ];
+        $sessions = ['PLANIFIEE' => 0, 'REALISEE' => 0, 'ANNULEE' => 0];
+        foreach ($this->db->all("SELECT s.status, COUNT(*) n FROM therapy_sessions s WHERE $sc AND s.starts_at BETWEEN ? AND ? GROUP BY s.status", array_merge($sp, [$start, $end])) as $r) {
+            $sessions[$r['status']] = (int) $r['n'];
+        }
+        $out['sessions'] = $sessions + ['programmees' => array_sum($sessions) - $sessions['ANNULEE']];
+        $out['records'] = [
+            'produits' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.kind = 'SEANCE' AND r.deleted_at IS NULL AND r.created_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+            'en_attente' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.status = 'SOUMIS' AND r.deleted_at IS NULL", $cp),
+            'valides' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.status = 'VALIDE' AND r.deleted_at IS NULL AND r.validated_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+            'publies' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.visibility = 'PARENT' AND r.deleted_at IS NULL AND r.shared_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+        ];
+        $out['parents'] = [
+            'reponses' => $n("SELECT COUNT(*) FROM record_replies q JOIN clinical_records r ON r.id = q.record_id JOIN children c ON c.id = r.child_id WHERE $cc AND q.created_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+            'consultes' => $n("SELECT COUNT(*) FROM record_reads d JOIN clinical_records r ON r.id = d.record_id JOIN children c ON c.id = r.child_id WHERE $cc AND d.read_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
+            'comptes_actifs' => $n("SELECT COUNT(DISTINCT g.id) FROM guardians g JOIN child_guardians cg ON cg.guardian_id = g.id AND cg.valid_to IS NULL JOIN children c ON c.id = cg.child_id WHERE $cc AND g.user_id IS NOT NULL", $cp),
+        ];
+        // Personnel : actif et rattaché au périmètre (ou à toutes les antennes)
+        $now = gmdate('Y-m-d H:i:s');
+        [$ac, $ap] = $actor->scope->sql('ua.antenne_id');
+        $staffBase = "FROM users u WHERE u.user_type = 'STAFF' AND u.status = 'ACTIVE' AND EXISTS (SELECT 1 FROM user_antennes ua WHERE ua.user_id = u.id AND ua.valid_from <= ? AND (ua.valid_to IS NULL OR ua.valid_to > ?) AND (ua.antenne_id IS NULL OR $ac))";
+        $spec = implode(',', array_fill(0, count(self::SPECIALISTS), '?'));
+        $out['staff'] = [
+            'effectif' => $n("SELECT COUNT(*) $staffBase", array_merge([$now, $now], $ap)),
+            'specialistes' => $n("SELECT COUNT(*) $staffBase AND EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND ur.valid_to IS NULL AND r.code IN ($spec))", array_merge([$now, $now], $ap, self::SPECIALISTS)),
+        ];
+        if ($actor->can('reports.finance')) {
+            [$fc, $fp] = $actor->scope->sql('i.antenne_id');
+            [$pc, $pp] = $actor->scope->sql('p.antenne_id');
+            $out['finance'] = [
+                'factures' => (int) $this->db->value("SELECT COALESCE(SUM(i.total), 0) FROM invoices i WHERE $fc AND i.kind = 'FACTURE' AND i.status = 'EMISE' AND i.issue_date BETWEEN ? AND ?", array_merge($fp, [$from, $to])),
+                'encaisse' => (int) $this->db->value("SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE $pc AND p.status = 'CONFIRME' AND p.received_at BETWEEN ? AND ?", array_merge($pp, [$start, $end])),
+                'impayes' => (int) $this->db->value("SELECT COALESCE(SUM(CAST(i.total AS SIGNED) - CAST(i.paid_total AS SIGNED) - CAST(i.credited_total AS SIGNED)), 0) FROM invoices i WHERE $fc AND i.kind = 'FACTURE' AND i.status = 'EMISE' AND i.due_date < ?", array_merge($fp, [gmdate('Y-m-d')])),
+            ];
+        }
+        return $out;
+    }
+}

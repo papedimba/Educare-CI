@@ -12,6 +12,7 @@ final class View
     /** @var array<string,mixed>|null */
     public ?array $user = null;
     public string $currentPath = '/';
+    public int $unread = 0;
 
     public function __construct(private readonly string $dir, private readonly Session $session, private readonly Csrf $csrf)
     {

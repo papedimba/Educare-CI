@@ -33,12 +33,13 @@
       <div class="col-md-4"><label class="form-label" for="duration_seconds">Durée (secondes)</label><input class="form-control" type="number" min="0" id="duration_seconds" name="duration_seconds" value="<?= e($f('duration_seconds') ?: '0') ?>"></div>
       <div class="col-md-4"><label class="form-label" for="context">Contexte</label><input class="form-control" id="context" name="context" maxlength="255" value="<?= e($f('context')) ?>"></div></div>
   <?php endif; ?>
-  <div class="mb-3"><label class="form-label" for="text"><?= $kind === 'ABC' || $tpl ? 'Commentaire (facultatif)' : 'Contenu' ?></label><textarea class="form-control<?= $inv('text') ?>" id="text" name="text" rows="8" <?= $kind === 'ABC' || $tpl ? '' : 'required' ?> maxlength="20000"><?= e($f('text')) ?></textarea>
+  <?php if ($kind === 'SEANCE'): foreach ($seanceFields as $k => $label): ?><div class="mb-3"><label class="form-label" for="<?= e($k) ?>"><?= e($label) ?></label><textarea class="form-control<?= $inv($k) ?>" id="<?= e($k) ?>" name="<?= e($k) ?>" rows="2" maxlength="3000"><?= e($f($k)) ?></textarea></div><?php endforeach; endif; ?>
+  <div class="mb-3"><label class="form-label" for="text"><?= $kind === 'ABC' || $tpl ? 'Commentaire (facultatif)' : ($kind === 'SEANCE' ? 'Observations' : 'Contenu') ?></label><textarea class="form-control<?= $inv('text') ?>" id="text" name="text" rows="8" <?= $kind === 'ABC' || $tpl ? '' : 'required' ?> maxlength="20000"><?= e($f('text')) ?></textarea>
     <div class="form-text">Décrivez les faits observés. Aucun diagnostic automatique : toute interprétation relève du professionnel.</div></div>
   <?php if ($kind !== 'MEDICAL'): ?><div class="mb-3"><label class="form-label" for="visibility">Visibilité</label><select class="form-select" id="visibility" name="visibility">
     <option value="TEAM"<?= $f('visibility') !== 'PRIVATE' ? ' selected' : '' ?>>Équipe de suivi</option><option value="PRIVATE"<?= $f('visibility') === 'PRIVATE' ? ' selected' : '' ?>>Note privée (moi seul)</option></select>
     <div class="form-text">Le partage aux parents est un acte distinct, possible après validation.</div></div>
   <?php else: ?><input type="hidden" name="visibility" value="TEAM"><?php endif; ?>
-  <?php if ($isNew): ?><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="validate_now" name="validate_now" value="1"><label class="form-check-label" for="validate_now">Valider immédiatement (irréversible : addendum seulement ensuite)</label></div><?php endif; ?>
+  <?php if ($isNew && $kind !== 'SEANCE'): ?><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="validate_now" name="validate_now" value="1"><label class="form-check-label" for="validate_now">Valider immédiatement (irréversible : addendum seulement ensuite)</label></div><?php endif; ?>
   <button class="btn btn-ec" type="submit">Enregistrer</button> <a class="btn btn-link" href="/care/children/<?= e($ch['uuid']) ?>">Annuler</a>
 </form>

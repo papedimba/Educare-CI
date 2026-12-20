@@ -103,6 +103,8 @@ final class BaseSeeder
         'subscriptions.view' => ['Voir les abonnements transport et restauration', 1],
         'subscriptions.transport' => ['Gérer les abonnements transport', 1],
         'subscriptions.catering' => ['Gérer les abonnements restauration', 1],
+        'clinical.review' => ['Relire, valider ou renvoyer les comptes rendus de séance des autres (jamais les siens)', 1],
+        'dashboard.direction' => ['Tableau de bord de direction (indicateurs d\'activité de son périmètre)', 1],
         'portal.invite' => ['Inviter un responsable légal au portail parents', 1],
         'portal.requests.handle' => ['Traiter les demandes des parents', 1],
         'portal.messages.staff' => ['Répondre à la messagerie des parents', 1],
@@ -139,6 +141,8 @@ final class BaseSeeder
             'caissier' => ['Caissier', 'STAFF', 1],
             'responsable_transport' => ['Responsable transport', 'STAFF', 0],
             'responsable_restauration' => ['Responsable restauration', 'STAFF', 0],
+            'responsable_departement' => ['Responsable de département', 'STAFF', 0],
+            'assistant_direction' => ['Assistant de direction', 'STAFF', 0],
             'parent' => ['Parent', 'GUARDIAN', 0],
             'responsable_legal' => ['Responsable légal', 'GUARDIAN', 0],
         ];
@@ -251,6 +255,13 @@ final class BaseSeeder
                 'comptable' => ['hr.view', 'payroll.prepare', 'payroll.pay', 'subscriptions.view', 'subscriptions.transport', 'subscriptions.catering'],
                 'responsable_transport' => ['subscriptions.view', 'subscriptions.transport'],
                 'responsable_restauration' => ['subscriptions.view', 'subscriptions.catering'],
+            ],
+            // Phase 5b (cahier des charges CESPSY). Relecture : direction et responsable de département ; l'assistant de direction n'a que le socle.
+            9 => [
+                'directeur_general' => ['clinical.review', 'dashboard.direction'],
+                'directeur_antenne' => ['clinical.review', 'dashboard.direction'],
+                'responsable_departement' => ['dashboard.view', 'clinical.review', 'clinical.supervise', 'sessions.view', 'attendance.view', 'dashboard.direction', 'appointments.view', 'leaves.request'],
+                'assistant_direction' => ['dashboard.view', 'appointments.view', 'leaves.request'],
             ],
             // Phase 5. Portail parents : le secrétariat invite et répond ; la direction aussi. Les rôles cliniques n'y ont pas accès par défaut.
             8 => [

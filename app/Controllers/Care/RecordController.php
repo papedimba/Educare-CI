@@ -14,7 +14,7 @@ final class RecordController extends CareController
 {
     private function formData(string $kind): array
     {
-        return ['kind' => $kind, 'kinds' => ClinicalAccess::KIND_LABELS, 'abc' => ClinicalService::ABC_FIELDS];
+        return ['kind' => $kind, 'kinds' => ClinicalAccess::KIND_LABELS, 'abc' => ClinicalService::ABC_FIELDS, 'seanceFields' => ClinicalService::SEANCE_FIELDS];
     }
 
     /** @return array<string,mixed> modèles disponibles + grille choisie (évaluations) */
@@ -44,7 +44,7 @@ final class RecordController extends CareController
             throw HttpException::forbidden();
         }
         $sessions = $kind === 'SEANCE' ? $this->mySessions((int) $child['id'], $actor->id) : [];
-        return $this->view('care/record_form', $this->formData($kind) + $this->templateCtx($kind, $r->str('template')) + ['title' => ClinicalAccess::KIND_LABELS[$kind], 'ch' => $child, 'rec' => ['session' => $r->str('session')], 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $sessions]);
+        return $this->view('care/record_form', $this->formData($kind) + $this->templateCtx($kind, $r->str('template')) + ['title' => ClinicalAccess::KIND_LABELS[$kind], 'ch' => $child, 'rec' => ['session' => $r->str('session'), 'period_start' => $r->str('period_start'), 'period_end' => $r->str('period_end')], 'errors' => [], 'action' => '/care/children/' . $child['uuid'] . '/records', 'isNew' => true, 'sessions' => $sessions]);
     }
 
     /** @return list<array<string,mixed>> */
@@ -85,6 +85,8 @@ final class RecordController extends CareController
         return $this->view('care/record_show', [
             'title' => ClinicalAccess::KIND_LABELS[$rec['kind']], 'ch' => $ctx['child'], 'rec' => $rec, 'kinds' => ClinicalAccess::KIND_LABELS, 'abc' => ClinicalService::ABC_FIELDS,
             'mine' => (int) $rec['author_id'] === $actor->id && $ctx['mode'] === ClinicalAccess::MODE_TEAM, 'canShare' => $actor->can('clinical.share') && $rec['kind'] !== 'MEDICAL',
+            'canReview' => $actor->can('clinical.review') && $rec['status'] === 'SOUMIS' && (int) $rec['author_id'] !== $actor->id,
+            'seanceFields' => ClinicalService::SEANCE_FIELDS,
         ]);
     }
 
@@ -127,6 +129,41 @@ final class RecordController extends CareController
             return $this->redirect($back);
         }
         return $this->redirect($after !== null ? '/care/children/' . $child['uuid'] : $back);
+    }
+
+    public function submitRecord(Request $r): Response
+    {
+        return $this->act($r, function ($a, $c) use ($r): void {
+            $rec = $this->c->get(ClinicalService::class)->submit($a, $c, $r->params['item'], $r);
+            $this->c->get(\App\Services\Portal\NotificationService::class)->notifyPermissionHolders(
+                'clinical.review', (int) $c['current_antenne_id'], 'Écrit à relire', 'Un compte rendu attend votre relecture.', '/care/review', (int) $a->id
+            );
+        }, 'Soumis à relecture : vous serez notifié(e) de la décision.');
+    }
+
+    public function review(Request $r): Response
+    {
+        $actor = $this->actor($r);
+        $ctx = $this->ctx($r);
+        $back = '/care/children/' . $ctx['child']['uuid'] . '/records/' . $r->params['item'];
+        $approve = $r->str('decision') === 'approve';
+        try {
+            $rec = $this->c->get(ClinicalService::class)->review($actor, $ctx, $r->params['item'], $approve, $r->str('reason'), $r);
+            $this->c->get(\App\Services\Portal\NotificationService::class)->notifyUser(
+                (int) $rec['author_id'], $approve ? 'Compte rendu validé' : 'Compte rendu renvoyé', $approve ? 'Votre compte rendu a été validé.' : 'Votre compte rendu a été renvoyé avec un motif : corrigez-le puis soumettez-le à nouveau.',
+                '/care/children/' . $ctx['child']['uuid'] . '/records/' . $rec['uuid']
+            );
+            $this->flash('success', $approve ? 'Compte rendu validé.' : 'Compte rendu renvoyé à son auteur.');
+            return $this->redirect($approve ? $back : '/care/review');
+        } catch (ValidationException $e) {
+            $this->flash('danger', $this->err($e));
+            return $this->redirect($back);
+        }
+    }
+
+    public function queue(Request $r): Response
+    {
+        return $this->view('care/review_queue', ['title' => 'Écrits à relire', 'rows' => $this->c->get(ClinicalService::class)->reviewQueue($this->actor($r), $r), 'kinds' => ClinicalAccess::KIND_LABELS]);
     }
 
     public function validateRecord(Request $r): Response

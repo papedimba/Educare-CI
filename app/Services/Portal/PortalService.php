@@ -45,9 +45,11 @@ final class PortalService
     public function followups(array $link, int $userId, Request $request): array
     {
         $rows = $this->db->all(
-            "SELECT uuid, kind, occurred_at, shared_at, content_enc FROM clinical_records
-             WHERE child_id = ? AND visibility = 'PARENT' AND status = 'VALIDE' AND kind <> 'MEDICAL' AND deleted_at IS NULL ORDER BY occurred_at DESC LIMIT 50",
-            [$link['child_id']]
+            "SELECT r.uuid, r.kind, r.occurred_at, r.shared_at, r.content_enc,
+                    (SELECT COUNT(*) FROM record_reads d WHERE d.record_id = r.id AND d.guardian_id = ?) AS is_read
+             FROM clinical_records r
+             WHERE r.child_id = ? AND r.visibility = 'PARENT' AND r.status = 'VALIDE' AND r.kind <> 'MEDICAL' AND r.deleted_at IS NULL ORDER BY r.occurred_at DESC LIMIT 50",
+            [$link['guardian']['id'], $link['child_id']]
         );
         foreach ($rows as &$r) {
             $c = $this->openJson((string) $r['content_enc'], 'clinical');

@@ -18,6 +18,8 @@ use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
+use App\Controllers\DirectionController;
+use App\Controllers\NotificationController;
 use App\Controllers\School\GradeController;
 use App\Controllers\School\GroupController;
 use App\Controllers\Planning\AppointmentController;
@@ -52,6 +54,10 @@ return static function (Router $r): void {
 
     // Authentifié
     $r->get('/', [DashboardController::class, 'index'], ['auth']);
+    $r->get('/direction', [DirectionController::class, 'index'], ['auth', 'perm:dashboard.direction']);
+    $r->get('/notifications', [NotificationController::class, 'index'], ['auth']);
+    $r->post('/notifications/read', [NotificationController::class, 'read'], ['auth']);
+    $r->post('/notifications/preferences', [NotificationController::class, 'preferences'], ['auth']);
     $r->get('/mfa/setup', [AuthController::class, 'showMfaSetup'], ['auth']);
     $r->post('/mfa/setup', [AuthController::class, 'confirmMfaSetup'], ['auth']);
     $r->get('/password/change', [AuthController::class, 'showChangePassword'], ['auth']);
@@ -99,6 +105,10 @@ return static function (Router $r): void {
     $r->get('/care/children/{uuid}/records/{item}', [RecordController::class, 'show'], ['auth', 'perm:clinical.view|clinical.supervise']);
     $r->get('/care/children/{uuid}/records/{item}/edit', [RecordController::class, 'edit'], ['auth', 'perm:clinical.create|clinical.medical.write']);
     $r->post('/care/children/{uuid}/records/{item}', [RecordController::class, 'update'], ['auth', 'perm:clinical.create|clinical.medical.write']);
+    $r->get('/care/children/{uuid}/summary', [CareController::class, 'summary'], ['auth', 'perm:clinical.view|clinical.supervise']);
+    $r->get('/care/review', [RecordController::class, 'queue'], ['auth', 'perm:clinical.review']);
+    $r->post('/care/children/{uuid}/records/{item}/submit', [RecordController::class, 'submitRecord'], ['auth', 'perm:clinical.create']);
+    $r->post('/care/children/{uuid}/records/{item}/review', [RecordController::class, 'review'], ['auth', 'perm:clinical.review']);
     $r->post('/care/children/{uuid}/records/{item}/validate', [RecordController::class, 'validateRecord'], ['auth', 'perm:clinical.create|clinical.medical.write']);
     $r->post('/care/children/{uuid}/records/{item}/delete', [RecordController::class, 'delete'], ['auth', 'perm:clinical.create|clinical.medical.write']);
     $r->post('/care/children/{uuid}/records/{item}/addendum', [RecordController::class, 'addendum'], ['auth', 'perm:clinical.create|clinical.medical.write']);
@@ -247,6 +257,9 @@ return static function (Router $r): void {
     $r->get('/portal/children/{uuid}/attendance', [PortalController::class, 'attendance'], $p);
     $r->get('/portal/children/{uuid}/appointments', [PortalController::class, 'appointments'], $p);
     $r->get('/portal/children/{uuid}/followups', [PortalController::class, 'followups'], $p);
+    $r->get('/portal/children/{uuid}/followups/{item}', [PortalController::class, 'followup'], $p);
+    $r->post('/portal/children/{uuid}/followups/{item}/read', [PortalController::class, 'confirmRead'], $p);
+    $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
     $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
     $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
     $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);

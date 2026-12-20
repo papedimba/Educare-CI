@@ -20,9 +20,11 @@
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
+        <?php if ($v->can('dashboard.direction')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/direction') ?>" href="/direction">Direction</a></li><?php endif; ?>
         <?php if ($v->can('children.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/children') ?>" href="/children">Enfants</a></li><?php endif; ?>
         <?php if ($v->can('clinical.view') || $v->can('clinical.supervise')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/children') ?>" href="/care/children">Suivi</a></li><?php endif; ?>
         <?php if ($v->can('sessions.view') || $v->can('sessions.schedule') || $v->can('sessions.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/sessions') ?>" href="/care/sessions">Séances</a></li><?php endif; ?>
+        <?php if ($v->can('clinical.review')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/review') ?>" href="/care/review">À relire</a></li><?php endif; ?>
         <?php if ($v->can('assessment.templates.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/templates') ?>" href="/care/templates">Modèles</a></li><?php endif; ?>
         <?php if ($v->can('appointments.view') || $v->can('appointments.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/appointments') ?>" href="/planning/appointments">Rendez-vous</a></li><?php endif; ?>
         <?php if ($v->can('leaves.request') || $v->can('leaves.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/planning/leaves') ?>" href="/planning/leaves">Congés</a></li><?php endif; ?>
@@ -49,6 +51,7 @@
       <?php if ($v->user): ?>
       <div class="d-flex align-items-center gap-2 text-white">
         <span class="small"><?= e($v->user['display_name']) ?></span>
+        <a class="btn btn-sm btn-outline-light" href="/notifications">Notifications<?= $v->unread > 0 ? ' <span class="badge text-bg-warning">' . (int) $v->unread . '</span>' : '' ?></a>
         <a class="btn btn-sm btn-outline-light" href="/password/change">Mot de passe</a>
         <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-sm btn-light" type="submit">Déconnexion</button></form>
       </div>
