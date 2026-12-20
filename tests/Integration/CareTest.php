@@ -70,7 +70,7 @@ final class CareTest extends TestCase
     {
         $child ??= $this->child;
         $r = $this->as($author)->post('/care/children/' . $child['uuid'] . '/records', $extra + [
-            'kind' => $kind, 'title' => 'Titre fictif', 'text' => 'SECRET-CLINIQUE-FICTIF', 'visibility' => 'TEAM', 'validate_now' => '1',
+            'kind' => $kind, 'title' => 'Titre fictif', 'text' => 'SECRET-CLINIQUE-FICTIF', 'visibility' => 'TEAM', 'validate_now' => $kind === 'SEANCE' ? '' : '1', // un compte rendu de séance passe par la relecture
             'antecedent' => 'a', 'behavior' => 'b', 'consequence' => 'c',
         ]);
         $this->assertSame(302, $r->status, $r->body);
