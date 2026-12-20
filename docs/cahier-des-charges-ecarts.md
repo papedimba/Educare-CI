@@ -28,7 +28,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.5 | Messagerie parent ↔ interlocuteurs ; téléchargement de documents | ✅ | Phase 5. |
 | 4.5 | Notification au spécialiste quand le parent répond ; au parent quand un compte rendu est publié | ✅ | Parent ✅ (Phase 5) ; spécialiste **5b**. |
 | 4.6 | Départements : direction, administration, comptabilité, rééducation | ✅/🟡 | Pas de notion de « département » en base : droits par rôle et antenne (voir §3). |
-| 4.6/4.8 | Formation AESH | ❌ | Module à part entière, à planifier selon budget. |
+| 4.6/4.8 | Formation AESH | ✅ | **7b** : vagues, candidats, cours, présences, évaluations, stages/soutenances, résultats validés, attestations, paiements. Différé : fichiers hébergés, jury, rattrapage, indicateurs de direction. |
 | 4.6 | Soutien scolaire (classes, présences, résultats, bulletins) | ✅ | Phase 3b. |
 | 4.6/4.7 | Internat : admissions et sorties, suivi quotidien (repas, sommeil, activités), transmissions, incidents, santé, appel du soir, rapport aux parents | ✅ **Phase 7a** | Santé : `boarding.health` + lecture journalisée, jamais visible des parents (contrainte SQL). **Reste** : présence du personnel d'internat, planning d'activités dédié, facturation de l'internat (à faire via le catalogue), indicateurs structurés repas/sommeil (texte libre en v1). |
 | 4.6 | Loisirs, interventions scolaires, coaching parental | ❌ | À planifier. |
@@ -49,7 +49,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | Responsable de département | ✅ **5b** : rôle relecteur (`clinical.review`). |
 | Secrétaire, Comptable | ✅ |
 | Spécialiste | ✅ (psychologue, orthophoniste, psychomotricien, ergothérapeute, kinésithérapeute, éducateur) ; nutrition et neurologue consultant : rôles à ajouter à la demande. |
-| AESH | ❌ (avec le module AESH) |
+| AESH | ❌ (accès aux enfants : différé ; le module couvre la formation) |
 | Parent ou tuteur | ✅ |
 | Administrateur informatique : pas d'accès systématique aux contenus confidentiels | ✅ | Le rôle `administrateur` n'a aucun droit clinique ; vérifié par test de moindre privilège. |
 

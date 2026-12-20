@@ -225,3 +225,6 @@ Migrations appliquées et testées sur MariaDB 10.11 : `0001_organisation_et_acc
 - `user_roles` / `user_antennes` : affectations historisées (`valid_from` / `valid_to`), jamais écrasées.
 - Tables des domaines suivants (enfants, clinique, finance, compta…) : **non créées**.
 - Contraintes `CHECK` : posées ; effectives sur MariaDB ≥ 10.2 et MySQL ≥ 8.0.16 (à confirmer sur l'hébergeur).
+
+## 16. État d'implémentation (Phase 7b — formation AESH)
+Migration `0027_formation_aesh` (contraintes préfixées `*_ah_*`) : catégorie `FORMATION` (compte 7068, référentiel simplifié à valider) ; `aesh_cohorts` (vagues, capacité, frais), `aesh_candidates` (adultes ; notes chiffrées), `aesh_enrollments` (candidature → ADMIS/REFUSE/ABANDON ; résultat proposé/validé, `CHECK` validateur ≠ proposeur ; payeur et facture liés), `aesh_courses`, `aesh_sessions`, `aesh_attendance`, `aesh_assessments` (barème entier, coefficient), `aesh_grades` (centièmes de points), `aesh_internships` (stage, rapport, soutenance, notes sur 20 en centièmes), `aesh_certificates` (numéro unique `ATT-AESH-AAAA-NNNN`, révocation motivée, jamais supprimée), `aesh_materials` (liens https uniquement). Aucune donnée d'enfant dans ces tables.

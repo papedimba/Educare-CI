@@ -53,3 +53,9 @@ Version Phase 6 (données fictives de recette). Les écrans visibles dépendent 
 
 ## Administrateur technique
 Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) et `incident-response.md`. Il n'a **aucun accès aux contenus cliniques** par défaut.
+
+## Formation AESH
+- **Secrétariat / direction** : *Formation AESH → Candidats* (saisie), puis dans une vague *Ajouter la candidature* ; sur la fiche : *Admettre* ou *Refuser* (motif obligatoire). Cours, séances (sans chevauchement), supports (liens https).
+- **Formateur** : appel d'une séance du jour ou passée ; création des évaluations et saisie des notes (virgule ou point, 2 décimales) ; suivi de stage (note, rapport, soutenance) ; *Calculer et proposer le résultat*.
+- **Direction** : *Valider le résultat* (jamais celui qu'on a proposé), puis *Délivrer l'attestation* (impression par le navigateur) ; révocation motivée possible.
+- **Comptabilité** : sur la fiche d'un apprenant admis, *Créer le brouillon de facture* (service du catalogue « Formation ») ; le suivi des paiements passe par les factures.

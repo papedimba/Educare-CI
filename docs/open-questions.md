@@ -42,6 +42,7 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q23 | Valider le choix PHP natif/MariaDB face à Laravel/Django/PostgreSQL du cahier des charges | 6 | **VALIDÉ par l'utilisateur** : PHP/MySQL-MariaDB conservé |
 | Q24 | Responsable et fréquence de la copie hors hébergeur ; objectif de temps de reprise après sinistre | 6 | **Copie hors hébergeur : les administrateurs et le directeur** (fréquence : hebdomadaire minimum, voir runbook). Objectif de temps de reprise : toujours à fixer |
 | Q26 | Internat : facturation, présence du personnel, planning d'activités, rapports aux parents, durée de conservation du suivi quotidien | 7a | **Décisions** : facturation forfait mensuel **et** jours de présence ; rapports rédigés par éducateurs, relus par responsables/directeur ; présence du personnel et planning d'activités : oui. **Reste ouvert** : durée de conservation du suivi quotidien |
+| Q27 | Formation AESH : règles de réussite (seuil 10/20 à chaque volet : moyenne, stage, soutenance ?), coefficients, rattrapage, composition du jury, modèle officiel d'attestation, frais par tranches | 7b | v1 : seuil 10/20 sur chaque volet, un seul valideur, attestation HTML imprimable |
 | Q25 | MFA obligatoire pour direction, comptabilité, administrateurs ? | 6 | **Décision : facultatif** (aucune obligation ; recommandé et activable par compte) |
 
 ## C. Décisions techniques prises (à confirmer en revue)

@@ -106,3 +106,6 @@ Décisions Q26 : facturation **forfait mensuel et jours de présence** (catégor
 
 ## Dépendances externes critiques
 Avis juridique/ARTCI (R1) · expert-comptable (R5) · choix prestataire Mobile Money/SMS (B4) · réponses de Likuid (R7).
+
+## Phase 7b — Formation AESH — IMPLÉMENTÉE (revue en attente)
+Vagues, candidats, candidatures/admissions (capacité), cours, emploi du temps et présences, évaluations pondérées et notes en centièmes, stages/rapport/soutenance, résultat calculé puis validé à quatre yeux (seuil 10/20 à chaque volet), attestations numérotées et révocables, supports (liens https), suivi des paiements via brouillons de facture (catégorie Formation). **Différé** : fichiers de supports hébergés, jury avec plusieurs membres, rattrapage/session 2, attestation vérifiable publiquement (QR), échéancier de paiement par tranches, affectation de l'AESH diplômé auprès d'enfants (accès enfant « selon habilitation »), indicateurs de formation au tableau de direction.

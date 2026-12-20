@@ -175,3 +175,6 @@ Nouvelles permissions : `billing.view|manage|credit`, `catalog.manage`, `payment
 | administrateur | `billing.view` |
 | secrétaire, rôles cliniques et scolaires | aucun |
 `super_admin` reçoit tout. Les rôles financiers n'ont pas `children.view`. Test : `FinanceTest::testLeastPrivilegeGrants`, `SeederUpgradeTest`.
+
+## 16. Implémentation Phase 7b (grants version 12) — formation AESH
+Droits : `aesh.view` (lecture de son périmètre), `aesh.manage` (vagues, candidats, admissions, cours, séances, stages, supports), `aesh.teach` (formateur : appel, évaluations, notes, suivi de stage), `aesh.validate` (valider les résultats, délivrer et révoquer les attestations). Attribution : `directeur_antenne` → view, manage, validate ; `directeur_general` → view, validate ; `responsable_pedagogique` → view, manage, teach ; `secretaire` → view, manage ; `comptable` → view (lecture seule, pour facturer : il garde `billing.manage`) ; nouveau rôle `formateur_aesh` → dashboard.view, view, teach, leaves.request. **Quatre yeux** : le résultat d'un apprenant est calculé/proposé par une personne (`aesh.teach` ou `aesh.manage`) et validé par une AUTRE (`aesh.validate`), en service et par contrainte SQL. Facturation d'un apprenant : `billing.manage` + `aesh.view`.

@@ -144,3 +144,10 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - **Congés** : aucun motif de santé du personnel n'est collecté ; on ne décide jamais sa propre demande ; la décision est limitée au personnel du périmètre.
 - **Journal d'audit** : identifiants et métadonnées seulement, jamais les notes, appréciations, notes de rendez-vous ni contenus d'évaluation.
 - **Frise et échéances** : aucune donnée médicale ni note privée d'autrui ; les rappels portant sur un type d'écrit ne sont montrés qu'à qui peut lire ce type.
+
+## 15. Phase 7b — formation AESH
+- Données de personnes adultes (nom, téléphone, e-mail, naissance) : périmètre d'antenne et permission à chaque requête ; notes de sélection chiffrées ; aucune donnée d'enfant.
+- Résultat final : proposé par un acteur, validé par un autre (service + contrainte SQL) ; toute modification de note ou de stage invalide une proposition non validée ; un résultat validé verrouille notes et stages.
+- Attestation : exige un résultat « réussi » validé ; numérotation continue ; révocation motivée et journalisée, jamais de suppression.
+- Facturation : brouillon de facture uniquement, via le catalogue ; paiements suivis par la comptabilité existante (aucune écriture spécifique).
+- Supports : liens `https://` sans identifiants uniquement, ouverts avec `rel="noopener noreferrer"`.
