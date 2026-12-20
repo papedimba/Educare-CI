@@ -24,7 +24,7 @@ cPanel peut envoyer la sortie par e-mail à l'administrateur : activer « Email 
 
 **Rotation** (à valider, Q3) : 7 quotidiennes, 4 hebdomadaires (dimanche), 12 mensuelles (le 1er).
 
-**Copie hors hébergeur** — obligatoire : l'hébergeur ne doit pas être le seul détenteur. Chaque semaine au minimum, un administrateur télécharge le dernier `.ecbk` (SFTP/cPanel) vers un support chiffré de la direction ou un stockage tiers conforme (localisation à valider avec l'avis juridique). Le fichier étant déjà chiffré, la copie peut transiter sans risque supplémentaire pour la confidentialité.
+**Copie hors hébergeur** — obligatoire : l'hébergeur ne doit pas être le seul détenteur. Les responsables sont **les administrateurs et le directeur** (décision Q24). Chaque semaine au minimum, l'un d'eux télécharge le dernier `.ecbk` (SFTP/cPanel) vers un support chiffré de la direction ou un stockage tiers conforme (localisation à valider avec l'avis juridique). Le fichier étant déjà chiffré, la copie peut transiter sans risque supplémentaire pour la confidentialité.
 
 **Vérifier une sauvegarde** (sans toucher à la production) :
 `php bin/console backup:verify storage/backups/<fichier>.ecbk <fichier-clé-privée>` → contrôle de déchiffrement, d'intégrité (SHA-256) et affiche tables/fichiers. À faire **chaque mois**, depuis un poste de confiance.

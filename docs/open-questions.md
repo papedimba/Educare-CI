@@ -29,7 +29,7 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q10 | Paie : hors périmètre ? Gestion des salaires souhaitée ? | 4 | Hors périmètre v1 |
 | Q11 | Plan analytique (par antenne, par service/projet bailleur) | 4 | Antenne seule |
 | Q12 | Politique de MFA pour parents (e-mail OTP, TOTP, aucune) | 5 | TOTP recommandé, non obligatoire (**implémenté ainsi en Phase 5**) |
-| Q19 | Phase 5 : fournisseur SMTP (hôte, expéditeur, quotas Likuid) ; un fil de messagerie doit-il être filtré par service ? durée de conservation des messages ; que devient le compte d'un parent dont tous les liens sont clos ? | 5–6 | SMTP à fournir avant mise en service ; fils visibles par tout le personnel autorisé de l'antenne ; aucune purge ; compte conservé sans accès enfant |
+| Q19 | **Fournisseur SMTP : Likuid (SMTP de l'hébergeur) — décidé.** Reste à relever hôte, port, expéditeur, quotas d'envoi ; Phase 5 : fournisseur SMTP (hôte, expéditeur, quotas Likuid) ; un fil de messagerie doit-il être filtré par service ? durée de conservation des messages ; que devient le compte d'un parent dont tous les liens sont clos ? | 5–6 | SMTP à fournir avant mise en service ; fils visibles par tout le personnel autorisé de l'antenne ; aucune purge ; compte conservé sans accès enfant |
 | Q13 | Langues futures prévues (anglais ? langues locales ?) | 1 | i18n prête, `fr` seul |
 | Q14 | Fournisseur de relevés bancaires (format CSV de la banque) | 4 | CSV générique paramétrable |
 | Q15 | Données historiques à migrer (Excel/papier) ? | 2 | Aucune migration en v1 |
@@ -39,9 +39,9 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q20 | Qui est « responsable de département », quels départements (orthophonie, psychologie, AESH…) ? Le relecteur doit-il être du même département que l'auteur ? | 5b | **Option B retenue pour l'instant** (décision utilisateur) : rôle `responsable_departement` + périmètre d'antenne, sans table département ; à réexaminer après les premiers essais du circuit |
 | Q21 | Ordre et budget des modules du cahier des charges : AESH/formation, internat, soutien, loisirs, interventions scolaires, coaching, site public, SMS/WhatsApp | 6+ | Différés |
 | Q22 | Cession ou autorisation d'exploitation du code, réversibilité contractuelle, effacement en fin de contrat | 6 | À contractualiser avec la direction |
-| Q23 | Valider le choix PHP natif/MariaDB face à Laravel/Django/PostgreSQL du cahier des charges | 6 | Recommandé (voir `reversibility-licences-tco.md`) |
-| Q24 | Responsable et fréquence de la copie hors hébergeur ; objectif de temps de reprise après sinistre | 6 | À fixer |
-| Q25 | MFA obligatoire pour direction, comptabilité, administrateurs ? | 6 | Recommandée |
+| Q23 | Valider le choix PHP natif/MariaDB face à Laravel/Django/PostgreSQL du cahier des charges | 6 | **VALIDÉ par l'utilisateur** : PHP/MySQL-MariaDB conservé |
+| Q24 | Responsable et fréquence de la copie hors hébergeur ; objectif de temps de reprise après sinistre | 6 | **Copie hors hébergeur : les administrateurs et le directeur** (fréquence : hebdomadaire minimum, voir runbook). Objectif de temps de reprise : toujours à fixer |
+| Q25 | MFA obligatoire pour direction, comptabilité, administrateurs ? | 6 | **Décision : facultatif** (aucune obligation ; recommandé et activable par compte) |
 
 ## C. Décisions techniques prises (à confirmer en revue)
 

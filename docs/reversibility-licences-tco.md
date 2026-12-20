@@ -30,7 +30,7 @@ Les montants dépendent de décisions et de devis qui ne sont pas encore connus 
 | Hébergement mutualisé cPanel (Likuid) | offre à confirmer + audit de l'environnement (`deployment-guide.md` §1) | annuel | *devis hébergeur* |
 | Nom de domaine `cespsy.com` | déjà détenu ? | annuel | *à renseigner* |
 | Certificat TLS | AutoSSL inclus | — | 0 |
-| Messagerie transactionnelle (SMTP) | fournisseur à choisir (Q19), volumes à estimer | annuel | *devis* |
+| Messagerie transactionnelle (SMTP) | SMTP Likuid (décidé, Q19) : inclus ou non dans l'offre à confirmer | annuel | *à confirmer* |
 | Stockage de sauvegardes hors hébergeur | quelques Go chiffrés ; fournisseur conforme à choisir | annuel | *devis* |
 | Maintenance corrective et évolutive | % du développement ou forfait | annuel | *à négocier* |
 | Sécurité : audit externe initial, puis périodique | avant go-live, puis tous les 12–24 mois | ponctuel | *devis* |
@@ -45,8 +45,7 @@ Total sur 5 ans = Σ(ponctuels) + 5 × Σ(annuels). À remplir après réception
 - **Surface d'attaque et pérennité** : **zéro dépendance d'exécution** = pas de chaîne d'approvisionnement à surveiller ni de CVE de bibliothèque à corriger ; le code est lisible et auditable en entier.
 - **Coût** : aucune licence ; compétences PHP/MySQL abondantes localement.
 - **Contrepartie assumée** : on maintient soi-même le noyau (routeur, sessions, CSRF, migrateur). Il est couvert par les tests (229 tests, audit automatisé de chaque route). Si l'établissement change d'hébergement (VPS), une migration vers un framework reste possible : le schéma SQL et la logique métier sont séparés de l'interface.
-- **Recommandation** : conserver ce choix pour l'hébergement mutualisé ; le réexaminer si l'établissement passe à un VPS/cloud (Q23).
+- **Décision (Q23) : choix PHP/MySQL-MariaDB VALIDÉ par l'utilisateur.** À réexaminer seulement si l'établissement passe à un VPS/cloud.
 
 ## 5. Décisions à prendre
 - **Q22** : modalités de cession/autorisation d'exploitation du code et de réversibilité contractuelle.
-- **Q23** : maintien du choix PHP/MariaDB (validation de la direction ou du comité technique).

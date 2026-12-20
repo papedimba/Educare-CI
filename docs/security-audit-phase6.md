@@ -30,7 +30,7 @@ Nature : **audit interne automatisé et manuel, réalisé par l'équipe de déve
 |---|---|---|---|
 | R1 | Pas d'audit externe ni de test d'intrusion ; pas de scan de vulnérabilités des dépendances (aucune dépendance d'exécution Composer, Bootstrap 5.3.9 local) | élevée avant données réelles | audit externe avant go-live (condition 4 de `security-policy.md` §6) |
 | R2 | Un SMTP de production est indispensable ; `LogMailer` refuse d'envoyer en production | élevée (fonctionnelle) | Q19 |
-| R3 | MFA non obligatoire pour le personnel de suivi (décision du client) et recommandée pour les parents | moyenne | à réexaminer au go/no-go ; l'exiger au moins pour direction, comptabilité et administrateurs |
+| R3 | MFA facultatif pour tous (décision du client, Q25) | moyenne — **risque accepté** | compensé par verrouillage, mots de passe de 12 caractères, journalisation ; réexaminable à tout moment |
 | R4 | `portal.messages.staff` : tout le personnel détenteur voit tous les fils de son antenne | moyenne | filtrage par service (différé) |
 | R5 | `crypto:rotate` ne couvre que le contenu clinique (pas `school`, `appointment`, `message`, documents, MFA) | moyenne | étendre avant la première rotation réelle |
 | R6 | Plan comptable simplifié non validé par un expert-comptable ; clôture de période refusée tant que non validé | moyenne (métier) | B3 |
