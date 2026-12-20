@@ -64,9 +64,12 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | D7 | Pas de cache PWA de pages authentifiées | Cache hors-ligne : risque sur appareils partagés |
 | D8 | Branche de Phase 0 : `claude/happy-franklin-8vg9r1` (imposée par l'environnement de la session) | `docs/phase-0-project-foundation` suggérée par le prompt |
 
-## E. Propositions de l'assistant (à valider, aucune n'est encore décidée)
+## E. Décisions prises par délégation (l'utilisateur m'a demandé de trancher avec la meilleure option)
 
-Recommandations rédigées après la Phase 7h, classées par impact sur la mise en production. Chaque ligne reste **proposée** tant que la direction ne l'a pas validée ; la ligne d'origine du tableau B/A reste la référence.
+Sur demande de l'utilisateur, les propositions ci-dessous sont **retenues comme décisions de conception** (valeurs par défaut du logiciel). Deux limites :
+
+- Ce qui relève d'un **tiers** (confirmation écrite de Likuid, avis du juriste, validation de l'expert-comptable, désignation du référent) **ne peut pas être tranché par l'assistant** : la décision porte alors sur la démarche et sur la valeur par défaut, pas sur la validation elle-même. Le **NO-GO données réelles** reste en vigueur tant que ces validations ne sont pas obtenues.
+- Aucune ligne ne modifie le code : les valeurs retenues sont soit déjà celles du logiciel, soit à paramétrer plus tard.
 
 **Statut Q33 (WhatsApp)** : décision utilisateur — le compte WhatsApp sera créé plus tard. Le code est livré mais inactif (aucun envoi sans configuration `WHATSAPP_*` complète, webhook en 404). Aucun impact sur les autres phases.
 
@@ -86,7 +89,7 @@ Recommandations rédigées après la Phase 7h, classées par impact sur la mise 
 | B3 | Mandater un expert-comptable pour une mission unique : valider le régime, le plan comptable et les comptes 7066/7067/7068. La clôture de période reste refusée tant que `accounting.referential_validated` ≠ 1. | Direction, expert-comptable |
 | B5 / Q10 | Ne pas utiliser la paie du logiciel pour une paie réelle : préparation et suivi uniquement, barèmes (CNPS, ITS) saisis. Ne coder des barèmes qu'après validation par l'expert-comptable. | Expert-comptable |
 | B4 | Reporter le Mobile Money ; encaissements manuels au démarrage ; choisir un prestataire quand les volumes le justifient. | Direction |
-| Q7 | Double validation au-dessus d'un seuil simple (par exemple 100 000 FCFA ; en dessous, une personne suffit). Montant à fixer par la direction. | Direction |
+| Q7 | **Pas de seuil : la validation par un second acteur reste obligatoire pour tout remboursement, décaissement et dépense**, comme dans le code actuel (contraintes SQL « quatre yeux »). Un seuil affaiblirait le contrôle ; il ne pourra être ajouté que sur demande expresse de la direction. *Correction de ma proposition précédente (100 000 FCFA).* | Décidé |
 | Q8 / Q9 | Garder les valeurs par défaut : TVA 0 %, facturation mensuelle, prorata journalier, aucune pénalité automatique. | Direction |
 
 ### E3. Exploitation
@@ -102,12 +105,12 @@ Recommandations rédigées après la Phase 7h, classées par impact sur la mise 
 
 | ID | Proposition |
 |---|---|
-| Q26 | Internat : conservation du suivi quotidien 1 an après la sortie, à valider avec le référent (Q16). |
-| Q27 | AESH : garder les règles v1 (seuil 10/20 sur chaque volet) ; ajuster après la première vague. |
-| Q28 / Q30 | Ne pas développer notes d'atelier, récurrence ni conventions tant qu'aucun besoin réel n'apparaît. |
-| Q20 | Rester sur l'option B jusqu'aux premiers essais du circuit. |
+| Q26 | **Retenu** : conservation du suivi quotidien 1 an après la sortie, durée à confirmer par le référent (Q16) ; aucune purge automatique avant. |
+| Q27 | **Retenu** : règles v1 conservées (seuil 10/20 sur chaque volet) ; ajustement après la première vague. |
+| Q28 / Q30 | **Retenu** : ne pas développer notes d'atelier, récurrence ni conventions tant qu'aucun besoin réel n'apparaît. |
+| Q20 | **Retenu** : option B jusqu'aux premiers essais du circuit. |
 
-### E5. Ordre d'action recommandé
+### E5. Ordre d'action retenu
 
 1. Désigner le référent (Q16) et lancer la demande écrite à Likuid (B1).
 2. Mandater l'expert-comptable (B3).
