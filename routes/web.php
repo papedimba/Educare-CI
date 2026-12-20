@@ -319,6 +319,7 @@ return static function (Router $r): void {
     $r->get('/coaching/workshops/{uuid}', [CoachingController::class, 'showWorkshop'], $cv);
     $r->post('/coaching/workshops/{uuid}/cancel', [CoachingController::class, 'cancelWorkshop'], $cm);
     $r->post('/coaching/workshops/{uuid}/registrations', [CoachingController::class, 'register'], $cm);
+    $r->post('/coaching/registrations/{uuid}/bill', [CoachingController::class, 'bill'], ['auth', 'perm:billing.manage']);
     $r->post('/coaching/registrations/{uuid}/cancel', [CoachingController::class, 'cancelRegistration'], $cm);
     $r->post('/coaching/workshops/{uuid}/attendance', [CoachingController::class, 'attendance'], $cv);
     $iv = ['auth', 'perm:intervention.view|intervention.manage'];

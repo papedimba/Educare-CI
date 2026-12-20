@@ -19,11 +19,11 @@
 
 <h2 class="h5">Formations parentales</h2>
 <div class="table-responsive"><table class="table table-hover align-middle">
-  <thead><tr><th>Date</th><th>Formation</th><th>Antenne</th><th>Formateur</th><th>Inscrits</th><th>Statut</th><th></th></tr></thead><tbody>
+  <thead><tr><th>Date</th><th>Formation</th><th>Antenne</th><th>Formateur</th><th>Tarif</th><th>Inscrits</th><th>Statut</th><th></th></tr></thead><tbody>
   <?php foreach ($workshops as $x): ?>
-    <tr><td><?= e($x['workshop_date'] . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((string) ($x['trainer_name'] ?? '—')) ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/workshops/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e($x['workshop_date'] . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((string) ($x['trainer_name'] ?? '—')) ?></td><td><?= e((int) $x['fee'] > 0 ? number_format((int) $x['fee'], 0, ',', ' ') . ' FCFA' : 'Gratuit') ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/workshops/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
-  <?php if ($workshops === []): ?><tr><td colspan="7" class="text-center text-muted">Aucune formation.</td></tr><?php endif; ?>
+  <?php if ($workshops === []): ?><tr><td colspan="8" class="text-center text-muted">Aucune formation.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php if ($canManage): ?>
 <div class="card no-print"><div class="card-header">Nouvelle formation parentale</div><div class="card-body">
@@ -37,6 +37,8 @@
   <div class="col-md-2"><label class="form-label" for="end_time">Fin</label><input class="form-control" type="time" id="end_time" name="end_time" required></div>
   <div class="col-md-5"><label class="form-label" for="location">Lieu</label><input class="form-control" id="location" name="location" maxlength="150"></div>
   <div class="col-md-4"><label class="form-label" for="trainer">Formateur</label><select class="form-select" id="trainer" name="trainer"><option value="">—</option><?php foreach ($coaches as $u): ?><option value="<?= e($u['uuid']) ?>"><?= e($u['display_name']) ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-3"><label class="form-label" for="fee">Tarif (FCFA, vide = gratuit)</label><input class="form-control" id="fee" name="fee" inputmode="numeric" maxlength="12"></div>
+  <div class="col-md-9"><label class="form-label" for="connection_url">Lien de connexion (facultatif, https)</label><input class="form-control" type="url" id="connection_url" name="connection_url" maxlength="255"></div>
   <div class="col-12"><button class="btn btn-ec" type="submit">Créer</button></div>
 </form></div></div>
 <?php endif; ?>

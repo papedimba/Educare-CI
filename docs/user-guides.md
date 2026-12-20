@@ -78,7 +78,8 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Relecteur** (direction, responsable de département) : ouvre la mission, *Valider* ou *Renvoyer* avec un motif ; on ne valide jamais son propre rapport.
 
 ## Coaching parental
-- **Direction / responsable pédagogique** : menu *Coaching* → *Ouvrir un accompagnement* (enfant, coach, objectif sans diagnostic) ; changer de coach ; clore. Créer une *formation parentale* (date, horaires, places, formateur) et inscrire des responsables.
+- **Direction / responsable pédagogique** : menu *Coaching* → *Ouvrir un accompagnement* (enfant, coach, objectif sans diagnostic) ; changer de coach ; clore. Créer une *formation parentale* (date, horaires, places, formateur, tarif facultatif — vide = gratuit —, lien de connexion facultatif en https) et inscrire des responsables.
 - **Coach** : voit uniquement ses dossiers ; ajoute des notes (entretien, appel, visite). Pour un rendez-vous, utiliser le module Rendez-vous.
 - **Partage aux parents** (direction / responsable pédagogique) : *Partager aux parents* avec un motif ; le parent est prévenu sans contenu. Retrait possible.
 - **Parent** : bouton *Coaching parental* du portail : notes partagées, formations ouvertes, inscription/annulation (autorité parentale requise).
+- **Comptable** : sur une formation payante, *Facturer* crée un brouillon de facture par inscription (payeur et service Activité) ; l'émission reste manuelle.

@@ -244,3 +244,5 @@ Migration `0032_interventions_partage_parents` : `school_mission_reports.parent_
 
 ## 20. État d'implémentation (Phase 7f — coaching parental)
 Migration `0033_coaching_parental` (contraintes `*_cch_*`) : `coaching_cases` (un seul dossier OUVERT par enfant via `active_key`, objectif chiffré, coach, CHECK statut/clôture), `coaching_notes` (type ENTRETIEN/APPEL/VISITE/AUTRE, texte chiffré, partage parents avec CHECK motif+auteur+date), `coaching_workshops` (formations parentales : date, horaires, lieu, capacité, formateur, PLANIFIE/ANNULE), `coaching_registrations` (inscription d'un **responsable légal**, unique par formation tant qu'active, présence PRESENT/ABSENT avec enregistreur obligatoire par CHECK, origine STAFF/PORTAL). Les rendez-vous de coaching utilisent le module existant. Aucune facturation (Q31).
+
+Migration `0034_coaching_tarif_lien` : `coaching_workshops.fee` (BIGINT, 0 = gratuit, CHECK ≥ 0) et `connection_url` (https facultatif, 255 car.) ; `coaching_registrations.invoice_id` (FK `invoices`, un brouillon par inscription).

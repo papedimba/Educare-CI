@@ -294,6 +294,10 @@ final class BaseSeeder
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
             ],
+            // Phase 7f bis : le comptable consulte les formations parentales de son périmètre (aucun accès aux dossiers de familles) pour facturer.
+            19 => [
+                'comptable' => ['coaching.view'],
+            ],
             // Phase 7f : coaching parental. Le coach n'accède qu'à ses accompagnements ; les notes sont chiffrées.
             18 => [
                 'directeur_general' => ['coaching.view'],

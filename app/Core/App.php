@@ -181,7 +181,7 @@ final class App
         $def(InterventionService::class, static fn ($c) => new InterventionService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(InterventionReportService::class, static fn ($c) => new InterventionReportService($c->get(Database::class), $c->get(Crypto::class), $c->get(InterventionService::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(CoachingService::class, static fn ($c) => new CoachingService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
-        $def(CoachingWorkshopService::class, static fn ($c) => new CoachingWorkshopService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
+        $def(CoachingWorkshopService::class, static fn ($c) => new CoachingWorkshopService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class), $c->get(BillingService::class)));
         $def(CoachingPortalService::class, static fn ($c) => new CoachingPortalService($c->get(Database::class), $c->get(Crypto::class), $c->get(CoachingWorkshopService::class)));
         $def(InterventionPortalService::class, static fn ($c) => new InterventionPortalService($c->get(Database::class), $c->get(Crypto::class)));
         $def(SupportPortalService::class, static fn ($c) => new SupportPortalService($c->get(Database::class), $c->get(Crypto::class)));

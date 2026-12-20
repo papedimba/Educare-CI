@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services\Coaching;
 
 use App\Core\Database;
+use App\Core\Money;
 use App\Core\Request;
 use App\Core\Uuid;
 use App\Exceptions\HttpException;
@@ -11,6 +12,7 @@ use App\Exceptions\ValidationException;
 use App\Services\AccessControl;
 use App\Services\Actor;
 use App\Services\AuditLogger;
+use App\Services\BillingService;
 use App\Services\Portal\NotificationService;
 
 /**
@@ -26,6 +28,7 @@ final class CoachingWorkshopService
         private readonly AccessControl $access,
         private readonly AuditLogger $audit,
         private readonly NotificationService $notifications,
+        private readonly BillingService $billing,
     ) {
     }
 
@@ -41,10 +44,10 @@ final class CoachingWorkshopService
     {
         $this->need($actor, 'coaching.view');
         [$cond, $p] = $actor->scope->sql('w.antenne_id');
-        $sql = "SELECT w.uuid, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.capacity, w.status, a.name AS antenne_name, u.display_name AS trainer_name,
+        $sql = "SELECT w.uuid, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.capacity, w.fee, w.status, a.name AS antenne_name, u.display_name AS trainer_name,
                        (SELECT COUNT(*) FROM coaching_registrations r WHERE r.workshop_id = w.id AND r.status = 'INSCRIT') AS registered
                 FROM coaching_workshops w JOIN antennes a ON a.id = w.antenne_id LEFT JOIN users u ON u.id = w.trainer_id WHERE $cond";
-        if (!$actor->can('coaching.manage')) {
+        if (!$actor->can('coaching.manage') && !$actor->can('billing.manage')) {
             $sql .= ' AND w.trainer_id = ?';
             $p[] = $actor->id;
         }
@@ -84,6 +87,15 @@ final class CoachingWorkshopService
         if ($cap === false) {
             $e['capacity'] = 'Capacité de 1 à 300.';
         }
+        $feeRaw = trim((string) ($in['fee'] ?? ''));
+        $fee = $feeRaw === '' ? 0 : Money::parse($feeRaw);
+        if ($fee === null) {
+            $e['fee'] = 'Tarif : entier en FCFA (vide ou 0 = gratuit).';
+        }
+        $url = trim((string) ($in['connection_url'] ?? ''));
+        if ($url !== '' && (mb_strlen($url) > 255 || !preg_match('#^https://[^\s<>"\']+$#i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false)) {
+            $e['connection_url'] = 'Lien de connexion : adresse https valide de 255 caractères maximum (facultatif).';
+        }
         $trainer = null;
         if (($in['trainer'] ?? '') !== '') {
             $trainer = $this->db->one("SELECT id FROM users WHERE uuid = ? AND status = 'ACTIVE' AND user_type = 'STAFF'", [(string) $in['trainer']]);
@@ -96,7 +108,7 @@ final class CoachingWorkshopService
         }
         $uuid = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
-        $this->db->insert('coaching_workshops', ['uuid' => $uuid, 'antenne_id' => $antenne['id'], 'title' => $title, 'theme' => $theme ?: null, 'workshop_date' => $date, 'start_time' => $start . ':00', 'end_time' => $end . ':00', 'location' => $loc ?: null, 'capacity' => $cap, 'trainer_id' => $trainer['id'] ?? null, 'status' => 'PLANIFIE', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->db->insert('coaching_workshops', ['uuid' => $uuid, 'antenne_id' => $antenne['id'], 'title' => $title, 'theme' => $theme ?: null, 'workshop_date' => $date, 'start_time' => $start . ':00', 'end_time' => $end . ':00', 'location' => $loc ?: null, 'capacity' => $cap, 'fee' => $fee, 'connection_url' => $url === '' ? null : $url, 'trainer_id' => $trainer['id'] ?? null, 'status' => 'PLANIFIE', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
         $this->audit->log('coaching.workshop_created', $actor->id, 'coaching_workshop', $uuid, null, ['title' => $title], (int) $antenne['id'], $request);
         if ($trainer !== null) {
             $this->notifications->notifyUser((int) $trainer['id'], 'Coaching parental', 'Vous animez une formation parentale.', '/coaching/workshops/' . $uuid);
@@ -109,7 +121,7 @@ final class CoachingWorkshopService
     {
         $this->need($actor, 'coaching.view');
         $w = $this->db->one('SELECT w.*, a.name AS antenne_name, u.display_name AS trainer_name FROM coaching_workshops w JOIN antennes a ON a.id = w.antenne_id LEFT JOIN users u ON u.id = w.trainer_id WHERE w.uuid = ?', [$uuid]);
-        if ($w === null || !$actor->scope->allows((int) $w['antenne_id']) || !($actor->can('coaching.manage') || (int) ($w['trainer_id'] ?? 0) === $actor->id)) {
+        if ($w === null || !$actor->scope->allows((int) $w['antenne_id']) || !($actor->can('coaching.manage') || $actor->can('billing.manage') || (int) ($w['trainer_id'] ?? 0) === $actor->id)) {
             throw HttpException::notFound();
         }
         return $w;
@@ -125,6 +137,9 @@ final class CoachingWorkshopService
         if ($this->db->one('SELECT 1 AS x FROM coaching_registrations WHERE workshop_id = ? AND attendance IS NOT NULL', [$w['id']]) !== null) {
             throw new ValidationException(['workshop' => 'Une formation dont l\'appel est fait ne s\'annule pas.']);
         }
+        if ($this->db->one("SELECT 1 AS x FROM coaching_registrations WHERE workshop_id = ? AND status = 'INSCRIT' AND invoice_id IS NOT NULL", [$w['id']]) !== null) {
+            throw new ValidationException(['workshop' => 'Des inscriptions sont facturées : annulez les factures par un avoir avant d\'annuler la formation.']);
+        }
         $this->db->update('coaching_workshops', ['status' => 'ANNULE', 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $w['id']]);
         $this->audit->log('coaching.workshop_cancelled', $actor->id, 'coaching_workshop', $uuid, null, null, (int) $w['antenne_id'], $request);
         foreach ($this->db->all("SELECT g.user_id FROM coaching_registrations r JOIN guardians g ON g.id = r.guardian_id WHERE r.workshop_id = ? AND r.status = 'INSCRIT' AND g.user_id IS NOT NULL", [$w['id']]) as $g) {
@@ -137,7 +152,7 @@ final class CoachingWorkshopService
     /** @return list<array<string,mixed>> */
     public function registrations(array $w): array
     {
-        return $this->db->all("SELECT r.uuid, r.attendance, r.registered_via, g.first_name, g.last_name FROM coaching_registrations r JOIN guardians g ON g.id = r.guardian_id WHERE r.workshop_id = ? AND r.status = 'INSCRIT' ORDER BY g.last_name, g.first_name", [$w['id']]);
+        return $this->db->all("SELECT r.uuid, r.attendance, r.registered_via, r.invoice_id, i.uuid AS invoice_uuid, i.status AS invoice_status, g.first_name, g.last_name FROM coaching_registrations r JOIN guardians g ON g.id = r.guardian_id LEFT JOIN invoices i ON i.id = r.invoice_id WHERE r.workshop_id = ? AND r.status = 'INSCRIT' ORDER BY g.last_name, g.first_name", [$w['id']]);
     }
 
     /** Responsables ayant un lien actif avec un enfant inscrit de l'antenne, pas déjà inscrits. @return list<array<string,mixed>> */
@@ -226,6 +241,9 @@ final class CoachingWorkshopService
         if ($r['status'] !== 'INSCRIT') {
             throw new ValidationException(['registration' => 'Déjà annulée.']);
         }
+        if ($r['invoice_id'] !== null) {
+            throw new ValidationException(['registration' => 'Une facture existe : contactez l\'établissement (avoir nécessaire avant annulation).']);
+        }
         if ($r['attendance'] !== null) {
             throw new ValidationException(['registration' => 'Appel déjà fait : inscription conservée.']);
         }
@@ -272,7 +290,7 @@ final class CoachingWorkshopService
     public function openFor(int $antenneId, int $guardianId): array
     {
         return $this->db->all(
-            "SELECT w.uuid, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.location FROM coaching_workshops w
+            "SELECT w.uuid, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.location, w.fee FROM coaching_workshops w
              WHERE w.antenne_id = ? AND w.status = 'PLANIFIE' AND w.workshop_date >= ?
                AND (SELECT COUNT(*) FROM coaching_registrations r WHERE r.workshop_id = w.id AND r.status = 'INSCRIT') < w.capacity
                AND NOT EXISTS (SELECT 1 FROM coaching_registrations r WHERE r.workshop_id = w.id AND r.guardian_id = ? AND r.status = 'INSCRIT')
@@ -285,9 +303,58 @@ final class CoachingWorkshopService
     public function mine(int $guardianId): array
     {
         return $this->db->all(
-            "SELECT r.uuid AS registration_uuid, r.attendance, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.location, w.status AS workshop_status
+            "SELECT r.uuid AS registration_uuid, r.attendance, w.title, w.theme, w.workshop_date, w.start_time, w.end_time, w.location, w.fee, w.connection_url, w.status AS workshop_status
              FROM coaching_registrations r JOIN coaching_workshops w ON w.id = r.workshop_id WHERE r.guardian_id = ? AND r.status = 'INSCRIT' AND w.workshop_date >= ? ORDER BY w.workshop_date LIMIT 30",
             [$guardianId, gmdate('Y-m-d', strtotime('-90 days'))]
         );
+    }
+
+    // ---------- facturation (brouillons uniquement) ----------
+
+    /** @return array{services:list<array<string,mixed>>,payers:list<array<string,mixed>>} */
+    public function billingOptions(Actor $actor, array $w): array
+    {
+        $this->need($actor, 'billing.manage');
+        $this->need($actor, 'coaching.view');
+        return [
+            'services' => $this->db->all("SELECT uuid, label FROM service_catalog WHERE is_active = 1 AND category = 'ACTIVITE' ORDER BY label"),
+            'payers' => $this->db->all('SELECT uuid, name FROM payers WHERE is_active = 1 AND antenne_id = ? ORDER BY name LIMIT 500', [$w['antenne_id']]),
+        ];
+    }
+
+    /** Brouillon de facture pour une inscription (tarif de la formation). Jamais émis automatiquement. @return string uuid de facture */
+    public function bill(Actor $actor, string $registrationUuid, string $serviceUuid, string $payerUuid, Request $request): string
+    {
+        $this->need($actor, 'billing.manage');
+        $this->need($actor, 'coaching.view');
+        $r = $this->db->one('SELECT r.*, w.uuid AS workshop_uuid FROM coaching_registrations r JOIN coaching_workshops w ON w.id = r.workshop_id WHERE r.uuid = ?', [$registrationUuid]);
+        if ($r === null || !$actor->scope->allows((int) $r['antenne_id'])) {
+            throw HttpException::notFound();
+        }
+        $w = $this->db->one('SELECT w.*, a.uuid AS antenne_uuid FROM coaching_workshops w JOIN antennes a ON a.id = w.antenne_id WHERE w.id = ?', [$r['workshop_id']]);
+        if ($r['status'] !== 'INSCRIT') {
+            throw new ValidationException(['registration' => 'Inscription annulée.']);
+        }
+        if ((int) $w['fee'] <= 0) {
+            throw new ValidationException(['fee' => 'Formation gratuite : rien à facturer.']);
+        }
+        if ($r['invoice_id'] !== null) {
+            throw new ValidationException(['invoice' => 'Cette inscription a déjà une facture.']);
+        }
+        $svc = $this->db->one("SELECT uuid FROM service_catalog WHERE uuid = ? AND is_active = 1 AND category = 'ACTIVITE'", [$serviceUuid]);
+        if ($svc === null) {
+            throw new ValidationException(['service' => 'Choisissez un service du catalogue de catégorie Activité.']);
+        }
+        return $this->db->transaction(function () use ($actor, $r, $w, $svc, $payerUuid, $request): string {
+            $this->db->one('SELECT id FROM coaching_registrations WHERE id = ? FOR UPDATE', [$r['id']]);
+            if ($this->db->value('SELECT invoice_id FROM coaching_registrations WHERE id = ?', [$r['id']]) !== null) {
+                throw new ValidationException(['invoice' => 'Cette inscription a déjà une facture.']);
+            }
+            $inv = $this->billing->createDraft($actor, ['antenne' => $w['antenne_uuid'], 'payer' => $payerUuid], $request);
+            $this->billing->addLine($actor, $inv, ['service' => $svc['uuid'], 'qty' => 1, 'unit_price' => (string) $w['fee'], 'description' => mb_substr('Formation parentale — ' . $w['title'], 0, 200)], $request);
+            $this->db->update('coaching_registrations', ['invoice_id' => (int) $this->db->value('SELECT id FROM invoices WHERE uuid = ?', [$inv])], ['id' => $r['id']]);
+            $this->audit->log('coaching.billed', $actor->id, 'coaching_registration', $r['uuid'], null, ['invoice' => $inv], (int) $r['antenne_id'], $request);
+            return $inv;
+        });
     }
 }

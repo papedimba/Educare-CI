@@ -255,6 +255,65 @@ final class CoachingTest extends TestCase
         $this->fails(fn () => $this->ws->cancel($dir, $past, $this->req));
     }
 
+    public function testFeeAndConnectionLinkValidation(): void
+    {
+        $dir = $this->actor($this->dirA);
+        $base = ['antenne' => $this->a['uuid'], 'title' => 'Formation test', 'workshop_date' => gmdate('Y-m-d', strtotime('+3 days')), 'start_time' => '09:00', 'end_time' => '10:00', 'capacity' => 3];
+        foreach (['fee' => '12,5', 'connection_url' => 'http://exemple.test/x', 'connection_url ' => 'javascript:alert(1)'] as $k => $v) {
+            $this->fails(fn () => $this->ws->create($dir, [trim($k) => $v] + $base, $this->req));
+        }
+        $this->fails(fn () => $this->ws->create($dir, ['connection_url' => 'https://exemple.test/' . str_repeat('a', 260)] + $base, $this->req));
+        $free = $this->ws->create($dir, $base, $this->req);
+        $this->assertSame(0, (int) $this->db->value('SELECT fee FROM coaching_workshops WHERE uuid = ?', [$free]), 'vide = gratuit');
+        $paid = $this->ws->create($dir, ['fee' => '15000', 'connection_url' => 'https://visio.exemple.test/salle-1'] + $base, $this->req);
+        $this->assertSame(15000, (int) $this->db->value('SELECT fee FROM coaching_workshops WHERE uuid = ?', [$paid]));
+        // le lien n\'est visible que des inscrits (portail) et du personnel, jamais dans la liste des formations ouvertes
+        $url = '/portal/children/' . $this->child['uuid'] . '/coaching';
+        $this->assertStringNotContainsString('visio.exemple.test', $this->client()->loginAs($this->parent)->get($url)->body);
+        $this->assertStringContainsString('15 000 FCFA', $this->client()->loginAs($this->parent)->get($url)->body);
+        $this->assertStringNotContainsString('visio.exemple.test', $this->client()->loginAs($this->parent2)->get('/portal/children/' . $this->child2['uuid'] . '/coaching')->body);
+        $this->client()->loginAs($this->parent)->post("$url/$paid/register", []);
+        $this->assertStringContainsString('visio.exemple.test', $this->client()->loginAs($this->parent)->get($url)->body);
+        $this->assertStringNotContainsString('visio.exemple.test', $this->client()->loginAs($this->parent2)->get('/portal/children/' . $this->child2['uuid'] . '/coaching')->body, 'autre famille');
+        $this->assertStringContainsString('visio.exemple.test', $this->client()->loginAs($this->dirA)->get("/coaching/workshops/$paid")->body);
+    }
+
+    public function testBillingOfPaidWorkshop(): void
+    {
+        $dir = $this->actor($this->dirA);
+        $paid = $this->ws->create($dir, ['antenne' => $this->a['uuid'], 'title' => 'Formation payante', 'workshop_date' => gmdate('Y-m-d', strtotime('+3 days')), 'start_time' => '09:00', 'end_time' => '10:00', 'capacity' => 3, 'fee' => '15000'], $this->req);
+        $free = $this->workshop();
+        $g = $this->guardian($this->child);
+        $this->ws->register($dir, $paid, $g, $this->req);
+        $this->ws->register($dir, $free, $g, $this->req);
+        $now = gmdate('Y-m-d H:i:s');
+        $payer = Uuid::v4();
+        $this->db->insert('payers', ['uuid' => $payer, 'antenne_id' => $this->a['id'], 'type' => 'FAMILLE', 'name' => 'Famille fictive', 'is_active' => 1, 'created_at' => $now]);
+        $revenue = (int) $this->db->value("SELECT id FROM accounts WHERE code = '7066'");
+        $svc = Uuid::v4();
+        $this->db->insert('service_catalog', ['uuid' => $svc, 'code' => 'COA-' . substr($svc, 0, 6), 'label' => 'Formation fictive', 'category' => 'ACTIVITE', 'revenue_account_id' => $revenue, 'is_active' => 1, 'created_at' => $now]);
+        $rp = (string) $this->db->value("SELECT r.uuid FROM coaching_registrations r JOIN coaching_workshops w ON w.id = r.workshop_id WHERE w.uuid = ?", [$paid]);
+        $rf = (string) $this->db->value("SELECT r.uuid FROM coaching_registrations r JOIN coaching_workshops w ON w.id = r.workshop_id WHERE w.uuid = ?", [$free]);
+        $acc = $this->actor($this->compta);
+        $this->assertTrue($acc->can('billing.manage'));
+        $this->fails(fn () => $this->ws->bill($dir, $rp, $svc, $payer, $this->req), HttpException::class); // dirA sans billing.manage
+        $this->fails(fn () => $this->ws->bill($this->actor($this->coach), $rp, $svc, $payer, $this->req), HttpException::class);
+        $this->fails(fn () => $this->ws->bill($acc, $rf, $svc, $payer, $this->req)); // gratuite
+        $this->fails(fn () => $this->ws->bill($acc, $rp, Uuid::v4(), $payer, $this->req)); // service inconnu
+        $this->assertSame(200, $this->client()->loginAs($this->compta)->get("/coaching/workshops/$paid")->status, 'le comptable voit la formation');
+        $this->assertCount(0, $this->svc->cases($acc), 'aucun accès aux dossiers de familles');
+        $this->fails(fn () => $this->ws->record($acc, $paid, [$rp => 'PRESENT'], $this->req), HttpException::class);
+        $this->fails(fn () => $this->ws->register($acc, $paid, $this->guardian($this->child2), $this->req), HttpException::class);
+        $inv = $this->ws->bill($acc, $rp, $svc, $payer, $this->req);
+        $this->assertSame('BROUILLON', $this->db->value('SELECT status FROM invoices WHERE uuid = ?', [$inv]));
+        $this->assertSame(15000, (int) $this->db->value('SELECT SUM(l.line_total) FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id WHERE i.uuid = ?', [$inv]));
+        $this->fails(fn () => $this->ws->bill($acc, $rp, $svc, $payer, $this->req)); // déjà facturée
+        $this->fails(fn () => $this->ws->cancelRegistration($dir, $rp, $this->req)); // facture existante
+        $this->fails(fn () => $this->ws->cancelFromPortal(['guardian' => ['id' => (int) $this->db->value('SELECT id FROM guardians WHERE uuid = ?', [$g])]], (int) $this->parent['id'], $rp, $this->req)); // plus d\'annulation en ligne
+        $this->fails(fn () => $this->ws->cancel($dir, $paid, $this->req)); // inscriptions facturées
+        $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM audit_logs WHERE action = 'coaching.billed'"));
+    }
+
     public function testManagerWhoIsNotTheCoachCannotWriteNotes(): void
     {
         $rp = $this->makeUser('rp@cc.local', ['responsable_pedagogique'], ['CC_A'], self::MFA);
@@ -278,7 +337,9 @@ final class CoachingTest extends TestCase
         $this->assertSame(200, $this->client()->loginAs($this->coach)->get('/coaching/cases/' . $uuid)->status);
         $this->assertContains($this->client()->loginAs($this->coach2)->get('/coaching/cases/' . $uuid)->status, [403, 404]);
         $this->assertContains($this->client()->loginAs($this->dirB)->get('/coaching/cases/' . $uuid)->status, [403, 404]);
-        $this->assertContains($this->client()->loginAs($this->compta)->get('/coaching')->status, [403, 404]);
+        $this->assertSame(200, $this->client()->loginAs($this->compta)->get('/coaching')->status, 'le comptable voit la page (formations seulement)');
+        $this->assertStringNotContainsString('FICTIF', $this->client()->loginAs($this->compta)->get('/coaching')->body, 'aucun dossier de famille');
+        $this->assertContains($this->client()->loginAs($this->compta)->get('/coaching/cases/' . $uuid)->status, [403, 404]);
         $this->assertSame(200, $this->client()->loginAs($this->dirA)->get('/coaching')->status);
         $this->assertStringContainsString('Coaching', $this->client()->loginAs($this->dirA)->get('/coaching')->body);
     }

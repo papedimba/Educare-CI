@@ -132,9 +132,22 @@ final class CoachingController extends BaseController
         $m = $a->can('coaching.manage');
         return $this->view('coaching/workshop', [
             'title' => 'Formation — ' . $w['title'], 'w' => $w, 'regs' => $this->ws()->registrations($w), 'attLabels' => CoachingWorkshopService::ATTENDANCE,
+            'billing' => $a->can('billing.manage') && $open && (int) $w['fee'] > 0 ? $this->ws()->billingOptions($a, $w) : null,
             'guardians' => $m && $open ? $this->ws()->guardianCandidates($w) : [], 'canManage' => $m && $open,
             'canRecord' => $open && $w['workshop_date'] <= gmdate('Y-m-d') && ($m || ($a->can('coaching.coach') && (int) $w['trainer_id'] === $a->id)),
         ]);
+    }
+
+    public function bill(Request $r): Response
+    {
+        $to = '/coaching';
+        try {
+            $this->ws()->bill($this->actor($r), $r->params['uuid'], $r->str('service'), $r->str('payer'), $r);
+            $this->flash('success', 'Brouillon de facture créé.');
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+        }
+        return $this->redirect('/coaching/workshops/' . $r->str('workshop'));
     }
 
     public function cancelWorkshop(Request $r): Response
