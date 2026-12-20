@@ -1,6 +1,6 @@
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <form class="d-flex gap-2" method="get" action="/admin/users">
-    <input class="form-control" type="search" name="q" value="<?= e($q) ?>" placeholder="Rechercher nom ou e-mail" maxlength="100">
+    <input class="form-control" type="search" name="q" aria-label="Rechercher un utilisateur" value="<?= e($q) ?>" placeholder="Rechercher nom ou e-mail" maxlength="100">
     <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
   </form>
   <?php if ($v->can('admin.users.create')): ?><a class="btn btn-ec ms-auto" href="/admin/users/new">Nouvel utilisateur</a><?php endif; ?>

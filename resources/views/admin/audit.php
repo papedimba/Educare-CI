@@ -1,5 +1,5 @@
 <form class="d-flex gap-2 mb-3 no-print" method="get" action="/admin/audit">
-  <input class="form-control" name="action" value="<?= e($action) ?>" placeholder="Filtrer par action (ex. auth., user.)" maxlength="60">
+  <input class="form-control" name="action" aria-label="Filtrer par action" value="<?= e($action) ?>" placeholder="Filtrer par action (ex. auth., user.)" maxlength="60">
   <button class="btn btn-outline-secondary" type="submit">Filtrer</button>
 </form>
 <div class="table-responsive"><table class="table table-sm align-middle mb-0">
