@@ -28,4 +28,17 @@ return [
     'gallery' => [
         ['formation-aesh', 'Lancement de la formation AESH'], ['sensibilisation', 'Journée de sensibilisation à l\'autisme'], ['communaute', 'Nos enfants ont du talent'],
     ],
+    // Bandeau des pages intérieures : clé => [photo, description pour l'accessibilité, phrase d'introduction]
+    'banners' => [
+        'presentation' => ['batiment', 'Façade du centre CESPSY', 'Qui nous sommes et comment nous accompagnons les enfants.'],
+        'programmes' => ['therapie', 'Une professionnelle et un enfant jouent avec un puzzle de lettres et de formes', 'Éducation, suivi psychologique, thérapies et activités.'],
+        'admission' => ['accompagnement-individuel', 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur', 'Les étapes pour inscrire votre enfant.'],
+        'contact' => ['accompagnement', 'Une professionnelle écoute un enfant qui dessine, dans un salon calme', 'Une question ? Écrivez-nous ou prenez rendez-vous.'],
+        'actualites' => ['communaute', 'Enfants, familles et professionnels réunis autour d\'une activité musicale et de dessins', 'La vie du centre, ses événements et ses annonces.'],
+        'antennes' => ['batiment', 'Façade du centre CESPSY', 'Où nous trouver.'],
+        'preinscription' => ['scolarisation', 'Un enfant écrit dans son cahier à son pupitre', 'Remplissez ce formulaire : l\'équipe vous recontactera.'],
+        'rendez-vous' => ['accompagnement-individuel', 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur', 'Choisissez une antenne et un moment qui vous convient.'],
+        'contact-form' => ['accompagnement', 'Une professionnelle écoute un enfant qui dessine, dans un salon calme', 'Nous vous répondons dès que possible.'],
+        'merci' => ['communaute', 'Enfants, familles et professionnels réunis autour d\'une activité musicale et de dessins', 'Votre demande a bien été reçue.'],
+    ],
 ];

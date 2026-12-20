@@ -155,3 +155,7 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 - 12 photos fournies par la direction (libres de droits déclarées), compressées (JPEG progressif, 1100 px) dans `public/assets/img/site/`. Accueil : photo d'en-tête, façade dans « À propos », cartes de services illustrées (CSS, aucun style en ligne), galerie « Vie du centre » (3 photos légendées). Textes alternatifs renseignés.
 - Test `SiteTest` : fichiers présents, `alt` renseigné, aucun `style=`. Suite complète : 305 tests, 5791 assertions, OK.
 - À confirmer avant mise en ligne : origine et droits à l'image (go-no-go 18 bis), retouche des textes déformés.
+
+### Phase 8 quinquies — Photos sur toutes les pages publiques
+
+- Bandeau commun `resources/views/site/_banner.php` (titre, phrase d'introduction, photo) sur les pages intérieures : présentation, programmes, admission, contact, actualités (liste et détail), antennes, trois formulaires, page « Merci ». Photos et textes d'accessibilité par page dans `_identity.php` (`banners`). Photos recadrées pour retirer les textes déformés. Aucune donnée d'enfant ajoutée.

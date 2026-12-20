@@ -2,8 +2,8 @@
 $o = static fn (string $k): string => (string) ($old[$k] ?? '');
 $err = static fn (string $k): string => $errors[$k] ?? '';
 ?>
+<?php $bannerKey = ['CONTACT' => 'contact-form', 'PREINSCRIPTION' => 'preinscription', 'RDV' => 'rendez-vous'][$kind]; $bannerTitle = (string) $title; require __DIR__ . '/_banner.php'; ?>
 <div class="container py-4">
-<h1 class="h3"><?= e($title) ?></h1>
 <?php if ($errors !== []): ?><div class="alert alert-danger" role="alert"><ul class="mb-0"><?php foreach ($errors as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <div class="alert alert-info small">Ne décrivez ici aucune information de santé ni de diagnostic : le personnel vous les demandera lors du rendez-vous.</div>
 <form method="post" action="/site/formulaires/<?= e(['CONTACT' => 'contact', 'PREINSCRIPTION' => 'preinscription', 'RDV' => 'rendez-vous'][$kind]) ?>" class="row g-3">

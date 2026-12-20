@@ -1,6 +1,6 @@
 <?php /** @var App\Core\View $v */ ?>
+<?php $bannerKey = 'antennes'; $bannerTitle = 'Nos antennes'; require __DIR__ . '/_banner.php'; ?>
 <div class="container py-4">
-<h1 class="h3">Nos antennes</h1>
 <div class="row g-3">
   <?php foreach ($antennes as $a): ?>
     <div class="col-md-6"><div class="card h-100"><div class="card-body">

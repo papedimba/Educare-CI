@@ -1,6 +1,6 @@
 <?php /** @var App\Core\View $v */ ?>
+<?php $bannerKey = 'actualites'; $bannerTitle = 'Actualités'; require __DIR__ . '/_banner.php'; ?>
 <div class="container py-4">
-<h1 class="h3">Actualités</h1>
 <?php foreach ($news as $n): ?>
   <div class="card mb-2"><div class="card-body">
     <div class="small text-muted"><?= e(substr((string) $n['published_at'], 0, 10)) ?></div>
