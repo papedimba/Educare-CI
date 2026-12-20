@@ -127,5 +127,5 @@ Accompagnement des familles (dossier par enfant, coach responsable, notes chiffr
 ## Phase 7g — Site public — IMPLÉMENTÉE (revue en attente)
 Pages fixes (accueil, présentation, programmes, admission, contact) et actualités en texte brut, publication à deux personnes, antennes affichées sur choix, formulaires de contact, préinscription et rendez-vous en file de modération, antispam, purge programmée. **Différé** : images, accusé de réception par e-mail (SMTP), domaine et textes (Q32), mentions légales. **Module restant** : SMS/WhatsApp.
 
-## Phase 7h — WhatsApp — IMPLÉMENTÉE (revue en attente)
+## Phase 7h — WhatsApp — VALIDÉE (compte Meta à créer plus tard)
 Notifications du portail doublées sur WhatsApp pour les responsables abonnés (consentement vérifié par code, retrait par STOP), gabarit générique sans variable, suivi de remise par webhook signé, supervision pour la direction. **Prérequis hors code** : compte WhatsApp Business, deux gabarits approuvés par Meta, webhook déclaré, validation du référent (Q33). **Différé** : réponses et messages libres, canal pour le personnel, SMS.
