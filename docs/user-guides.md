@@ -70,3 +70,8 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Comptable** : *Loisirs* (lecture) → fiche d'un événement payant → choisir payeur et service (catégorie Activité) → *Facturer* : crée un brouillon, à émettre ensuite dans Facturation. Une inscription facturée ne s'annule plus (avoir).
 - **Encadrant** : voit seulement ses événements ; le jour J, *Enregistrer l'appel* (présent / absent). Un enfant sans autorisation obtenue ne peut pas être déclaré présent si l'événement l'exige.
 - **Parents** : bouton *Loisirs* de l'espace parent — événements auxquels leur enfant est inscrit, statut d'autorisation, présence ; liste des événements ouverts avec *Inscrire mon enfant* (vaut autorisation parentale) et *Annuler l'inscription* tant que l'événement n'a pas eu lieu et n'est pas facturé.
+
+## Interventions scolaires
+- **Direction / responsable pédagogique** : *Écoles* → ajouter un établissement partenaire, puis *Nouvelle mission* (établissement, intitulé, date, horaires, objectif sans nom d'enfant) ; sur la fiche, affecter les intervenants et indiquer les enfants concernés. *Annuler la mission* tant qu'elle est planifiée.
+- **Intervenant** (éducateur, enseignant, psychologue, orthophoniste…) : voit uniquement ses missions ; après la mission, *Marquer comme réalisée*, rédiger le rapport (brouillon modifiable), puis *Soumettre à relecture*.
+- **Relecteur** (direction, responsable de département) : ouvre la mission, *Valider* ou *Renvoyer* avec un motif ; on ne valide jamais son propre rapport.

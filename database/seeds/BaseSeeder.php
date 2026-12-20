@@ -119,6 +119,10 @@ final class BaseSeeder
         'leisure.view' => ['Voir les événements de loisirs dont on est encadrant (tout le périmètre avec leisure.manage)', 1],
         'leisure.manage' => ['Gérer événements, encadrants, inscriptions et autorisations parentales de loisirs', 1],
         'leisure.animate' => ['Encadrant : appel de ses événements de loisirs', 1],
+        'intervention.view' => ['Voir les interventions scolaires dont on est intervenant (tout le périmètre avec intervention.manage)', 1],
+        'intervention.manage' => ['Gérer établissements partenaires, missions, intervenants et enfants concernés', 1],
+        'intervention.report' => ['Intervenant : clôturer une mission et rédiger son rapport', 1],
+        'intervention.validate' => ['Relire, valider ou renvoyer un rapport de mission (jamais le sien)', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
         'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
@@ -284,6 +288,17 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7e : interventions scolaires. Un rapport est validé par une autre personne que son auteur.
+            16 => [
+                'directeur_general' => ['intervention.view'],
+                'directeur_antenne' => ['intervention.view', 'intervention.manage', 'intervention.validate'],
+                'responsable_pedagogique' => ['intervention.view', 'intervention.manage', 'intervention.report', 'intervention.validate'],
+                'responsable_departement' => ['intervention.view', 'intervention.report', 'intervention.validate'],
+                'educateur_specialise' => ['intervention.view', 'intervention.report'],
+                'enseignant' => ['intervention.view', 'intervention.report'],
+                'psychologue' => ['intervention.view', 'intervention.report'],
+                'orthophoniste' => ['intervention.view', 'intervention.report'],
             ],
             // Phase 7d bis : le comptable consulte les événements de son périmètre (lecture seule) pour facturer les inscriptions.
             15 => [

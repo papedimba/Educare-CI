@@ -29,6 +29,8 @@ use App\Services\PaymentService;
 use App\Services\ExpenseService;
 use App\Services\Leisure\LeisurePortalService;
 use App\Services\Leisure\LeisureService;
+use App\Services\Intervention\InterventionReportService;
+use App\Services\Intervention\InterventionService;
 use App\Services\Support\SupportPortalService;
 use App\Services\Support\SupportService;
 use App\Services\Aesh\AeshAssessmentService;
@@ -172,6 +174,8 @@ final class App
         $def(SupportService::class, static fn ($c) => new SupportService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(LeisureService::class, static fn ($c) => new LeisureService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class), $c->get(BillingService::class)));
         $def(LeisurePortalService::class, static fn ($c) => new LeisurePortalService($c->get(Database::class), $c->get(LeisureService::class)));
+        $def(InterventionService::class, static fn ($c) => new InterventionService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
+        $def(InterventionReportService::class, static fn ($c) => new InterventionReportService($c->get(Database::class), $c->get(Crypto::class), $c->get(InterventionService::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(SupportPortalService::class, static fn ($c) => new SupportPortalService($c->get(Database::class), $c->get(Crypto::class)));
         $def(AeshService::class, static fn ($c) => new AeshService($c->get(Database::class), $c->get(Crypto::class), $c->get(AuditLogger::class), $c->get(BillingService::class)));
         $def(AeshTeachingService::class, static fn ($c) => new AeshTeachingService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(AeshService::class)));

@@ -9,7 +9,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | § | Exigence | État | Détail / phase |
 |---|---|---|---|
 | 4.1 | Site internet public (vitrine, actualités, formulaires de préinscription et de RDV) | ❌ | Aucune partie publique. Phase ultérieure (formulaires publics = antispam + file de modération avant toute écriture en base). |
-| 4.2 | Gestion enfants, parents, tuteurs, personnels, partenaires | 🟡 | Enfants, responsables, personnel : ✅. Partenaires : ❌ (avec « interventions scolaires »). |
+| 4.2 | Gestion enfants, parents, tuteurs, personnels, partenaires | 🟡 | Enfants, responsables, personnel : ✅. Partenaires : ✅ établissements scolaires partenaires (7e) ; autres types de partenaires non couverts. |
 | 4.2 | Contrats, présences, absences, congés, emplois du temps | ✅ | Phases 2–4c. |
 | 4.2 | Réunions, courriers, documents, archives, suivi des tâches | 🟡 | Rendez-vous et documents d'enfants ✅ ; courrier/GED institutionnelle et tâches ❌. |
 | 4.3 | Identifiant unique, prévention des doublons | ✅ | Matricule + détection d'identité. |
@@ -32,7 +32,8 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.6 | Soutien scolaire (classes, présences, résultats, bulletins) | ✅ | Phase 3b (classes) + **7c** (ateliers de soutien, objectifs individuels, vue parent). |
 | 4.6/4.7 | Internat : admissions et sorties, suivi quotidien (repas, sommeil, activités), transmissions, incidents, santé, appel du soir, rapport aux parents | ✅ **Phase 7a** | Santé : `boarding.health` + lecture journalisée, jamais visible des parents (contrainte SQL). **Reste** : présence du personnel d'internat, planning d'activités dédié, facturation de l'internat (à faire via le catalogue), indicateurs structurés repas/sommeil (texte libre en v1). |
 | 4.6 | Loisirs et attractions : activités, événements et inscriptions | ✅ | **7d** (événements, inscriptions, autorisation parentale, appel, vue parent). Tarif et brouillon de facture, inscription par les parents (Q29). |
-| 4.6 | Interventions scolaires, coaching parental | ❌ | À planifier. |
+| 4.6 | Interventions scolaires : établissements partenaires, missions et rapports | ✅ | **7e** (partenaires, missions, intervenants, rapports relus par un autre). Partage externe différé (Q30). |
+| 4.6 | Coaching parental | ❌ | À planifier. |
 | 4.9 | Facturation, paiements, reçus, impayés, dépenses, rémunérations, rapports | ✅ | Phase 4. Paiement en ligne : différé (B4). |
 | 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |
 | 4.10 | E-mail ✅ ; SMS/WhatsApp | 🟡 | SMS/WhatsApp ❌ (budget, B4). |

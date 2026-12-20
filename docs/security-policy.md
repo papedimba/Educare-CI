@@ -165,3 +165,9 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Annulation d'un événement : notification générique aux responsables concernés ; un événement dont l'appel est fait ne s'annule pas.
 - Inscription par le parent (`portal.leisure.register`) : autorité parentale vérifiée côté serveur, événement de l'antenne de l'enfant uniquement, capacité verrouillée en transaction ; elle est consignée comme autorisation au nom du responsable. Annulation en ligne refusée si événement passé, appel fait ou facture existante.
 - Facturation : brouillon uniquement, par `billing.manage`, une facture par inscription (verrou transactionnel), annulation d'une inscription facturée refusée (avoir requis) ; le comptable n'a qu'un accès en lecture aux événements.
+
+## 18. Phase 7e — interventions scolaires
+- Moindre privilège : hors gestionnaires et relecteurs, accès limité aux missions où l'on est affecté ; un gestionnaire non affecté ne rédige ni ne clôture (service, pas seulement l'interface).
+- Rapport chiffré ; brouillon visible de son seul auteur (liste comprise) ; soumis puis validé par une AUTRE personne (service + contrainte SQL) ; renvoi motivé ; plus de modification après soumission.
+- Champs libres courts (objectif, intitulé) sans nom d'enfant ni donnée de santé ; notifications génériques ; contacts d'établissement limités au strict nécessaire.
+- Pas de portail pour les établissements partenaires ni de partage aux parents tant que Q30 n'est pas tranchée.
