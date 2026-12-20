@@ -157,6 +157,31 @@ final class InterventionReportService
         $this->notifications->notifyUser((int) $r['author_id'], 'Interventions scolaires', 'Votre rapport de mission a été validé.', '/interventions/missions/' . $missionUuid);
     }
 
+    /** Partage (ou retrait) aux parents des enfants concernés : rapport validé uniquement, acte motivé, journalisé. */
+    public function share(Actor $actor, string $missionUuid, bool $share, string $reason, Request $request): void
+    {
+        $this->need($actor, 'intervention.share');
+        [$m, $r] = $this->load($actor, $missionUuid);
+        if ($r['status'] !== 'VALIDE') {
+            throw new ValidationException(['report' => 'Seul un rapport validé se partage.']);
+        }
+        $reason = trim($reason);
+        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 255) {
+            throw new ValidationException(['reason' => 'Motif : 5 à 255 caractères.']);
+        }
+        if ($share && (int) $this->db->value('SELECT COUNT(*) FROM school_mission_children WHERE mission_id = ?', [$m['id']]) === 0) {
+            throw new ValidationException(['report' => 'Aucun enfant concerné : rien à partager aux parents.']);
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->update('school_mission_reports', $share ? ['parent_visible' => 1, 'share_reason' => $reason, 'shared_by' => $actor->id, 'shared_at' => $now] : ['parent_visible' => 0, 'share_reason' => null, 'shared_by' => null, 'shared_at' => null], ['id' => $r['id']]);
+        $this->audit->log($share ? 'intervention.report_shared' : 'intervention.report_unshared', $actor->id, 'school_report', $r['uuid'], null, ['reason' => $reason], (int) $m['antenne_id'], $request);
+        if ($share) {
+            foreach ($this->db->all('SELECT c.id, c.uuid FROM school_mission_children x JOIN children c ON c.id = x.child_id WHERE x.mission_id = ?', [$m['id']]) as $c) {
+                $this->notifications->notifyGuardiansOfChild((int) $c['id'], 'Intervention scolaire', 'Un compte rendu d\'intervention scolaire est disponible dans votre espace parent.', '/portal/children/' . $c['uuid'] . '/interventions', 'portal.intervention.view');
+            }
+        }
+    }
+
     /** Renvoi motivé à l'auteur. */
     public function sendBack(Actor $actor, string $missionUuid, string $reason, Request $request): void
     {

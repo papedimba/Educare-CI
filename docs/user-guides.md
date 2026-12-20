@@ -74,4 +74,5 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 ## Interventions scolaires
 - **Direction / responsable pédagogique** : *Écoles* → ajouter un établissement partenaire, puis *Nouvelle mission* (établissement, intitulé, date, horaires, objectif sans nom d'enfant) ; sur la fiche, affecter les intervenants et indiquer les enfants concernés. *Annuler la mission* tant qu'elle est planifiée.
 - **Intervenant** (éducateur, enseignant, psychologue, orthophoniste…) : voit uniquement ses missions ; après la mission, *Marquer comme réalisée*, rédiger le rapport (brouillon modifiable), puis *Soumettre à relecture*.
+- **Partage aux parents** (direction / responsable pédagogique) : sur un rapport *validé* avec enfants concernés, *Partager aux parents* avec un motif ; les parents voient le déroulement et les suites à donner (jamais les observations) ; *Retirer aux parents* à tout moment.
 - **Relecteur** (direction, responsable de département) : ouvre la mission, *Valider* ou *Renvoyer* avec un motif ; on ne valide jamais son propre rapport.

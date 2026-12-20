@@ -123,6 +123,7 @@ final class BaseSeeder
         'intervention.manage' => ['Gérer établissements partenaires, missions, intervenants et enfants concernés', 1],
         'intervention.report' => ['Intervenant : clôturer une mission et rédiger son rapport', 1],
         'intervention.validate' => ['Relire, valider ou renvoyer un rapport de mission (jamais le sien)', 1],
+        'intervention.share' => ['Partager ou retirer aux parents un rapport de mission validé (acte motivé)', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
         'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
@@ -288,6 +289,11 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7e bis : partage motivé des rapports de mission aux parents.
+            17 => [
+                'directeur_antenne' => ['intervention.share'],
+                'responsable_pedagogique' => ['intervention.share'],
             ],
             // Phase 7e : interventions scolaires. Un rapport est validé par une autre personne que son auteur.
             16 => [

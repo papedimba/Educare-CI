@@ -209,4 +209,85 @@ final class InterventionTest extends TestCase
         $this->assertStringContainsString('Version 2', $this->client()->loginAs($this->dirA)->get("/interventions/missions/$m")->body);
         $this->assertSame(404, $this->client()->loginAs($this->dirB)->get("/interventions/missions/$m")->status);
     }
+
+    /** Mission réalisée, rapport validé, avec l'enfant 1 concerné. @return array{0:string,1:\App\Services\Intervention\InterventionReportService} */
+    private function validatedReport(): array
+    {
+        $d = $this->actor($this->dirA);
+        $t = $this->actor($this->teacher);
+        $m = $this->staffed();
+        $this->svc->addChild($d, $m, $this->child['uuid'], $this->req);
+        $rs = $this->client()->app->c->get(\App\Services\Intervention\InterventionReportService::class);
+        $this->svc->markDone($t, $m, $this->req);
+        $rs->save($t, $m, ['summary' => 'DEROULE-PARENT-FICTIF de la mission en classe', 'observations' => 'OBSERVATION-INTERNE-FICTIVE', 'followup' => 'SUITE-PARENT-FICTIVE'], $this->req);
+        $rs->submit($t, $m, $this->req);
+        $rs->validate($d, $m, $this->req);
+        return [$m, $rs];
+    }
+
+    public function testParentSharingIsExplicitMotivatedAndExtractOnly(): void
+    {
+        $d = $this->actor($this->dirA);
+        [$m, $rs] = $this->validatedReport();
+        $url = '/portal/children/' . $this->child['uuid'] . '/interventions';
+        $get = fn (array $parent, string $u = '') => $this->client()->loginAs($parent)->get($u ?: $url);
+        $this->assertSame(200, $get($this->parent)->status);
+        $this->assertStringNotContainsString('DEROULE-PARENT', $get($this->parent)->body, 'jamais visible par défaut');
+        $this->fails(fn () => $rs->share($this->actor($this->teacher), $m, true, 'Bilan présenté', $this->req), HttpException::class); // pas intervention.share
+        $this->fails(fn () => $rs->share($d, $m, true, '', $this->req)); // motif
+        $this->fails(fn () => $rs->share($this->actor($this->makeUser('dirb2@iv.local', ['directeur_antenne'], ['IV_B'], self::MFA)), $m, true, 'Motif valable', $this->req), HttpException::class); // autre antenne
+        $rs->share($d, $m, true, 'Restitution aux familles', $this->req);
+        $body = $get($this->parent)->body;
+        $this->assertStringContainsString('DEROULE-PARENT-FICTIF', $body);
+        $this->assertStringContainsString('SUITE-PARENT-FICTIVE', $body);
+        $this->assertStringNotContainsString('OBSERVATION-INTERNE', $body, 'observations jamais partagées');
+        $this->assertContains($get($this->parent2, $url)->status, [403, 404]);
+        $this->assertStringNotContainsString('DEROULE-PARENT', $this->client()->loginAs($this->parent2)->get('/portal/children/' . $this->child2['uuid'] . '/interventions')->body, 'enfant non concerné');
+        $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND channel = 'PORTAL' AND subject = 'Intervention scolaire'", [$this->parent['id']]));
+        $this->assertSame(0, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE body LIKE '%DEROULE-PARENT%'"), 'notification générique');
+        try {
+            $this->db->execute('UPDATE school_mission_reports SET parent_visible = 1, share_reason = NULL');
+            $this->fail('CHECK SQL attendu');
+        } catch (\PDOException) {
+            $this->addToAssertionCount(1);
+        }
+        $this->db->execute("UPDATE guardian_permissions SET granted = 0 WHERE child_guardian_id = ? AND permission_code = 'portal.intervention.view'", [$this->link]);
+        $this->assertContains($get($this->parent)->status, [403, 404]);
+        $this->db->execute("UPDATE guardian_permissions SET granted = 1 WHERE child_guardian_id = ? AND permission_code = 'portal.intervention.view'", [$this->link]);
+        $rs->share($d, $m, false, 'Retrait demandé', $this->req);
+        $this->assertStringNotContainsString('DEROULE-PARENT', $get($this->parent)->body);
+        // rapport non validé ou mission sans enfant : pas de partage
+        $m2 = $this->staffed();
+        $this->svc->addChild($d, $m2, $this->child['uuid'], $this->req);
+        $this->svc->markDone($this->actor($this->teacher), $m2, $this->req);
+        $rs->save($this->actor($this->teacher), $m2, ['summary' => 'Brouillon de rapport de mission'], $this->req);
+        $this->fails(fn () => $rs->share($d, $m2, true, 'Motif valable', $this->req)); // non validé
+        $m3 = $this->staffed(); // validé mais aucun enfant concerné
+        $this->svc->markDone($this->actor($this->teacher), $m3, $this->req);
+        $rs->save($this->actor($this->teacher), $m3, ['summary' => 'Rapport sans enfant concerné'], $this->req);
+        $rs->submit($this->actor($this->teacher), $m3, $this->req);
+        $rs->validate($d, $m3, $this->req);
+        $this->fails(fn () => $rs->share($d, $m3, true, 'Motif valable', $this->req));
+    }
+
+    public function testDirectionIndicators(): void
+    {
+        [$m, $rs] = $this->validatedReport();
+        $m2 = $this->staffed();
+        $t = $this->actor($this->teacher);
+        $this->svc->markDone($t, $m2, $this->req);
+        $rs->save($t, $m2, ['summary' => 'Rapport soumis en attente'], $this->req);
+        $rs->submit($t, $m2, $this->req);
+        $this->db->execute("UPDATE school_mission_reports SET submitted_at = ? WHERE status = 'SOUMIS'", [gmdate('Y-m-d H:i:s', strtotime('-10 days'))]);
+        $dash = $this->client()->app->c->get(\App\Services\DirectionDashboardService::class);
+        $i = $dash->indicators($this->actor($this->dirA), gmdate('Y-m-01'), gmdate('Y-m-t'))['interventions'];
+        $this->assertSame(2, $i['missions']);
+        $this->assertSame(1, $i['en_attente']);
+        $this->assertSame(1, $i['en_retard']);
+        $this->assertSame(1, $i['valides']);
+        $this->assertGreaterThanOrEqual(1, $i['partenaires']);
+        $other = $dash->indicators($this->actor($this->dirB), gmdate('Y-m-01'), gmdate('Y-m-t'))['interventions'];
+        $this->assertSame(0, $other['missions'], 'périmètre respecté');
+        $this->assertSame(0, $other['en_attente']);
+    }
 }

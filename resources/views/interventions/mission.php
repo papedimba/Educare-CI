@@ -42,6 +42,12 @@
 <?php else: ?>
   <p class="text-muted">Aucun rapport pour le moment.</p>
 <?php endif; ?>
+<?php if ($report !== null && (int) ($report['parent_visible'] ?? 0) === 1): ?><p><span class="badge text-bg-info">Partagé aux parents des enfants concernés</span></p><?php endif; ?>
+<?php if ($canShare): ?>
+<form method="post" action="/interventions/missions/<?= e($m['uuid']) ?>/report/share" class="d-flex gap-1 mt-3 no-print"><?= $v->csrfField() ?><input type="hidden" name="share" value="<?= (int) $report['parent_visible'] === 1 ? '0' : '1' ?>">
+  <input class="form-control w-auto" name="reason" placeholder="Motif (obligatoire)" aria-label="Motif du partage ou du retrait" minlength="5" maxlength="255" required>
+  <button class="btn btn-outline-primary" type="submit"><?= (int) $report['parent_visible'] === 1 ? 'Retirer aux parents' : 'Partager aux parents (déroulement et suites à donner)' ?></button></form>
+<?php endif; ?>
 <?php if ($canReview): ?>
 <div class="d-flex flex-wrap gap-2 mt-3 no-print">
   <form method="post" action="/interventions/missions/<?= e($m['uuid']) ?>/report/validate"><?= $v->csrfField() ?><button class="btn btn-ec" type="submit">Valider le rapport</button></form>

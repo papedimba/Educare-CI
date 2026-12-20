@@ -319,6 +319,7 @@ return static function (Router $r): void {
     $r->post('/interventions/missions/{uuid}/report', [InterventionController::class, 'saveReport'], $ir);
     $r->post('/interventions/missions/{uuid}/report/submit', [InterventionController::class, 'submitReport'], $ir);
     $r->post('/interventions/missions/{uuid}/report/validate', [InterventionController::class, 'validateReport'], ['auth', 'perm:intervention.validate']);
+    $r->post('/interventions/missions/{uuid}/report/share', [InterventionController::class, 'shareReport'], ['auth', 'perm:intervention.share']);
     $r->post('/interventions/missions/{uuid}/report/return', [InterventionController::class, 'returnReport'], ['auth', 'perm:intervention.validate']);
     $lv = ['auth', 'perm:leisure.view|leisure.manage'];
     $lm = ['auth', 'perm:leisure.manage'];
@@ -381,6 +382,7 @@ return static function (Router $r): void {
     $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
     $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
     $r->get('/portal/children/{uuid}/support', [PortalController::class, 'support'], $p);
+    $r->get('/portal/children/{uuid}/interventions', [PortalController::class, 'interventions'], $p);
     $r->get('/portal/children/{uuid}/leisure', [PortalController::class, 'leisure'], $p);
     $r->post('/portal/children/{uuid}/leisure/{item}/register', [PortalController::class, 'leisureRegister'], $p);
     $r->post('/portal/children/{uuid}/leisure/{item}/cancel', [PortalController::class, 'leisureCancel'], $p);

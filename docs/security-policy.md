@@ -171,3 +171,4 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Rapport chiffré ; brouillon visible de son seul auteur (liste comprise) ; soumis puis validé par une AUTRE personne (service + contrainte SQL) ; renvoi motivé ; plus de modification après soumission.
 - Champs libres courts (objectif, intitulé) sans nom d'enfant ni donnée de santé ; notifications génériques ; contacts d'établissement limités au strict nécessaire.
 - Pas de portail pour les établissements partenaires ni de partage aux parents tant que Q30 n'est pas tranchée.
+- Partage aux parents (7e bis) : rapport validé uniquement, au moins un enfant concerné, motif obligatoire, retirable, contrainte SQL ; extrait sans observations ; notification générique ; consultation journalisée. Aucun accès externe pour les établissements.

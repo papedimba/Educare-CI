@@ -118,3 +118,5 @@ Constat : classes, présences, notes et bulletins existaient déjà (Phase 3b). 
 
 ## Phase 7e — Interventions scolaires — IMPLÉMENTÉE (revue en attente)
 Établissements partenaires par antenne, missions (date, horaires, objectif), intervenants affectés, enfants concernés (facultatif), clôture par l'intervenant, rapport chiffré relu/validé par un autre (renvoi motivé), notifications, vue limitée aux missions de l'intervenant. **Différé** : partage aux parents ou à l'établissement partenaire, récurrence, conventions/contrats avec les établissements, pièces jointes, indicateurs de direction, facturation.
+
+**7e bis (décisions Q30)** : partage motivé aux parents des enfants concernés (extrait), indicateurs de direction (missions, rapports à relire dont en retard > 7 jours, validés, partenaires actifs). **Reportés par décision** : conventions (en attente de la direction), récurrence (la duplication pourra la remplacer), durée de conservation (5 ans proposés, à confirmer par le référent protection des données, Q16).

@@ -239,3 +239,5 @@ Migration `0030_loisirs_tarif_portail` (décisions Q29) : `leisure_events.fee` (
 
 ## 19. État d'implémentation (Phase 7e — interventions scolaires)
 Migration `0031_interventions_scolaires` (contraintes préfixées `*_sch_*`) : `school_partners` (établissement par antenne, contact minimal, ACTIF/INACTIF), `school_missions` (date, horaires, objectif court, PLANIFIEE/REALISEE/ANNULEE), `school_mission_staff`, `school_mission_children` (facultatif), `school_mission_reports` (un rapport par mission, contenu chiffré finalité `intervention`, BROUILLON/SOUMIS/VALIDE ; CHECK quatre yeux : relecteur ≠ auteur). Aucun montant.
+
+Migration `0032_interventions_partage_parents` : `school_mission_reports.parent_visible/share_reason/shared_by/shared_at` ; CHECK : partage seulement si validé, avec motif, auteur et date ; droit parent `portal.intervention.view` rattrapé.

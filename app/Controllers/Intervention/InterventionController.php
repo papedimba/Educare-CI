@@ -85,6 +85,7 @@ final class InterventionController extends BaseController
             'canManage' => $manage,
             'canDone' => $a->can('intervention.report') && $staffMember && $planned && $m['mission_date'] <= gmdate('Y-m-d'),
             'canWrite' => $a->can('intervention.report') && $staffMember && $m['status'] === 'REALISEE' && ($rep === null || ($rep['is_author'] && $rep['status'] === 'BROUILLON')),
+            'canShare' => $a->can('intervention.share') && $rep !== null && $rep['status'] === 'VALIDE',
             'canReview' => $a->can('intervention.validate') && $rep !== null && $rep['status'] === 'SOUMIS' && !$rep['is_author'],
         ]);
     }
@@ -122,6 +123,12 @@ final class InterventionController extends BaseController
     public function validateReport(Request $r): Response
     {
         return $this->go(fn () => $this->reports()->validate($this->actor($r), $r->params['uuid'], $r), 'Rapport validé.', '/interventions/missions/' . $r->params['uuid']);
+    }
+
+    public function shareReport(Request $r): Response
+    {
+        $share = $r->str('share') === '1';
+        return $this->go(fn () => $this->reports()->share($this->actor($r), $r->params['uuid'], $share, $r->str('reason'), $r), $share ? 'Rapport partagé aux parents des enfants concernés.' : 'Partage retiré.', '/interventions/missions/' . $r->params['uuid']);
     }
 
     public function returnReport(Request $r): Response

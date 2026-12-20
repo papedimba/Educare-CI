@@ -104,6 +104,12 @@ final class PortalController extends BaseController
         return $this->page('boarding', 'Internat', $link, $this->c->get(\App\Services\Boarding\BoardingPortalService::class)->view($link, $this->uid($r), $r) + ['kinds' => \App\Services\Boarding\BoardingService::KINDS, 'nightLabels' => \App\Services\Boarding\BoardingService::NIGHTS]);
     }
 
+    public function interventions(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.intervention.view');
+        return $this->page('interventions', 'Interventions scolaires', $link, $this->c->get(\App\Services\Intervention\InterventionPortalService::class)->view($link, $this->uid($r), $r));
+    }
+
     public function leisure(Request $r): Response
     {
         $link = $this->link($r, 'portal.leisure.view');

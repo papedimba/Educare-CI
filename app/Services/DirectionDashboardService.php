@@ -56,6 +56,15 @@ final class DirectionDashboardService
             'nuits' => $n("SELECT COUNT(*) FROM boarding_nights b WHERE $bc AND b.status = 'PRESENT' AND b.night_date BETWEEN ? AND ?", array_merge($bp, [$from, $to])),
             'incidents' => $n("SELECT COUNT(*) FROM boarding_entries b WHERE $bc AND b.kind = 'INCIDENT' AND b.entry_date BETWEEN ? AND ?", array_merge($bp, [$from, $to])),
         ];
+        [$ic, $ip] = $actor->scope->sql('m.antenne_id');
+        [$pc2, $pp2] = $actor->scope->sql('p.antenne_id');
+        $out['interventions'] = [
+            'missions' => $n("SELECT COUNT(*) FROM school_missions m WHERE $ic AND m.status <> 'ANNULEE' AND m.mission_date BETWEEN ? AND ?", array_merge($ip, [$from, $to])),
+            'en_attente' => $n("SELECT COUNT(*) FROM school_mission_reports r JOIN school_missions m ON m.id = r.mission_id WHERE $ic AND r.status = 'SOUMIS'", $ip),
+            'en_retard' => $n("SELECT COUNT(*) FROM school_mission_reports r JOIN school_missions m ON m.id = r.mission_id WHERE $ic AND r.status = 'SOUMIS' AND r.submitted_at < ?", array_merge($ip, [gmdate('Y-m-d H:i:s', strtotime('-7 days'))])),
+            'valides' => $n("SELECT COUNT(*) FROM school_mission_reports r JOIN school_missions m ON m.id = r.mission_id WHERE $ic AND r.status = 'VALIDE' AND r.reviewed_at BETWEEN ? AND ?", array_merge($ip, [$start, $end])),
+            'partenaires' => $n("SELECT COUNT(*) FROM school_partners p WHERE $pc2 AND p.status = 'ACTIF'", $pp2),
+        ];
         // Personnel : actif et rattaché au périmètre (ou à toutes les antennes)
         $now = gmdate('Y-m-d H:i:s');
         [$ac, $ap] = $actor->scope->sql('ua.antenne_id');
