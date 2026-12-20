@@ -116,10 +116,28 @@ final class PortalService
     /** @return array{unread:int} */
     public function summary(array $link): array
     {
-        return ['unread' => (int) $this->db->value(
+        $perms = $link['perms'] ?? [];
+        $out = ['unread' => (int) $this->db->value(
             "SELECT COUNT(*) FROM messages m JOIN message_threads t ON t.id = m.thread_id WHERE t.child_id = ? AND t.guardian_id = ? AND m.sender = 'STAFF' AND m.read_at IS NULL",
             [$link['child_id'], $link['guardian']['id']]
-        )];
+        ), 'next_appointment' => null, 'followups_unread' => 0];
+        // Mêmes filtres que les pages dédiées : aucun accès supplémentaire, seulement un aperçu.
+        if (!empty($perms['portal.appointments.view'])) {
+            $out['next_appointment'] = $this->db->one(
+                "SELECT uuid, kind, starts_at, status FROM appointments
+                 WHERE child_id = ? AND kind IN ('REUNION_PARENTS','BILAN') AND status IN ('DEMANDE','CONFIRME') AND starts_at >= ? ORDER BY starts_at ASC LIMIT 1",
+                [$link['child_id'], gmdate('Y-m-d H:i:s')]
+            );
+        }
+        if (!empty($perms['portal.followups.view'])) {
+            $out['followups_unread'] = (int) $this->db->value(
+                "SELECT COUNT(*) FROM clinical_records r
+                 WHERE r.child_id = ? AND r.visibility = 'PARENT' AND r.status = 'VALIDE' AND r.kind <> 'MEDICAL' AND r.deleted_at IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM record_reads d WHERE d.record_id = r.id AND d.guardian_id = ?)",
+                [$link['child_id'], $link['guardian']['id']]
+            );
+        }
+        return $out;
     }
 
     // ---- téléchargements : lien signé à courte durée, lié à l'utilisateur et au document ----

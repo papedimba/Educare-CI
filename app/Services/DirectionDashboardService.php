@@ -39,6 +39,11 @@ final class DirectionDashboardService
             $sessions[$r['status']] = (int) $r['n'];
         }
         $out['sessions'] = $sessions + ['programmees' => array_sum($sessions) - $sessions['ANNULEE']];
+        $out['trend'] = $this->sessionTrend($actor, $to);
+        $out['specialties'] = [];
+        foreach ($this->db->all("SELECT s.specialty, COUNT(*) n FROM therapy_sessions s WHERE $sc AND s.status = 'REALISEE' AND s.starts_at BETWEEN ? AND ? GROUP BY s.specialty ORDER BY n DESC", array_merge($sp, [$start, $end])) as $r) {
+            $out['specialties'][(string) $r['specialty']] = (int) $r['n'];
+        }
         $out['records'] = [
             'produits' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.kind = 'SEANCE' AND r.deleted_at IS NULL AND r.created_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
             'en_attente' => $n("SELECT COUNT(*) FROM clinical_records r JOIN children c ON c.id = r.child_id WHERE $cc AND r.status = 'SOUMIS' AND r.deleted_at IS NULL", $cp),
@@ -84,5 +89,27 @@ final class DirectionDashboardService
             ];
         }
         return $out;
+    }
+
+    /**
+     * Séances des six derniers mois (jusqu'au mois de la date de fin), par statut. Agrégats uniquement, périmètre d'antennes de l'acteur.
+     * @return list<array{month:string,REALISEE:int,PLANIFIEE:int,ANNULEE:int}>
+     */
+    public function sessionTrend(Actor $actor, string $to): array
+    {
+        $months = [];
+        $anchor = new \DateTimeImmutable(substr($to, 0, 7) . '-01');
+        for ($i = 5; $i >= 0; $i--) {
+            $months[$anchor->modify("-$i month")->format('Y-m')] = ['month' => $anchor->modify("-$i month")->format('Y-m'), 'REALISEE' => 0, 'PLANIFIEE' => 0, 'ANNULEE' => 0];
+        }
+        [$sc, $sp] = $actor->scope->sql('s.antenne_id');
+        $from = array_key_first($months) . '-01 00:00:00';
+        $end = $anchor->modify('last day of this month')->format('Y-m-d') . ' 23:59:59';
+        foreach ($this->db->all("SELECT DATE_FORMAT(s.starts_at, '%Y-%m') m, s.status, COUNT(*) n FROM therapy_sessions s WHERE $sc AND s.starts_at BETWEEN ? AND ? GROUP BY m, s.status", array_merge($sp, [$from, $end])) as $r) {
+            if (isset($months[$r['m']][$r['status']])) {
+                $months[$r['m']][$r['status']] = (int) $r['n'];
+            }
+        }
+        return array_values($months);
     }
 }

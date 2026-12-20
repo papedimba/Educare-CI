@@ -71,3 +71,64 @@ function icon(string $name, int $size = 20, string $class = ''): string
     $cls = 'icon' . ($class !== '' ? ' ' . $class : '');
     return '<svg class="' . htmlspecialchars($cls, ENT_QUOTES) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $inner . '</svg>';
 }
+
+/**
+ * Histogramme groupé en SVG (aucun script, aucun style en ligne). Les couleurs viennent de classes CSS `bar-<classe>`.
+ * @param list<string> $labels
+ * @param list<array{name:string,class:string,values:list<int>}> $series
+ */
+function chart_columns(array $labels, array $series, string $title): string
+{
+    $w = 560;
+    $h = 220;
+    $left = 34;
+    $bottom = 28;
+    $top = 12;
+    $max = 1;
+    foreach ($series as $s) {
+        $max = max($max, ...($s['values'] ?: [0]));
+    }
+    $n = max(1, count($labels));
+    $slot = ($w - $left) / $n;
+    $barW = max(4, ($slot * 0.7) / max(1, count($series)));
+    $plotH = $h - $top - $bottom;
+    $out = '<svg class="chart" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="' . htmlspecialchars($title, ENT_QUOTES) . '">';
+    for ($g = 0; $g <= 4; $g++) {
+        $y = $top + $plotH - $plotH * $g / 4;
+        $out .= '<line class="grid" x1="' . $left . '" x2="' . $w . '" y1="' . round($y, 1) . '" y2="' . round($y, 1) . '"/>';
+        $out .= '<text class="axis" x="' . ($left - 6) . '" y="' . round($y + 4, 1) . '" text-anchor="end">' . (int) round($max * $g / 4) . '</text>';
+    }
+    foreach ($labels as $i => $label) {
+        $x0 = $left + $slot * $i + ($slot - $barW * count($series)) / 2;
+        foreach ($series as $k => $s) {
+            $v = (int) ($s['values'][$i] ?? 0);
+            $bh = $plotH * $v / $max;
+            $out .= '<rect class="bar-' . htmlspecialchars($s['class'], ENT_QUOTES) . '" x="' . round($x0 + $barW * $k, 1) . '" y="' . round($top + $plotH - $bh, 1) . '" width="' . round($barW - 2, 1) . '" height="' . round($bh, 1) . '" rx="3"><title>' . htmlspecialchars($s['name'] . ' — ' . $label . ' : ' . $v, ENT_QUOTES) . '</title></rect>';
+        }
+        $out .= '<text class="axis" x="' . round($left + $slot * $i + $slot / 2, 1) . '" y="' . ($h - 8) . '" text-anchor="middle">' . htmlspecialchars($label, ENT_QUOTES) . '</text>';
+    }
+    return $out . '</svg>';
+}
+
+/**
+ * Anneau (donut) en SVG. @param list<array{label:string,value:int,class:string}> $parts
+ */
+function chart_donut(array $parts, string $title): string
+{
+    $total = array_sum(array_column($parts, 'value'));
+    $r = 40;
+    $c = 2 * M_PI * $r;
+    $out = '<svg class="chart-donut" viewBox="0 0 120 120" role="img" aria-label="' . htmlspecialchars($title, ENT_QUOTES) . '"><circle class="donut-bg" cx="60" cy="60" r="' . $r . '" fill="none" stroke-width="16"/>';
+    if ($total > 0) {
+        $offset = 0.0;
+        foreach ($parts as $p) {
+            if ($p['value'] <= 0) {
+                continue;
+            }
+            $len = $c * $p['value'] / $total;
+            $out .= '<circle class="donut-' . htmlspecialchars($p['class'], ENT_QUOTES) . '" cx="60" cy="60" r="' . $r . '" fill="none" stroke-width="16" stroke-dasharray="' . round($len, 2) . ' ' . round($c - $len, 2) . '" stroke-dashoffset="' . round(-$offset, 2) . '" transform="rotate(-90 60 60)"><title>' . htmlspecialchars($p['label'] . ' : ' . $p['value'], ENT_QUOTES) . '</title></circle>';
+            $offset += $len;
+        }
+    }
+    return $out . '<text class="donut-total" x="60" y="66" text-anchor="middle">' . (int) $total . '</text></svg>';
+}
