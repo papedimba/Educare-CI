@@ -13,7 +13,7 @@ $id = require __DIR__ . '/_identity.php';
         </div>
       </div>
       <div class="col-lg-5 text-center">
-        <img class="site-hero-photo" src="/assets/img/site/communaute.jpg" alt="Enfants, familles et professionnels réunis autour d'une activité musicale et de dessins" width="1100" height="619" fetchpriority="high">
+        <img class="site-hero-photo" src="/assets/img/site/accompagnement-individuel.jpg" alt="Une professionnelle et un enfant construisent ensemble avec des briques de couleur" width="1100" height="619" fetchpriority="high">
         <p class="quote mt-3 mb-0">« Vous n'êtes pas seuls. »</p>
       </div>
     </div>

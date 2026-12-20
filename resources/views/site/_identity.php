@@ -22,10 +22,10 @@ return [
     // [icône, libellé, photo (public/assets/img/site/<nom>.jpg), description pour l'accessibilité]
     'services' => [
         ['book', 'Scolarisation adaptée', 'scolarisation'], ['puzzle', 'Interventions thérapeutiques', 'therapie'], ['users', 'Suivi psychologique', 'accompagnement'],
-        ['bed', 'Internat et vie quotidienne', 'internat'], ['bus', 'Transport des enfants', 'transport'], ['graduation', 'Formation AESH', 'formation-aesh'], ['ball', 'Loisirs et activités inclusives', 'loisirs'],
+        ['bed', 'Internat et vie quotidienne', 'internat'], ['bus', 'Transport des enfants', 'transport'], ['graduation', 'Formation AESH', 'formation-professionnels'], ['ball', 'Loisirs et activités inclusives', 'loisirs'],
     ],
     // Vie du centre : [photo, légende]
     'gallery' => [
-        ['sensibilisation', 'Journée de sensibilisation à l\'autisme'], ['formation-professionnels', 'Formation des professionnels'], ['accompagnement-individuel', 'Accompagnement individuel'],
+        ['formation-aesh', 'Lancement de la formation AESH'], ['sensibilisation', 'Journée de sensibilisation à l\'autisme'], ['communaute', 'Nos enfants ont du talent'],
     ],
 ];

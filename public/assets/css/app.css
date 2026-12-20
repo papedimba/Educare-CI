@@ -151,7 +151,7 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 .service-card.svc-accompagnement { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/accompagnement.jpg"); }
 .service-card.svc-internat { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/internat.jpg"); }
 .service-card.svc-transport { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/transport.jpg"); }
-.service-card.svc-formation-aesh { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/formation-aesh.jpg"); }
+.service-card.svc-formation-professionnels { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/formation-professionnels.jpg"); }
 .service-card.svc-loisirs { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/loisirs.jpg"); }
 .site-hero-photo { width: 100%; max-width: 30rem; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1.4rem; border: 4px solid rgba(255, 255, 255, .85); box-shadow: 0 10px 34px rgba(0, 0, 0, .3); }
 .site-photo { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1.2rem; box-shadow: 0 6px 22px rgba(20, 70, 40, .18); }
