@@ -81,31 +81,134 @@ switch ($cmd) {
 
     case 'health:check':
         $ok = true;
-        $check = static function (string $label, bool $pass, string $detail = '') use (&$ok): void {
-            $ok = $ok && $pass;
-            printf("[%s] %s%s\n", $pass ? 'OK' : 'KO', $label, $detail !== '' ? " ($detail)" : '');
+        $warn = 0;
+        $check = static function (string $label, bool $pass, string $detail = '', bool $critical = true) use (&$ok, &$warn): void {
+            if (!$pass && $critical) {
+                $ok = false;
+            }
+            if (!$pass && !$critical) {
+                $warn++;
+            }
+            printf("[%s] %s%s\n", $pass ? 'OK' : ($critical ? 'KO' : 'AVERT'), $label, $detail !== '' ? " ($detail)" : '');
         };
+        $prod = Env::get('APP_ENV') === 'production';
         $check('PHP >= 8.2', PHP_VERSION_ID >= 80200, PHP_VERSION);
-        foreach (['pdo_mysql', 'mbstring', 'sodium', 'openssl', 'intl', 'fileinfo'] as $ext) {
-            $check("extension $ext", extension_loaded($ext));
+        foreach (['pdo_mysql', 'mbstring', 'sodium', 'openssl', 'intl', 'fileinfo', 'phar'] as $ext) {
+            $check("extension $ext", extension_loaded($ext), '', $ext !== 'intl');
         }
         $check('APP_KEY défini', (string) Env::get('APP_KEY') !== '');
-        $check('APP_DEBUG désactivé en production', !(Env::get('APP_ENV') === 'production' && Env::bool('APP_DEBUG')));
+        $check('APP_DEBUG désactivé en production', !($prod && Env::bool('APP_DEBUG')));
         foreach (['logs', 'sessions', 'documents', 'exports', 'backups'] as $d) {
             $check("storage/$d inscriptible", is_writable($root . '/storage/' . $d));
         }
+        $envFile = $root . '/.env';
+        if (is_file($envFile)) {
+            $check('.env non lisible par les autres (0600/0640)', (fileperms($envFile) & 0007) === 0, decoct(fileperms($envFile) & 0777), $prod);
+        }
+        $check('maintenance désactivée', !is_file($root . '/storage/maintenance.flag'), '', false);
         try {
             $db = $boot()->c->get(Database::class);
             $check('connexion base de données', true, (string) $db->value('SELECT VERSION()'));
             $n = (int) $db->value("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'schema_migrations'");
             $check('migrations initialisées', $n === 1);
+            if ($n === 1) {
+                $files = count(glob($root . '/database/migrations/*.sql') ?: []);
+                $applied = (int) $db->value('SELECT COUNT(*) FROM schema_migrations');
+                $check('migrations à jour', $applied === $files, "$applied/$files");
+                $check('déclencheurs d\'immuabilité comptable (>= 12)', (int) $db->value('SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = DATABASE()') >= 12);
+                $check('référentiel comptable validé (clôture possible)', (string) $db->value("SELECT setting_value FROM settings WHERE antenne_id IS NULL AND setting_key = 'accounting.referential_validated'") === '1', '', false);
+                $dead = (int) $db->value("SELECT COUNT(*) FROM notifications WHERE channel = 'EMAIL' AND status = 'FAILED'");
+                $check('aucune notification e-mail en échec définitif', $dead === 0, (string) $dead, false);
+            }
         } catch (Throwable $e) {
             $check('connexion base de données', false, $e::class);
         }
+        // sauvegardes et tâches planifiées
+        $hb = new \App\Services\Ops\Heartbeat($root . '/storage');
+        $check('clé publique de sauvegarde présente', is_file($root . '/storage/keys/backup.pub'), 'backup:keygen', $prod);
+        $last = (new \App\Services\Ops\BackupService($boot()->c->get(Database::class), $root . '/storage/backups', $root . '/storage/documents', $root . '/storage/keys/backup.pub'))->lastBackup();
+        $check('sauvegarde < 26 h', $last !== null && time() - $last['mtime'] < 93600, $last === null ? 'aucune' : gmdate('Y-m-d H:i', $last['mtime']) . ' UTC', $prod);
+        foreach (['notifications:send' => 600, 'accounting:verify' => 90000] as $task => $max) {
+            $t = $hb->last($task);
+            $check("cron $task récent", $t !== null && time() - $t < $max, $t === null ? 'jamais exécuté' : gmdate('Y-m-d H:i', $t) . ' UTC', false);
+        }
+        if ($prod) {
+            $check('DocumentRoot sans storage/.env (APP_URL en HTTPS)', str_starts_with((string) Env::get('APP_URL'), 'https://'));
+        }
+        echo $ok ? ($warn > 0 ? "Santé : OK avec $warn avertissement(s).\n" : "Santé : OK.\n") : "Santé : ÉCHEC.\n";
         exit($ok ? 0 : 1);
+
+    case 'backup:keygen':
+        $pubFile = $root . '/storage/keys/backup.pub';
+        if (is_file($pubFile) && !in_array('--force', $argv, true)) {
+            fwrite(STDERR, "Une clé publique de sauvegarde existe déjà (--force pour la remplacer : les anciennes sauvegardes resteront liées à l'ancienne clé privée).\n");
+            exit(1);
+        }
+        $kp = \App\Services\Ops\BackupService::generateKeypair();
+        if (!is_dir(dirname($pubFile))) {
+            mkdir(dirname($pubFile), 0750, true);
+        }
+        file_put_contents($pubFile, $kp['public']);
+        echo "Clé publique enregistrée dans storage/keys/backup.pub.\n";
+        echo "CLÉ PRIVÉE (affichée UNE SEULE FOIS, ne jamais la stocker sur le serveur) :\n" . $kp['secret'] . "\n";
+        echo "À conserver hors serveur (gestionnaire de mots de passe de la direction + copie imprimée sous scellé). Sans elle, aucune restauration n'est possible.\n";
+        break;
+
+    case 'backup:run':
+        $svc = new \App\Services\Ops\BackupService($boot()->c->get(Database::class), $root . '/storage/backups', Env::get('DOCUMENTS_DIR') ?: $root . '/storage/documents', $root . '/storage/keys/backup.pub');
+        try {
+            $f = $svc->create();
+            $deleted = $svc->rotate();
+        } catch (Throwable $e) {
+            fwrite(STDERR, '[KO] Sauvegarde : ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        (new \App\Services\Ops\Heartbeat($root . '/storage'))->beat('backup:run');
+        printf("[OK] Sauvegarde chiffrée : %s (%d Ko) ; %d ancienne(s) supprimée(s) par rotation.\n", basename($f), (int) (filesize($f) / 1024), count($deleted));
+        echo "Pensez à copier ce fichier HORS de l'hébergeur (voir docs/operations-runbook.md).\n";
+        break;
+
+    case 'backup:verify':
+    case 'backup:restore':
+        // backup:verify <fichier> <fichier-clé-privée> | backup:restore <fichier> <fichier-clé-privée> <base-vide> <dossier-documents>
+        $file = $argv[2] ?? '';
+        $keyFile = $argv[3] ?? '';
+        if (!is_file($file) || !is_file($keyFile)) {
+            fwrite(STDERR, "Usage : php bin/console backup:verify <fichier.ecbk> <cle-privee.txt>\n        php bin/console backup:restore <fichier.ecbk> <cle-privee.txt> <base-vide> <dossier-documents>\n");
+            exit(1);
+        }
+        $svc = new \App\Services\Ops\BackupService($boot()->c->get(Database::class), $root . '/storage/backups', $root . '/storage/documents', $root . '/storage/keys/backup.pub');
+        try {
+            if ($cmd === 'backup:verify') {
+                $m = $svc->verify($file, (string) file_get_contents($keyFile));
+                printf("[OK] Sauvegarde lisible : %s, %d tables, %d fichiers.\n", $m['created_at'], $m['tables'], $m['document_files']);
+                break;
+            }
+            $target = $argv[4] ?? '';
+            $docs = $argv[5] ?? '';
+            if ($target === '' || $docs === '' || $target === Env::get('DB_NAME')) {
+                fwrite(STDERR, "La base cible doit être une base VIDE distincte de la base courante, avec un dossier de documents cible.\n");
+                exit(1);
+            }
+            $pdo = \App\Core\Database::connect(Env::get('DB_HOST', '127.0.0.1'), (int) Env::get('DB_PORT', '3306'), $target, (string) Env::get('DB_USER'), (string) Env::get('DB_PASS', ''))->pdo();
+            $m = $svc->restore($file, (string) file_get_contents($keyFile), $pdo, $docs);
+            printf("[OK] Restauré dans %s : %d tables, %d fichiers. Lancer health:check avec cette base pour contrôle, puis accounting:verify.\n", $target, $m['tables'], $m['document_files']);
+        } catch (Throwable $e) {
+            fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        break;
+
+    case 'maintenance:on':
+    case 'maintenance:off':
+        $hb = new \App\Services\Ops\Heartbeat($root . '/storage');
+        $cmd === 'maintenance:on' ? $hb->maintenanceOn() : $hb->maintenanceOff();
+        echo $cmd === 'maintenance:on' ? "Maintenance ACTIVÉE (les visiteurs reçoivent une page 503).\n" : "Maintenance désactivée.\n";
+        break;
 
     case 'notifications:send':
         $res = $boot()->c->get(\App\Services\Portal\NotificationService::class)->processQueue(100);
+        (new \App\Services\Ops\Heartbeat($root . '/storage'))->beat('notifications:send');
         echo "Notifications e-mail : {$res['sent']} envoyée(s), {$res['retry']} à réessayer, {$res['failed']} en échec définitif.\n";
         break;
     case 'accounting:verify':
@@ -115,8 +218,11 @@ switch ($cmd) {
         }
         $errors = array_filter($issues, static fn (string $i): bool => !str_starts_with($i, 'AVERTISSEMENT'));
         echo $issues === [] ? "[OK] Comptabilité cohérente.\n" : '';
+        if ($errors === []) {
+            (new \App\Services\Ops\Heartbeat($root . '/storage'))->beat('accounting:verify');
+        }
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | health:check\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }

@@ -19,3 +19,6 @@
 .idea/
 .vscode/
 .phpunit.cache/
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/maintenance.flag

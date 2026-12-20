@@ -15,6 +15,6 @@ DirectoryIndex index.php
 <FilesMatch "^\.(?!well-known)">
     Require all denied
 </FilesMatch>
-<FilesMatch "\.(env|sql|log|md|lock|json\.bak)$">
+<FilesMatch "\.(env|sql|log|md|lock|ecbk|json\.bak)$">
     Require all denied
 </FilesMatch>

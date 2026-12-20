@@ -15,3 +15,6 @@ body { background: var(--ec-bg); }
 .child-photo { object-fit: cover; }
 .pre-wrap { white-space: pre-wrap; }
 .pre-wrap{white-space:pre-wrap}
+
+/* Navigation du personnel : jusqu'à ~25 entrées selon les droits ; menu replié sous 1400 px, retour à la ligne au-delà. */
+@media (min-width: 1400px) { .navbar .navbar-nav { flex-wrap: wrap; } }
