@@ -102,3 +102,5 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 - **B5 (domaine)** : `cespsy.com` ; adresse expéditrice à créer (ex. `ne-pas-repondre@cespsy.com`).
 - **Priorités de la direction (§15)** : dossiers enfants, point de séance + réponse des parents, tableau de bord de direction, départements. Les autres modules « par étapes, selon budget ».
 - **Ouvert** : qui est exactement « responsable de département » (aujourd'hui : rôle relecteur par antenne) ; liste des départements à représenter dans le tableau de bord ; modules AESH/internat/loisirs/interventions/coaching et site public : ordre et budget.
+
+> **Phase 7a bis (internat)** : facturation (forfait mensuel et jours de présence), rapports aux parents rédigés par les éducateurs et relus par responsables/directeur, présence du personnel d'internat et planning d'activités sont couverts. Reste ouvert : durée de conservation du suivi quotidien.

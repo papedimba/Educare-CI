@@ -90,6 +90,9 @@ Sauvegardes chiffrées + restauration réellement testée, rotation, mode mainte
 ## Phase 7a — Module Internat — IMPLÉMENTÉE (revue en attente)
 Admission/sortie, suivi quotidien chiffré (repas, sommeil, activités, transmissions, incidents, santé restreinte), appel du soir, partage aux parents contrôlé, vue parent, indicateurs de direction, rôle `surveillant_internat`. **Différé** : présence du personnel d'internat, planning d'activités, facturation automatique de l'internat, indicateurs structurés. **Modules restants** : formation AESH, soutien scolaire, loisirs, interventions scolaires, coaching parental (ordre à confirmer, Q21), site public, SMS/WhatsApp.
 
+### Phase 7a bis — compléments Internat — IMPLÉMENTÉE (revue en attente)
+Décisions Q26 : facturation **forfait mensuel et jours de présence** (catégorie `INTERNAT`, brouillons idempotents par admission et par mois, jours facturés le mois écoulé) ; rapports aux parents rédigés par les **éducateurs**, relus par **responsables/directeur** (relecteur ≠ auteur), publiés par acte motivé ; **présence du personnel d'internat** (planning jour/nuit + pointage) ; **planning d'activités**. **Différé** : durée de conservation du suivi quotidien (réponse non donnée), prorata d'entrée/sortie en forfait, émission automatique des factures, état financier de l'internat.
+
 ## Jalons de validation
 | Jalon | Validation attendue |
 |---|---|

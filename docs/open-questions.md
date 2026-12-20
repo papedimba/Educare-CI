@@ -41,7 +41,7 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q22 | Cession ou autorisation d'exploitation du code, réversibilité contractuelle, effacement en fin de contrat | 6 | À contractualiser avec la direction |
 | Q23 | Valider le choix PHP natif/MariaDB face à Laravel/Django/PostgreSQL du cahier des charges | 6 | **VALIDÉ par l'utilisateur** : PHP/MySQL-MariaDB conservé |
 | Q24 | Responsable et fréquence de la copie hors hébergeur ; objectif de temps de reprise après sinistre | 6 | **Copie hors hébergeur : les administrateurs et le directeur** (fréquence : hebdomadaire minimum, voir runbook). Objectif de temps de reprise : toujours à fixer |
-| Q26 | Internat : facturation (forfait mensuel via le catalogue ? jours de présence ?), présence du personnel d'internat, planning d'activités, qui rédige/relit les rapports destinés aux parents, durée de conservation du suivi quotidien | 7a | v1 : texte libre, facturation manuelle via le catalogue |
+| Q26 | Internat : facturation, présence du personnel, planning d'activités, rapports aux parents, durée de conservation du suivi quotidien | 7a | **Décisions** : facturation forfait mensuel **et** jours de présence ; rapports rédigés par éducateurs, relus par responsables/directeur ; présence du personnel et planning d'activités : oui. **Reste ouvert** : durée de conservation du suivi quotidien |
 | Q25 | MFA obligatoire pour direction, comptabilité, administrateurs ? | 6 | **Décision : facultatif** (aucune obligation ; recommandé et activable par compte) |
 
 ## C. Décisions techniques prises (à confirmer en revue)

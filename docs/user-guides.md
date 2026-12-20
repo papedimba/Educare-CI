@@ -34,6 +34,10 @@ Version Phase 6 (données fictives de recette). Les écrans visibles dépendent 
 - **Direction** : partager ou retirer un incident/une transmission aux parents, avec un motif. Les incidents vous notifient.
 - **Parents** : bouton *Internat* : informations partagées et présences de nuit.
 
+- **Éducateurs** : depuis la fiche d'une admission, *Rédiger un rapport pour la famille* (brouillon → *Soumettre à relecture*). **Responsables / direction** : *Internat → Rapports* : *Valider* ou *Renvoyer* (motif obligatoire), puis *Publier aux parents* (motif obligatoire, retrait possible). On ne relit jamais son propre rapport.
+- **Direction** : *Internat → Personnel* (planning jour/nuit sur 14 jours, pointage présent/absent, jamais sur un poste futur) et *Internat → Activités* (planification sans donnée d'enfant).
+- **Comptabilité** : *Internat → Facturation* : choisir mode (forfait ou jours de présence), service « Internat » du catalogue et payeur par admission ; *Générer* crée des brouillons de facture sans doublon. Les jours de présence se facturent après la fin du mois.
+
 ## Comptabilité et caisse
 - **Factures** et avoirs, **encaissements** et reçus (espèces, virement, chèque ; le Mobile Money n'est jamais marqué confirmé sans prestataire).
 - **Dépenses** : saisie → approbation par une autre personne → décaissement. **Clôture de caisse** : comptage à l'aveugle, l'écart est ensuite révélé.

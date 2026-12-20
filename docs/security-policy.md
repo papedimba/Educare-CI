@@ -93,6 +93,8 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - **Intégrité** : entrées immuables (rectification par nouvelle entrée), antidate limitée à 7 jours, pas de date future, plus de saisie après la sortie ; contenus chiffrés ; notifications d'incident génériques (aucun détail).
 - **Cohérence** : un enfant ne peut pas être transféré d'antenne pendant une admission d'internat active.
 
+- **Phase 7a bis** : la relecture d'un rapport par un autre que l'auteur est imposée par le service **et** par une contrainte SQL ; un rapport n'est visible des parents qu'une fois validé **et** publié par un acte motivé (retrait possible, journalisé) ; le contenu est chiffré ; les notifications sont génériques. Le planning d'activités ne contient aucune donnée d'enfant. La facturation de l'internat ne crée que des brouillons (jamais émis automatiquement) ; les jours de présence ne se facturent qu'après la fin du mois.
+
 ## 13. Phase 6 — exploitation : rappels
 
 - **Sauvegardes** chiffrées par clé publique (clé privée hors serveur) ; fichier illisible sans elle ; intégrité SHA-256 ; refus de restaurer sur une base non vide ; fichier en 0600 hors DocumentRoot ; `.ecbk` refusé par `.htaccess` par précaution.
