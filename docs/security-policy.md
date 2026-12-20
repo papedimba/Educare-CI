@@ -157,3 +157,9 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Objectifs individuels chiffrés, jamais visibles des parents par défaut ; partage motivé, journalisé, retirable (contrainte SQL) ; notification générique.
 - Aucun motif libre d'absence (il pourrait révéler une donnée de santé) ; thème de séance sans nom d'enfant.
 - Un atelier clos fait sortir tous ses enfants ; plus aucune écriture.
+
+## 17. Phase 7d — loisirs
+- Moindre privilège : sans `leisure.manage`, accès limité aux événements où l'on est encadrant (service, pas seulement l'interface).
+- Autorisation parentale consignée uniquement par `leisure.manage`, auprès d'un responsable **actif avec autorité parentale** de l'enfant (service + clé étrangère) ; sans autorisation « obtenue », un enfant ne peut pas être déclaré présent à un événement qui l'exige.
+- Aucun motif libre d'absence ni texte sur l'enfant (description d'événement sans nom d'enfant ni donnée de santé) ; vue parent limitée aux inscriptions de son enfant ; consultation journalisée (`access_logs`).
+- Annulation d'un événement : notification générique aux responsables concernés ; un événement dont l'appel est fait ne s'annule pas.

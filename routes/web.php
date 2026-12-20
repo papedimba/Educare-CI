@@ -19,6 +19,7 @@ use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
 use App\Controllers\Aesh\AeshController;
+use App\Controllers\Leisure\LeisureController;
 use App\Controllers\Support\SupportController;
 use App\Controllers\Boarding\BoardingController;
 use App\Controllers\Boarding\BoardingExtrasController;
@@ -302,6 +303,18 @@ return static function (Router $r): void {
     $r->post('/support/sessions/{uuid}/cancel', [SupportController::class, 'cancelSession'], $st);
     $r->post('/support/groups/{uuid}/objectives', [SupportController::class, 'addObjective'], $st);
     $r->post('/support/objectives/{uuid}/status', [SupportController::class, 'objectiveStatus'], $st);
+    $lv = ['auth', 'perm:leisure.view|leisure.manage'];
+    $lm = ['auth', 'perm:leisure.manage'];
+    $la = ['auth', 'perm:leisure.animate'];
+    $r->get('/leisure', [LeisureController::class, 'index'], $lv);
+    $r->post('/leisure/events', [LeisureController::class, 'create'], $lm);
+    $r->get('/leisure/events/{uuid}', [LeisureController::class, 'show'], $lv);
+    $r->post('/leisure/events/{uuid}/cancel', [LeisureController::class, 'cancel'], $lm);
+    $r->post('/leisure/events/{uuid}/staff', [LeisureController::class, 'assignStaff'], $lm);
+    $r->post('/leisure/events/{uuid}/registrations', [LeisureController::class, 'register'], $lm);
+    $r->post('/leisure/registrations/{uuid}/cancel', [LeisureController::class, 'cancelRegistration'], $lm);
+    $r->post('/leisure/registrations/{uuid}/authorization', [LeisureController::class, 'authorize'], $lm);
+    $r->post('/leisure/events/{uuid}/attendance', [LeisureController::class, 'attendance'], $la);
     $r->post('/support/objectives/{uuid}/share', [SupportController::class, 'shareObjective'], ['auth', 'perm:support.share']);
 
     // Formation AESH (Phase 7b) : adultes en formation ; périmètre d'antenne + permission dans les services
@@ -350,6 +363,7 @@ return static function (Router $r): void {
     $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
     $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
     $r->get('/portal/children/{uuid}/support', [PortalController::class, 'support'], $p);
+    $r->get('/portal/children/{uuid}/leisure', [PortalController::class, 'leisure'], $p);
     $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
     $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
     $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);

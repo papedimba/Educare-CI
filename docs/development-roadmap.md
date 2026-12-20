@@ -112,3 +112,6 @@ Vagues, candidats, candidatures/admissions (capacité), cours, emploi du temps e
 
 ## Phase 7c — Soutien scolaire — IMPLÉMENTÉE (revue en attente)
 Constat : classes, présences, notes et bulletins existaient déjà (Phase 3b). Manque comblé : **ateliers de soutien** distincts des classes (un enfant reste dans sa classe et suit un ou plusieurs ateliers), intervenants, séances sans chevauchement, appel, objectifs individuels chiffrés partagés aux parents sur acte motivé, vue parent. **Différé** : notes/bulletins propres aux ateliers, emploi du temps récurrent (la facturation dédiée est **écartée** par décision Q28), indicateurs au tableau de direction.
+
+## Phase 7d — Loisirs — IMPLÉMENTÉE (revue en attente)
+Événements de loisirs par antenne (sortie, fête, sport, atelier ludique), encadrants, inscriptions avec capacité, autorisation parentale consignée par la direction, appel (présence refusée sans autorisation), vue parent des seules inscriptions de son enfant, notifications génériques (inscription, annulation). **Différé** : facturation (Q29), inscription par les parents depuis le portail, liste d'attente, photos/pièces jointes, récurrence, recoupement avec emplois du temps.

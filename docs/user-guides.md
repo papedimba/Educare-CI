@@ -64,3 +64,8 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Direction / responsable pédagogique** : *Soutien → Nouvel atelier* (antenne, année, matière, places), ajouter les intervenants et les enfants inscrits ; *Clore l'atelier* fait sortir tous les enfants.
 - **Intervenant (enseignant)** : ne voit que ses ateliers ; planifie une séance, fait l'appel (jour même ou passé), ajoute des objectifs individuels et met à jour leur statut.
 - **Partage aux parents** (direction / responsable pédagogique) : bouton *Partager aux parents* avec motif obligatoire ; les parents voient alors l'objectif et les présences dans *Soutien scolaire*.
+
+## Loisirs
+- **Direction / responsable pédagogique** : *Loisirs → Nouvel événement* (antenne, type, date, horaires, places) ; sur la fiche, ajouter les encadrants, inscrire les enfants de l'antenne et **consigner l'autorisation parentale** (choisir le responsable avec autorité parentale, *Obtenue* ou *Refusée*). Les parents sont prévenus à l'inscription et à l'annulation.
+- **Encadrant** : voit seulement ses événements ; le jour J, *Enregistrer l'appel* (présent / absent). Un enfant sans autorisation obtenue ne peut pas être déclaré présent si l'événement l'exige.
+- **Parents** : bouton *Loisirs* de l'espace parent — événements auxquels leur enfant est inscrit, statut d'autorisation, présence.

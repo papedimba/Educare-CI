@@ -231,3 +231,6 @@ Migration `0027_formation_aesh` (contraintes préfixées `*_ah_*`) : catégorie 
 
 ## 17. État d'implémentation (Phase 7c — soutien scolaire)
 Migration `0028_soutien_scolaire` (contraintes préfixées `*_sps_*`) : `support_groups` (atelier par antenne et année, matière, capacité), `support_group_staff`, `support_members` (un enfant peut suivre plusieurs ateliers, en plus de sa classe ; `CHECK` d'état), `support_sessions`, `support_attendance` (aucun motif libre), `support_objectives` (texte chiffré ; `CHECK` : visible des parents seulement avec motif, auteur et date de partage). Bulletins et notes restent ceux de la Phase 3b (classes).
+
+## 18. État d'implémentation (Phase 7d — loisirs)
+Migration `0029_loisirs` (contraintes préfixées `*_lei_*`) : `leisure_events` (antenne, type, date, horaires, lieu, description courte, capacité, autorisation exigée, statut PLANIFIE/ANNULE), `leisure_event_staff`, `leisure_registrations` (une inscription active par enfant et événement via `active_key` ; statut d'autorisation EN_ATTENTE/OBTENUE/REFUSEE ; CHECK : toute décision porte lien responsable, auteur et date), `leisure_attendance` (PRESENT/ABSENT, sans motif libre). Aucun montant. Droit parent `portal.leisure.view` rattrapé pour les liens actifs avec autorité parentale.

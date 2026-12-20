@@ -116,6 +116,9 @@ final class BaseSeeder
         'support.manage' => ['Gérer ateliers, membres, intervenants et séances de soutien scolaire', 1],
         'support.teach' => ['Intervenant : appel, objectifs individuels et suivi dans ses ateliers', 1],
         'support.share' => ['Partager ou retirer un objectif de soutien aux parents (acte motivé)', 1],
+        'leisure.view' => ['Voir les événements de loisirs dont on est encadrant (tout le périmètre avec leisure.manage)', 1],
+        'leisure.manage' => ['Gérer événements, encadrants, inscriptions et autorisations parentales de loisirs', 1],
+        'leisure.animate' => ['Encadrant : appel de ses événements de loisirs', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
         'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
@@ -281,6 +284,14 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7d : loisirs. L'encadrant n'accède qu'aux événements où il est affecté.
+            14 => [
+                'directeur_general' => ['leisure.view'],
+                'directeur_antenne' => ['leisure.view', 'leisure.manage', 'leisure.animate'],
+                'responsable_pedagogique' => ['leisure.view', 'leisure.manage', 'leisure.animate'],
+                'educateur_specialise' => ['leisure.view', 'leisure.animate'],
+                'enseignant' => ['leisure.view', 'leisure.animate'],
             ],
             // Phase 7c : soutien scolaire. L'enseignant n'accède qu'aux ateliers où il intervient.
             13 => [
