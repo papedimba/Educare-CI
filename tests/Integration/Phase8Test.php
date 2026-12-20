@@ -155,4 +155,26 @@ final class Phase8Test extends TestCase
         $this->assertNull($svc->summary($base + ['perms' => []])['next_appointment']);
         $this->assertSame(0, $svc->summary($base + ['perms' => ['portal.followups.view' => false]])['followups_unread']);
     }
+
+    public function testParentHomeIsTheChildDashboardWithoutSensitiveExtras(): void
+    {
+        [$parent, $child] = $this->family();
+        // enfant d'une autre famille : jamais visible dans le sélecteur
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->insert('children', ['uuid' => Uuid::v4(), 'matricule' => 'P8-AUTRE', 'last_name' => 'AUTREFAMILLE', 'first_name' => 'Zoe', 'birth_date' => '2016-01-01', 'sex' => 'F', 'status' => 'INSCRIT', 'current_antenne_id' => $this->a['id'], 'created_at' => $now, 'updated_at' => $now]);
+        $r = $this->client()->loginAs($parent)->get('/portal');
+        $this->assertSame(200, $r->status, $r->body);
+        $this->assertStringContainsString('Espace Parents', $r->body);
+        $this->assertStringContainsString('Mes enfants', $r->body);
+        $this->assertStringContainsString('FICTIF Awa', $r->body);
+        $this->assertStringContainsString('Tableau de bord', $r->body);
+        $this->assertStringContainsString('class="pa-bottom', $r->body);
+        $this->assertStringNotContainsString('AUTREFAMILLE', $r->body);
+        $this->assertStringNotContainsString('P8-AUTRE', $r->body);
+        foreach (['TSA', 'spectre', 'autisme', 'Évolution globale', '78 %'] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $r->body, "jamais de diagnostic ni de chiffre inventé : $forbidden");
+        }
+        $this->assertStringNotContainsString('1' . '999-', $r->body, 'la date de naissance n\'est pas affichée');
+        $this->assertSame(200, $this->client()->loginAs($parent)->get('/portal/children/' . $child['uuid'])->status);
+    }
 }

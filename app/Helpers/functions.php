@@ -113,7 +113,7 @@ function chart_columns(array $labels, array $series, string $title): string
 /**
  * Anneau (donut) en SVG. @param list<array{label:string,value:int,class:string}> $parts
  */
-function chart_donut(array $parts, string $title): string
+function chart_donut(array $parts, string $title, ?string $center = null): string
 {
     $total = array_sum(array_column($parts, 'value'));
     $r = 40;
@@ -130,5 +130,37 @@ function chart_donut(array $parts, string $title): string
             $offset += $len;
         }
     }
-    return $out . '<text class="donut-total" x="60" y="66" text-anchor="middle">' . (int) $total . '</text></svg>';
+    return $out . '<text class="donut-total" x="60" y="66" text-anchor="middle">' . htmlspecialchars($center ?? (string) (int) $total, ENT_QUOTES) . '</text></svg>';
+}
+
+/** Date française courte à partir d'un instant UTC (affichage Africa/Abidjan) : « 22 déc. 2026 », avec l'heure « à 09:00 ». */
+function fr_date(?string $utc, bool $withTime = false): string
+{
+    if ($utc === null || $utc === '') {
+        return '';
+    }
+    $months = [1 => 'janv.', 2 => 'févr.', 3 => 'mars', 4 => 'avr.', 5 => 'mai', 6 => 'juin', 7 => 'juil.', 8 => 'août', 9 => 'sept.', 10 => 'oct.', 11 => 'nov.', 12 => 'déc.'];
+    $d = new \DateTimeImmutable($utc, new \DateTimeZone('UTC'));
+    $d = $d->setTimezone(new \DateTimeZone(\App\Core\Time::ZONE));
+    return (int) $d->format('j') . ' ' . $months[(int) $d->format('n')] . ' ' . $d->format('Y') . ($withTime ? ' à ' . $d->format('H:i') : '');
+}
+
+/** Âge en années révolues (affichage seul : la date de naissance n'est jamais montrée). */
+function age_years(?string $birth): ?int
+{
+    if ($birth === null || $birth === '') {
+        return null;
+    }
+    return (new \DateTimeImmutable($birth))->diff(new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->y;
+}
+
+/** « mars 2024 » à partir d'un instant UTC. */
+function fr_month(?string $utc): string
+{
+    if ($utc === null || $utc === '') {
+        return '';
+    }
+    $months = [1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril', 5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août', 9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'];
+    $d = (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone(\App\Core\Time::ZONE));
+    return $months[(int) $d->format('n')] . ' ' . $d->format('Y');
 }

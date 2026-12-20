@@ -34,11 +34,25 @@ final class PortalController extends BaseController
 
     public function home(Request $r): Response
     {
-        $n = $this->c->get(NotificationService::class);
-        return $this->view('portal/home', [
-            'title' => 'Mon espace parent', 'children' => $this->c->get(PortalAccess::class)->children($this->uid($r)),
-            'notifications' => $n->inbox($this->uid($r), 10), 'unread' => $n->unreadCount($this->uid($r)), 'mfa' => (int) $this->user($r)['mfa_enabled'] === 1,
-        ], 200, 'layout_portal');
+        $access = $this->c->get(PortalAccess::class);
+        $children = $access->children($this->uid($r));
+        if ($children === []) {
+            $n = $this->c->get(NotificationService::class);
+            return $this->view('portal/home', [
+                'title' => 'Mon espace parent', 'children' => [],
+                'notifications' => $n->inbox($this->uid($r), 10), 'unread' => $n->unreadCount($this->uid($r)), 'mfa' => (int) $this->user($r)['mfa_enabled'] === 1,
+            ], 200, 'layout_portal');
+        }
+        $link = $access->link($this->uid($r), (string) $children[0]['uuid']);
+        return $this->dashboard($link, $children, (int) $this->user($r)['mfa_enabled'] === 1);
+    }
+
+    /** Tableau de bord d'un enfant (accueil du portail et page enfant) : mêmes données, mêmes droits de lien. */
+    private function dashboard(array $link, array $children, bool $mfa): Response
+    {
+        return $this->page('child', 'Tableau de bord', $link, [
+            'summary' => $this->c->get(PortalService::class)->summary($link), 'children' => $children, 'hero' => true, 'mfa' => $mfa,
+        ]);
     }
 
     public function readNotifications(Request $r): Response
@@ -50,7 +64,7 @@ final class PortalController extends BaseController
     public function child(Request $r): Response
     {
         $link = $this->link($r);
-        return $this->page('child', $link['first_name'] . ' ' . $link['last_name'], $link, ['summary' => $this->c->get(PortalService::class)->summary($link + ['guardian' => $link['guardian']])]);
+        return $this->dashboard($link, $this->c->get(PortalAccess::class)->children($this->uid($r)), (int) $this->user($r)['mfa_enabled'] === 1);
     }
 
     public function attendance(Request $r): Response

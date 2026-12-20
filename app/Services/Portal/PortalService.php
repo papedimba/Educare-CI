@@ -120,7 +120,8 @@ final class PortalService
         $out = ['unread' => (int) $this->db->value(
             "SELECT COUNT(*) FROM messages m JOIN message_threads t ON t.id = m.thread_id WHERE t.child_id = ? AND t.guardian_id = ? AND m.sender = 'STAFF' AND m.read_at IS NULL",
             [$link['child_id'], $link['guardian']['id']]
-        ), 'next_appointment' => null, 'followups_unread' => 0];
+        ), 'next_appointment' => null, 'followups_unread' => 0, 'followups_total' => 0, 'recent' => [],
+            'since' => $this->db->value("SELECT MIN(decided_at) FROM child_status_history WHERE child_id = ? AND to_status = 'INSCRIT'", [$link['child_id']])];
         // Mêmes filtres que les pages dédiées : aucun accès supplémentaire, seulement un aperçu.
         if (!empty($perms['portal.appointments.view'])) {
             $out['next_appointment'] = $this->db->one(
@@ -130,6 +131,18 @@ final class PortalService
             );
         }
         if (!empty($perms['portal.followups.view'])) {
+            $out['recent'] = $this->db->all(
+                "SELECT r.uuid, r.kind, r.occurred_at,
+                        (SELECT COUNT(*) FROM record_reads d WHERE d.record_id = r.id AND d.guardian_id = ?) AS is_read
+                 FROM clinical_records r
+                 WHERE r.child_id = ? AND r.visibility = 'PARENT' AND r.status = 'VALIDE' AND r.kind <> 'MEDICAL' AND r.deleted_at IS NULL
+                 ORDER BY r.occurred_at DESC LIMIT 3",
+                [$link['guardian']['id'], $link['child_id']]
+            );
+            $out['followups_total'] = (int) $this->db->value(
+                "SELECT COUNT(*) FROM clinical_records r WHERE r.child_id = ? AND r.visibility = 'PARENT' AND r.status = 'VALIDE' AND r.kind <> 'MEDICAL' AND r.deleted_at IS NULL",
+                [$link['child_id']]
+            );
             $out['followups_unread'] = (int) $this->db->value(
                 "SELECT COUNT(*) FROM clinical_records r
                  WHERE r.child_id = ? AND r.visibility = 'PARENT' AND r.status = 'VALIDE' AND r.kind <> 'MEDICAL' AND r.deleted_at IS NULL

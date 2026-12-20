@@ -143,3 +143,9 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 - **Espace Parents, page enfant** : aperçu du prochain rendez-vous (types visibles aux parents uniquement : réunion avec les parents, bilan), nombre de suivis partagés non lus, messages non lus, rubriques en tuiles selon les droits du lien. Le service applique lui-même les droits (indépendamment de la vue). Initiales à la place d'une photo.
 - **Tests** : `Phase8Test` (5 tests) ; mutations vérifiées (périmètre d'antenne, filtre des types de rendez-vous, droit au niveau du service).
 - **Différé** : évolution par enfant (objectifs) pour les parents — aucune donnée de progression chiffrée n'existe, aucune n'est inventée ; export des graphiques.
+
+### Phase 8 ter — Espace Parents sur la maquette smartphone
+
+- Gabarit mobile (`layout_portal.php`) : barre du haut (menu, logo, notifications, initiales du responsable), bandeau « Espace Parents », onglets de l'enfant (Tableau de bord, Suivi & Interventions, Rendez-vous, Documents, puis les autres rubriques selon les droits), menu du bas (Accueil, Suivi, Rendez-vous, Messages, Profil) et panneau Profil (enfants, notifications, WhatsApp, mot de passe, déconnexion). Largeur limitée à un écran de téléphone, centrée sur ordinateur.
+- Tableau de bord de l'enfant : sélecteur « Mes enfants », fiche (âge, matricule, inscrit depuis), « Suivis lus » (anneau lus/total), derniers comptes rendus partagés (3), prochain rendez-vous, échange avec l'équipe.
+- **Écarts volontaires** : pas de photo (initiales), pas de diagnostic affiché, « Évolution globale 78 % » remplacée par un indicateur réel (suivis lus), pas de « Ajouter un enfant ». Chaque élément reste conditionné aux droits du lien responsable/enfant ; la date de naissance n'est jamais affichée (âge seul).

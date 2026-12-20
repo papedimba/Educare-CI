@@ -264,6 +264,9 @@ final class App
                 $view->actor = $request->attr('actor');
                 $view->user = $request->attr('user');
                 $view->unread = $this->c->get(NotificationService::class)->unreadCount((int) $request->attr('user')['id']);
+                if (($request->attr('user')['user_type'] ?? '') === 'GUARDIAN') {
+                    $view->portalChildren = $this->c->get(PortalAccess::class)->children((int) $request->attr('user')['id']);
+                }
             } elseif ($mw === 'portal') { // espace parent : comptes GUARDIAN rattachés à un responsable légal uniquement
                 $u = $request->attr('user');
                 if ($u === null || $u['user_type'] !== 'GUARDIAN' || $this->c->get(PortalAccess::class)->guardianOf((int) $u['id']) === null) {

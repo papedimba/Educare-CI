@@ -33,7 +33,7 @@ final class PortalAccess
         }
         $rows = $this->db->all(
             "SELECT cg.id AS link_id, cg.relationship, cg.has_parental_authority, cg.is_financial_responsible, cg.restriction_note,
-                    c.id AS child_id, c.uuid, c.first_name, c.last_name, c.matricule, c.status, c.current_antenne_id
+                    c.id AS child_id, c.uuid, c.first_name, c.last_name, c.birth_date, c.matricule, c.status, c.current_antenne_id
              FROM child_guardians cg JOIN children c ON c.id = cg.child_id
              WHERE cg.guardian_id = ? AND cg.valid_to IS NULL ORDER BY c.last_name, c.first_name",
             [$g['id']]

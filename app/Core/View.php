@@ -13,6 +13,8 @@ final class View
     public ?array $user = null;
     public string $currentPath = '/';
     public int $unread = 0;
+    /** Enfants rattachés au compte parent connecté (gabarit du portail : navigation, sélecteur). @var list<array<string,mixed>> */
+    public array $portalChildren = [];
 
     public function __construct(private readonly string $dir, private readonly Session $session, private readonly Csrf $csrf)
     {

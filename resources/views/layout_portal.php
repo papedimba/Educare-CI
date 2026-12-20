@@ -1,9 +1,35 @@
-<?php /** @var App\Core\View $v */ ?>
+<?php /** @var App\Core\View $v */
+$hero = $hero ?? false;
+$kids = $v->portalChildren;
+$cur = $link ?? ($kids[0] ?? null);
+$base = $cur ? '/portal/children/' . $cur['uuid'] : null;
+$perm = $cur['perms'] ?? [];
+$path = $v->currentPath;
+$initials = $v->user ? mb_strtoupper(mb_substr(trim((string) $v->user['display_name']), 0, 1) . (mb_substr((string) (explode(' ', trim((string) $v->user['display_name']))[1] ?? ''), 0, 1))) : '';
+$on = static fn (bool $x): string => $x ? ' active' : '';
+// Onglets de l'enfant : [visible, chemin relatif, libellé, icône]
+$tabs = $cur ? [
+    [true, '', 'Tableau de bord', 'home'],
+    [!empty($perm['portal.followups.view']), '/followups', 'Suivi & Interventions', 'clipboard'],
+    [!empty($perm['portal.appointments.view']), '/appointments', 'Rendez-vous', 'calendar'],
+    [!empty($perm['portal.documents.view']), '/documents', 'Documents', 'folder'],
+    [!empty($perm['portal.documents.view']), '/reportcards', 'Bulletins', 'book'],
+    [!empty($perm['portal.attendance.view']), '/attendance', 'Présences', 'check'],
+    [!empty($perm['portal.messages.use']), '/messages', 'Messages', 'chat'],
+    [!empty($perm['portal.boarding.view']), '/boarding', 'Internat', 'bed'],
+    [!empty($perm['portal.support.view']), '/support', 'Soutien scolaire', 'puzzle'],
+    [!empty($perm['portal.leisure.view']), '/leisure', 'Loisirs', 'ball'],
+    [!empty($perm['portal.coaching.view']) || !empty($perm['portal.coaching.register']), '/coaching', 'Coaching parental', 'heart'],
+    [!empty($perm['portal.intervention.view']), '/interventions', 'Interventions scolaires', 'graduation'],
+    [!empty($perm['portal.invoices.view']), '/invoices', 'Factures', 'wallet'],
+    [true, '/requests', 'Demandes', 'mail'],
+] : [];
+?>
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14602b">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,45 +39,68 @@
 <link href="/assets/css/app.css" rel="stylesheet">
 </head>
 <body class="app-parent">
-<header class="parent-top no-print">
-  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-    <a class="brand" href="/portal"><img src="/assets/img/logo.jpg" alt="" width="42" height="42" class="brand-logo"><span>CESPSY<small>Espace Parents</small></span></a>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a class="btn btn-sm btn-outline-light position-relative" href="/notifications"><?= icon('bell', 16) ?> Notifications<?= $v->unread > 0 ? ' <span class="badge text-bg-warning">' . (int) $v->unread . '</span>' : '' ?></a>
-      <a class="btn btn-sm btn-outline-light" href="/portal/whatsapp">WhatsApp</a>
-      <a class="btn btn-sm btn-outline-light" href="/password/change">Mot de passe</a>
-      <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-sm btn-light" type="submit">Déconnexion</button></form>
-    </div>
-  </div>
+<div class="parent-app">
+<header class="pa-bar no-print">
+  <button class="btn btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#parentMenu" aria-controls="parentMenu" aria-label="Ouvrir le menu"><?= icon('menu', 28) ?></button>
+  <a class="pa-brand" href="/portal"><img src="/assets/img/logo.jpg" alt="" width="46" height="45"><span><strong>CESPSY</strong><small>Cellule d'Éducation et de Suivi Psychologique</small></span></a>
+  <a class="btn btn-icon position-relative" href="/notifications" aria-label="Notifications<?= $v->unread > 0 ? ' (' . (int) $v->unread . ' non lues)' : '' ?>"><?= icon('bell', 26) ?><?php if ($v->unread > 0): ?><span class="badge-dot"><?= (int) $v->unread ?></span><?php endif; ?></a>
+  <span class="pa-avatar" aria-hidden="true"><?= e($initials) ?></span>
 </header>
-<main class="container py-4">
+
+<?php if ($hero): ?>
+<section class="pa-hero">
+  <div class="pa-hero-text">
+    <h1><?= icon('users', 34) ?> Espace Parents</h1>
+    <p>Suivi, échanges et accompagnement de mon (mes) enfant(s)</p>
+    <span class="pa-underline"></span>
+  </div>
+</section>
+<?php endif; ?>
+
+<main class="pa-main">
   <?php foreach ($v->flashes() as $f): ?>
     <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
   <?php endforeach; ?>
-  <?php if (isset($link)): ?>
-    <nav aria-label="Navigation de l'enfant" class="mb-3 no-print">
-      <a href="/portal" class="small">← Mes enfants</a>
-      <?php $base = '/portal/children/' . $link['uuid']; $p = $link['perms']; ?>
-      <div class="child-tabs mt-2">
-        <a class="btn btn-sm btn-outline-primary" href="<?= e($base) ?>"><?= e($link['first_name']) ?></a>
-        <?php if ($p['portal.attendance.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/attendance">Présences</a><?php endif; ?>
-        <?php if ($p['portal.appointments.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/appointments">Rendez-vous</a><?php endif; ?>
-        <?php if ($p['portal.boarding.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/boarding">Internat</a><?php endif; ?>
-        <?php if ($p['portal.coaching.view'] || $p['portal.coaching.register']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/coaching">Coaching parental</a><?php endif; ?>
-        <?php if ($p['portal.intervention.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/interventions">Interventions scolaires</a><?php endif; ?>
-        <?php if ($p['portal.leisure.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/leisure">Loisirs</a><?php endif; ?>
-        <?php if ($p['portal.support.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/support">Soutien scolaire</a><?php endif; ?>
-        <?php if ($p['portal.followups.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/followups">Suivis</a><?php endif; ?>
-        <?php if ($p['portal.documents.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/reportcards">Bulletins</a><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/documents">Documents</a><?php endif; ?>
-        <?php if ($p['portal.invoices.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/invoices">Factures</a><?php endif; ?>
-        <?php if ($p['portal.messages.use']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/messages">Messages</a><?php endif; ?>
-        <a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/requests">Demandes</a>
-      </div>
+  <?php if ($tabs !== [] && isset($link)): ?>
+    <nav aria-label="Navigation de l'enfant" class="pa-tabs no-print">
+      <?php foreach ($tabs as [$ok, $rel, $label, $ico]): if ($ok): $href = $base . $rel; $isActive = $rel === '' ? $path === $base : str_starts_with($path, $href); ?>
+        <a class="pa-tab<?= $on($isActive) ?>" href="<?= e($href) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><?= icon($ico, 24) ?><span><?= e($label) ?></span></a>
+      <?php endif; endforeach; ?>
     </nav>
   <?php endif; ?>
-  <h1 class="h4 mb-3"><?= e($title ?? '') ?></h1>
+  <?php if (!$hero): ?><h1 class="h4 mb-3"><?= e($title ?? '') ?></h1><?php endif; ?>
   <?= $content ?>
 </main>
+
+<?php if ($v->user): ?>
+<nav class="pa-bottom no-print" aria-label="Navigation principale">
+  <a class="<?= trim($on($path === '/portal' || ($base !== null && $path === $base))) ?>" href="/portal"><?= icon('home', 26) ?><span>Accueil</span></a>
+  <?php if ($base !== null && !empty($perm['portal.followups.view'])): ?><a class="<?= trim($on(str_starts_with($path, $base . '/followups'))) ?>" href="<?= e($base) ?>/followups"><?= icon('chart', 26) ?><span>Suivi</span></a><?php endif; ?>
+  <?php if ($base !== null && !empty($perm['portal.appointments.view'])): ?><a class="<?= trim($on(str_starts_with($path, $base . '/appointments'))) ?>" href="<?= e($base) ?>/appointments"><?= icon('calendar', 26) ?><span>Rendez-vous</span></a><?php endif; ?>
+  <?php if ($base !== null && !empty($perm['portal.messages.use'])): ?><a class="position-relative<?= $on(str_starts_with($path, $base . '/messages')) ?>" href="<?= e($base) ?>/messages"><?= icon('chat', 26) ?><?php if (!empty($summary['unread'])): ?><span class="badge-dot"><?= (int) $summary['unread'] ?></span><?php endif; ?><span>Messages</span></a><?php endif; ?>
+  <button type="button" data-bs-toggle="offcanvas" data-bs-target="#parentMenu" aria-controls="parentMenu"><?= icon('user', 26) ?><span>Profil</span></button>
+</nav>
+<?php endif; ?>
+</div>
+
+<div class="offcanvas offcanvas-end pa-menu" tabindex="-1" id="parentMenu" aria-labelledby="parentMenuTitle">
+  <div class="offcanvas-header">
+    <h2 class="h6 mb-0" id="parentMenuTitle"><?= e($v->user['display_name'] ?? 'Mon compte') ?></h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+  </div>
+  <div class="offcanvas-body">
+    <?php if ($kids !== []): ?>
+      <div class="small text-uppercase text-muted mb-1">Mes enfants</div>
+      <ul class="list-unstyled mb-3"><?php foreach ($kids as $k): ?><li><a class="pa-menu-link" href="/portal/children/<?= e($k['uuid']) ?>"><?= icon('user', 18) ?> <?= e($k['first_name'] . ' ' . $k['last_name']) ?></a></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <ul class="list-unstyled mb-3">
+      <li><a class="pa-menu-link" href="/notifications"><?= icon('bell', 18) ?> Notifications<?= $v->unread > 0 ? ' (' . (int) $v->unread . ')' : '' ?></a></li>
+      <li><a class="pa-menu-link" href="/portal/whatsapp"><?= icon('phone', 18) ?> WhatsApp</a></li>
+      <li><a class="pa-menu-link" href="/password/change"><?= icon('lock', 18) ?> Mot de passe</a></li>
+    </ul>
+    <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-outline-primary w-100" type="submit"><?= icon('logout', 18) ?> Déconnexion</button></form>
+  </div>
+</div>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/app.js"></script>
 <script src="/assets/js/pwa.js"></script>
