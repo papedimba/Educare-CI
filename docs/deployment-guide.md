@@ -62,6 +62,8 @@ Préférer un **sous-domaine** (ex. `app.cespsy.org`) dont le DocumentRoot point
 ```
 **Phase 6 : ces quatre tâches sont les seules existantes.** Les commandes `queue:work`, `reminders:send`, `invoices:generate` et `retention:review` envisagées en Phase 0 **n'existent pas** (la facturation d'abonnements est déclenchée depuis l'écran « Transport et cantine »). Détails, surveillance et restauration : `docs/operations-runbook.md`.
 **Triggers MySQL/MariaDB** : les migrations `0018_immuabilite_comptable` et `0020_immuabilite_decaissements` créent 12 triggers au total ; sur mutualisé, l'utilisateur de base doit avoir le privilège `TRIGGER`. S'il est refusé, noter l'écart, ne pas modifier la migration, et s'appuyer sur `accounting:verify` (avertissement) en attendant une solution.
+**Phase 7g** : ajouter `0 3 * * * … bin/console site:purge` (supprime les demandes du site public plus anciennes que la conservation réglée). Le site public ne s'active qu'après publication d'au moins une page (Site public → Réglages) ; aucun contenu réel avant validation (Q32).
+
 **Phase 5** : ajouter `*/5 * * * * … bin/console notifications:send` (traite la file d'e-mails du portail). **Un mailer SMTP est requis avant toute utilisation réelle** : en production, `LogMailer` refuse d'envoyer ; les invitations échouent proprement (aucune invitation créée) et les notifications passent en échec après 5 tentatives. Renseigner `APP_URL` (liens d'invitation).
 Chemin PHP CLI à confirmer (`which php` / MultiPHP). Le PHP CLI doit être de la même version que le web.
 

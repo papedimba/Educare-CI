@@ -29,6 +29,8 @@ use App\Services\PaymentService;
 use App\Services\ExpenseService;
 use App\Services\Leisure\LeisurePortalService;
 use App\Services\Leisure\LeisureService;
+use App\Services\Site\PublicRequestService;
+use App\Services\Site\SiteService;
 use App\Services\Coaching\CoachingPortalService;
 use App\Services\Coaching\CoachingService;
 use App\Services\Coaching\CoachingWorkshopService;
@@ -180,6 +182,8 @@ final class App
         $def(LeisurePortalService::class, static fn ($c) => new LeisurePortalService($c->get(Database::class), $c->get(LeisureService::class)));
         $def(InterventionService::class, static fn ($c) => new InterventionService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(InterventionReportService::class, static fn ($c) => new InterventionReportService($c->get(Database::class), $c->get(Crypto::class), $c->get(InterventionService::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
+        $def(SiteService::class, static fn ($c) => new SiteService($c->get(Database::class), $c->get(AuditLogger::class)));
+        $def(PublicRequestService::class, static fn ($c) => new PublicRequestService($c->get(Database::class), $c->get(Crypto::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(CoachingService::class, static fn ($c) => new CoachingService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(CoachingWorkshopService::class, static fn ($c) => new CoachingWorkshopService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class), $c->get(BillingService::class)));
         $def(CoachingPortalService::class, static fn ($c) => new CoachingPortalService($c->get(Database::class), $c->get(Crypto::class), $c->get(CoachingWorkshopService::class)));

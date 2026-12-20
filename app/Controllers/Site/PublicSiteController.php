@@ -1,0 +1,106 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Site;
+
+use App\Controllers\BaseController;
+use App\Core\Request;
+use App\Core\Response;
+use App\Exceptions\HttpException;
+use App\Exceptions\ValidationException;
+use App\Services\Site\PublicRequestService;
+use App\Services\Site\SiteService;
+
+/** Site public (anonyme). Lecture seule hormis les formulaires ; désactivé tant que `site.enabled` ≠ 1 (404). */
+final class PublicSiteController extends BaseController
+{
+    private function site(): SiteService
+    {
+        $s = $this->c->get(SiteService::class);
+        if (!$s->enabled()) {
+            throw HttpException::notFound();
+        }
+        return $s;
+    }
+
+    private function page(string $template, string $title, array $data = [], int $status = 200): Response
+    {
+        $s = $this->site();
+        return $this->view($template, $data + ['title' => $title, 'pages' => SiteService::PAGES, 'liveSlugs' => $s->liveSlugs(), 'antennes' => $s->publicAntennes()], $status, 'layout_public');
+    }
+
+    public function home(Request $r): Response
+    {
+        $s = $this->site();
+        return $this->page('site/home', 'Accueil', ['doc' => $s->livePage('accueil'), 'news' => $s->liveNews(3)]);
+    }
+
+    public function show(Request $r): Response
+    {
+        $slug = $r->params['item'];
+        if (!isset(SiteService::PAGES[$slug]) || $slug === 'accueil') {
+            throw HttpException::notFound();
+        }
+        $c = $this->site()->livePage($slug);
+        if ($c === null) {
+            throw HttpException::notFound();
+        }
+        return $this->page('site/page', (string) $c['title'], ['doc' => $c]);
+    }
+
+    public function news(Request $r): Response
+    {
+        return $this->page('site/news', 'Actualités', ['news' => $this->site()->liveNews(50)]);
+    }
+
+    public function newsItem(Request $r): Response
+    {
+        $n = $this->site()->liveNewsItem($r->params['item']);
+        if ($n === null) {
+            throw HttpException::notFound();
+        }
+        return $this->page('site/news_item', (string) $n['title'], ['item' => $n]);
+    }
+
+    public function antennes(Request $r): Response
+    {
+        return $this->page('site/antennes', 'Nos antennes');
+    }
+
+    private function form(string $kind, Request $r, array $errors = [], array $old = [], int $status = 200): Response
+    {
+        $titles = ['CONTACT' => 'Nous contacter', 'PREINSCRIPTION' => 'Demande de préinscription', 'RDV' => 'Demander un rendez-vous'];
+        return $this->page('site/form', $titles[$kind], ['kind' => $kind, 'errors' => $errors, 'old' => $old, 'token' => $this->c->get(PublicRequestService::class)->formToken(), 'needs' => PublicRequestService::NEEDS, 'purposes' => PublicRequestService::PURPOSES, 'periods' => PublicRequestService::PERIODS], $status);
+    }
+
+    private function kindOf(Request $r): string
+    {
+        return ['contact' => 'CONTACT', 'preinscription' => 'PREINSCRIPTION', 'rendez-vous' => 'RDV'][$r->params['form'] ?? ''] ?? throw HttpException::notFound();
+    }
+
+    public function showForm(Request $r): Response
+    {
+        $this->site();
+        return $this->form($this->kindOf($r), $r);
+    }
+
+    public function submit(Request $r): Response
+    {
+        $this->site();
+        $kind = $this->kindOf($r);
+        try {
+            $this->c->get(PublicRequestService::class)->submit($kind, $r->post, $r);
+        } catch (ValidationException $e) {
+            $old = $r->post;
+            unset($old['_token'], $old['_t'], $old['website']);
+            return $this->form($kind, $r, $e->errors, $old, 422);
+        }
+        $this->session()->flash('success', 'Merci : votre demande a bien été reçue. Nous vous recontacterons.');
+        return $this->redirect('/site/merci');
+    }
+
+    public function thanks(Request $r): Response
+    {
+        return $this->page('site/thanks', 'Merci');
+    }
+}

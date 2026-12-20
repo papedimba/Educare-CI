@@ -128,6 +128,10 @@ final class BaseSeeder
         'coaching.manage' => ['Gérer accompagnements (ouverture, coach), formations parentales et inscriptions des responsables', 1],
         'coaching.coach' => ['Coach : notes de suivi dans ses accompagnements, présences de ses formations', 1],
         'coaching.share' => ['Partager ou retirer une note de coaching aux parents (acte motivé)', 1],
+        'site.edit' => ['Rédiger les contenus du site public (brouillons de pages et d\'actualités)', 1],
+        'site.publish' => ['Publier ou archiver un contenu du site public (différent de son auteur)', 1],
+        'site.requests' => ['Traiter les demandes reçues du site public (contact, préinscription, rendez-vous) de son périmètre', 1],
+        'site.manage' => ['Activer le site public, choisir les antennes affichées, durée de conservation des demandes', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
         'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
@@ -293,6 +297,12 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7g : site public. Publication à deux personnes ; demandes traitées par antenne.
+            20 => [
+                'directeur_general' => ['site.edit', 'site.publish', 'site.requests', 'site.manage'],
+                'directeur_antenne' => ['site.edit', 'site.requests'],
+                'assistant_direction' => ['site.edit', 'site.requests'],
             ],
             // Phase 7f bis : le comptable consulte les formations parentales de son périmètre (aucun accès aux dossiers de familles) pour facturer.
             19 => [

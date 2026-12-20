@@ -21,6 +21,8 @@ use App\Controllers\DashboardController;
 use App\Controllers\Aesh\AeshController;
 use App\Controllers\Leisure\LeisureController;
 use App\Controllers\Coaching\CoachingController;
+use App\Controllers\Site\PublicSiteController;
+use App\Controllers\Site\SiteAdminController;
 use App\Controllers\Intervention\InterventionController;
 use App\Controllers\Support\SupportController;
 use App\Controllers\Boarding\BoardingController;
@@ -58,6 +60,16 @@ return static function (Router $r): void {
 
     $r->get('/portal/activate/{token}', [ActivationController::class, 'show']);
     $r->post('/portal/activate/{token}', [ActivationController::class, 'activate']);
+
+    // Site public (Phase 7g) : anonyme, désactivé par défaut (404 tant que le réglage `site.enabled` n'est pas actif)
+    $r->get('/site', [PublicSiteController::class, 'home']);
+    $r->get('/site/pages/{item}', [PublicSiteController::class, 'show']);
+    $r->get('/site/actualites', [PublicSiteController::class, 'news']);
+    $r->get('/site/actualites/{item}', [PublicSiteController::class, 'newsItem']);
+    $r->get('/site/antennes', [PublicSiteController::class, 'antennes']);
+    $r->get('/site/merci', [PublicSiteController::class, 'thanks']);
+    $r->get('/site/formulaires/{form}', [PublicSiteController::class, 'showForm']);
+    $r->post('/site/formulaires/{form}', [PublicSiteController::class, 'submit']);
 
     // Authentifié
     $r->get('/', [DashboardController::class, 'index'], ['auth']);
@@ -320,6 +332,19 @@ return static function (Router $r): void {
     $r->post('/coaching/workshops/{uuid}/cancel', [CoachingController::class, 'cancelWorkshop'], $cm);
     $r->post('/coaching/workshops/{uuid}/registrations', [CoachingController::class, 'register'], $cm);
     $r->post('/coaching/registrations/{uuid}/bill', [CoachingController::class, 'bill'], ['auth', 'perm:billing.manage']);
+    $sa = ['auth', 'perm:site.edit|site.publish'];
+    $r->get('/site-admin', [SiteAdminController::class, 'index'], $sa);
+    $r->post('/site-admin/contents', [SiteAdminController::class, 'createContent'], ['auth', 'perm:site.edit']);
+    $r->get('/site-admin/contents/{uuid}', [SiteAdminController::class, 'showContent'], $sa);
+    $r->post('/site-admin/contents/{uuid}', [SiteAdminController::class, 'updateContent'], ['auth', 'perm:site.edit']);
+    $r->post('/site-admin/contents/{uuid}/version', [SiteAdminController::class, 'newVersion'], ['auth', 'perm:site.edit']);
+    $r->post('/site-admin/contents/{uuid}/publish', [SiteAdminController::class, 'publish'], ['auth', 'perm:site.publish']);
+    $r->post('/site-admin/contents/{uuid}/archive', [SiteAdminController::class, 'archive'], ['auth', 'perm:site.publish']);
+    $r->get('/site-admin/requests', [SiteAdminController::class, 'requests'], ['auth', 'perm:site.requests']);
+    $r->get('/site-admin/requests/{uuid}', [SiteAdminController::class, 'showRequest'], ['auth', 'perm:site.requests']);
+    $r->post('/site-admin/requests/{uuid}/status', [SiteAdminController::class, 'handleRequest'], ['auth', 'perm:site.requests']);
+    $r->get('/site-admin/settings', [SiteAdminController::class, 'settings'], ['auth', 'perm:site.manage']);
+    $r->post('/site-admin/settings', [SiteAdminController::class, 'saveSettings'], ['auth', 'perm:site.manage']);
     $r->post('/coaching/registrations/{uuid}/cancel', [CoachingController::class, 'cancelRegistration'], $cm);
     $r->post('/coaching/workshops/{uuid}/attendance', [CoachingController::class, 'attendance'], $cv);
     $iv = ['auth', 'perm:intervention.view|intervention.manage'];

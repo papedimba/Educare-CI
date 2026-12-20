@@ -12,6 +12,7 @@ final class SecurityAuditTest extends TestCase
     private const PUBLIC = [
         'GET /login', 'POST /login', 'GET /mfa', 'POST /mfa', 'POST /logout', 'GET /password/forgot', 'POST /password/forgot',
         'GET /password/reset/{token}', 'POST /password/reset/{token}', 'GET /portal/activate/{token}', 'POST /portal/activate/{token}',
+        'GET /site', 'GET /site/pages/{item}', 'GET /site/actualites', 'GET /site/actualites/{item}', 'GET /site/antennes', 'GET /site/merci', 'GET /site/formulaires/{form}', 'POST /site/formulaires/{form}',
     ];
     /** Routes réservées à tout compte authentifié (libre-service) : aucune donnée d'enfant. */
     private const SELF_SERVICE = [

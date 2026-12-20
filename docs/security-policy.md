@@ -178,3 +178,9 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Aucune note visible des parents par défaut : partage explicite, motivé, journalisé, retirable, contrainte SQL ; notification générique ; isolation entre familles.
 - Inscription aux formations par le portail : autorité parentale + droit `portal.coaching.register` + même antenne ; un parent n'annule que sa propre inscription ; capacité contrôlée sous verrou de ligne ; appel interdit avant la date.
 - Formations payantes (7f bis) : brouillon de facture seulement, jamais d'émission automatique ; lien de connexion (https uniquement, validé) visible du seul personnel autorisé et des responsables inscrits, absent de la liste des formations ouvertes ; ouverture en `noopener noreferrer`.
+
+## 20. Phase 7g — site public
+- Surface publique minimale : lecture de texte publié (échappé, aucun HTML ni image), formulaires protégés par CSRF, champ piège, jeton signé à délai minimal (4 s) et maximal (2 h), limite par adresse (5 par heure, 15 par jour, robots inclus), détection de doublons ; les robots reçoivent la même réponse qu'un visiteur, sans rien stocker.
+- Aucune donnée d'enfant publiée : confirmation obligatoire à la publication, publication à deux personnes ; antennes affichées seulement sur choix.
+- Demandes : coordonnées et message chiffrés ; adresse IP jamais stockée en clair (HMAC) ; aucune écriture dans les dossiers enfants ; consultation journalisée ; suppression automatique après la conservation (`site:purge`, 12 mois par défaut) ; consentement obligatoire ; avertissement « aucune information de santé ».
+- Site désactivé par défaut (404) ; aucun cookie de suivi, aucun service tiers (polices, statistiques, captcha).

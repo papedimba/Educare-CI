@@ -8,7 +8,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 
 | § | Exigence | État | Détail / phase |
 |---|---|---|---|
-| 4.1 | Site internet public (vitrine, actualités, formulaires de préinscription et de RDV) | ❌ | Aucune partie publique. Phase ultérieure (formulaires publics = antispam + file de modération avant toute écriture en base). |
+| 4.1 | Site internet public (vitrine, actualités, formulaires de préinscription et de RDV) | ✅ | **7g** (pages, actualités, formulaires en file de modération, antispam). Désactivé par défaut ; images, e-mail d'accusé de réception et domaine différés (Q32). |
 | 4.2 | Gestion enfants, parents, tuteurs, personnels, partenaires | 🟡 | Enfants, responsables, personnel : ✅. Partenaires : ✅ établissements scolaires partenaires (7e) ; autres types de partenaires non couverts. |
 | 4.2 | Contrats, présences, absences, congés, emplois du temps | ✅ | Phases 2–4c. |
 | 4.2 | Réunions, courriers, documents, archives, suivi des tâches | 🟡 | Rendez-vous et documents d'enfants ✅ ; courrier/GED institutionnelle et tâches ❌. |

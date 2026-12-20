@@ -83,3 +83,9 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Partage aux parents** (direction / responsable pédagogique) : *Partager aux parents* avec un motif ; le parent est prévenu sans contenu. Retrait possible.
 - **Parent** : bouton *Coaching parental* du portail : notes partagées, formations ouvertes, inscription/annulation (autorité parentale requise).
 - **Comptable** : sur une formation payante, *Facturer* crée un brouillon de facture par inscription (payeur et service Activité) ; l'émission reste manuelle.
+
+## Site public
+- **Rédacteur** (assistant de direction, direction d'antenne) : menu *Site public* → *Nouveau brouillon* (page ou actualité, texte brut). Seul l'auteur modifie son brouillon.
+- **Publicateur** (direction générale) : ouvre le brouillon d'un autre, coche *aucune donnée d'enfant*, *Publier*. *Retirer du site* l'archive ; *Créer une nouvelle version* pour modifier un contenu publié.
+- **Direction générale** : *Réglages* — mettre le site en ligne (au moins une page publiée), choisir les antennes affichées, durée de conservation des demandes.
+- **Traitement des demandes** : *Demandes reçues* — ouvrir, recontacter la famille, passer en *En cours*, *Traitée* ou *Rejetée*. Aucun dossier enfant n'est créé automatiquement.

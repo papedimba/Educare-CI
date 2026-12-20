@@ -6,6 +6,7 @@ Public : administrateur technique et direction. Toutes les commandes se lancent 
 
 | Fréquence | Commande | Rôle | Code retour ≠ 0 si |
 |---|---|---|---|
+| chaque nuit | `php bin/console site:purge` | supprime les demandes du site public plus anciennes que la conservation réglée | — |
 | toutes les 5 min | `php bin/console notifications:send` | e-mails de la file SQL (portail, relecture) | — (les échecs sont comptés) |
 | tous les jours 02:30 | `php bin/console backup:run` | sauvegarde chiffrée + rotation | clé publique absente, disque plein… |
 | tous les jours 03:00 | `php bin/console accounting:verify` | cohérence comptable (D = C, immuabilité, rapprochements 401/421/431) | incohérence |

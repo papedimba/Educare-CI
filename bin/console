@@ -206,6 +206,12 @@ switch ($cmd) {
         echo $cmd === 'maintenance:on' ? "Maintenance ACTIVÉE (les visiteurs reçoivent une page 503).\n" : "Maintenance désactivée.\n";
         break;
 
+    case 'site:purge':
+        $app = $boot();
+        $months = (int) $app->c->get(\App\Services\Site\SiteService::class)->setting('site.request_retention_months', '12');
+        $n = $app->c->get(\App\Services\Site\PublicRequestService::class)->purge($months);
+        echo "Demandes du site public supprimées (plus de $months mois) : $n.\n";
+        break;
     case 'notifications:send':
         $res = $boot()->c->get(\App\Services\Portal\NotificationService::class)->processQueue(100);
         (new \App\Services\Ops\Heartbeat($root . '/storage'))->beat('notifications:send');

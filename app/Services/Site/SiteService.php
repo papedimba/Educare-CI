@@ -1,0 +1,273 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services\Site;
+
+use App\Core\Database;
+use App\Core\Request;
+use App\Core\Uuid;
+use App\Exceptions\HttpException;
+use App\Exceptions\ValidationException;
+use App\Services\Actor;
+use App\Services\AuditLogger;
+
+/**
+ * Contenus du site public : pages fixes et actualités. Texte brut uniquement (aucun HTML, aucune image) ; une version publiée
+ * l'est par une personne différente de son auteur ; une seule version publiée par page. Désactivé par défaut (`site.enabled`).
+ */
+final class SiteService
+{
+    /** Pages du site (slug => libellé). Leur contenu est vide tant qu'une version n'est pas publiée. */
+    public const PAGES = [
+        'accueil' => 'Accueil', 'presentation' => 'Présentation', 'programmes' => 'Programmes et services',
+        'admission' => 'Admission et préinscription', 'contact' => 'Contact',
+    ];
+
+    public function __construct(private readonly Database $db, private readonly AuditLogger $audit)
+    {
+    }
+
+    private function need(Actor $actor, string $permission): void
+    {
+        if (!$actor->can($permission)) {
+            throw HttpException::forbidden();
+        }
+    }
+
+    // ---------- réglages ----------
+
+    public function enabled(): bool
+    {
+        return $this->setting('site.enabled', '0') === '1';
+    }
+
+    public function setting(string $key, string $default): string
+    {
+        $v = $this->db->value('SELECT setting_value FROM settings WHERE antenne_id IS NULL AND setting_key = ?', [$key]);
+        return $v === null ? $default : (string) $v;
+    }
+
+    private function setSetting(string $key, string $value): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        if ($this->db->value('SELECT id FROM settings WHERE antenne_id IS NULL AND setting_key = ?', [$key]) !== null) {
+            $this->db->execute('UPDATE settings SET setting_value = ?, updated_at = ? WHERE antenne_id IS NULL AND setting_key = ?', [$value, $now, $key]);
+        } else {
+            $this->db->insert('settings', ['antenne_id' => null, 'setting_key' => $key, 'setting_value' => $value, 'updated_at' => $now]);
+        }
+    }
+
+    /** @return array{enabled:bool,retention:int,antennes:list<array<string,mixed>>} */
+    public function settings(Actor $actor): array
+    {
+        $this->need($actor, 'site.manage');
+        return [
+            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'),
+            'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
+        ];
+    }
+
+    /** @param list<string> $listedAntennes uuid des antennes affichées publiquement */
+    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request): void
+    {
+        $this->need($actor, 'site.manage');
+        if ($retention < 1 || $retention > 60) {
+            throw new ValidationException(['retention' => 'Conservation des demandes : 1 à 60 mois.']);
+        }
+        if ($enabled && $this->db->one("SELECT id FROM site_content WHERE status = 'PUBLIE' LIMIT 1") === null) {
+            throw new ValidationException(['enabled' => 'Publiez au moins une page avant d\'activer le site.']);
+        }
+        $before = ['enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12')];
+        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes): void {
+            $this->setSetting('site.enabled', $enabled ? '1' : '0');
+            $this->setSetting('site.request_retention_months', (string) $retention);
+            $this->db->execute('UPDATE antennes SET public_listed = 0');
+            foreach ($listedAntennes as $u) {
+                $this->db->execute('UPDATE antennes SET public_listed = 1 WHERE uuid = ? AND is_active = 1', [(string) $u]);
+            }
+        });
+        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes)], null, $request);
+    }
+
+    // ---------- lecture publique ----------
+
+    /** @return array<string,mixed>|null */
+    public function livePage(string $slug): ?array
+    {
+        return $this->db->one("SELECT slug, title, body, published_at FROM site_content WHERE kind = 'PAGE' AND status = 'PUBLIE' AND live_key = ?", [$slug]);
+    }
+
+    /** @return list<string> slugs des pages publiées */
+    public function liveSlugs(): array
+    {
+        return array_map(static fn (array $r): string => (string) $r['slug'], $this->db->all("SELECT slug FROM site_content WHERE kind = 'PAGE' AND status = 'PUBLIE'"));
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function liveNews(int $limit = 20): array
+    {
+        return $this->db->all("SELECT slug, title, summary, published_at FROM site_content WHERE kind = 'NEWS' AND status = 'PUBLIE' ORDER BY published_at DESC LIMIT " . max(1, min(100, $limit)));
+    }
+
+    /** @return array<string,mixed>|null */
+    public function liveNewsItem(string $slug): ?array
+    {
+        return $this->db->one("SELECT slug, title, summary, body, published_at FROM site_content WHERE kind = 'NEWS' AND status = 'PUBLIE' AND live_key = ?", [$slug]);
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function publicAntennes(): array
+    {
+        return $this->db->all('SELECT uuid, name, address, phone FROM antennes WHERE is_active = 1 AND public_listed = 1 ORDER BY is_headquarters DESC, name');
+    }
+
+    // ---------- rédaction et publication ----------
+
+    /** @return list<array<string,mixed>> */
+    public function contents(Actor $actor): array
+    {
+        if (!$actor->can('site.edit') && !$actor->can('site.publish')) {
+            throw HttpException::forbidden();
+        }
+        return $this->db->all("SELECT c.uuid, c.kind, c.slug, c.title, c.status, c.published_at, c.updated_at, u.display_name AS author FROM site_content c JOIN users u ON u.id = c.created_by ORDER BY c.kind, c.status = 'BROUILLON' DESC, c.updated_at DESC LIMIT 300");
+    }
+
+    /** @return array<string,mixed> */
+    public function content(Actor $actor, string $uuid): array
+    {
+        if (!$actor->can('site.edit') && !$actor->can('site.publish')) {
+            throw HttpException::forbidden();
+        }
+        $c = $this->db->one('SELECT c.*, a.display_name AS author, p.display_name AS publisher FROM site_content c JOIN users a ON a.id = c.created_by LEFT JOIN users p ON p.id = c.published_by WHERE c.uuid = ?', [$uuid]);
+        if ($c === null) {
+            throw HttpException::notFound();
+        }
+        return $c;
+    }
+
+    private static function slugify(string $title): string
+    {
+        $t = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtolower($title)) ?: 'actualite';
+        $t = trim((string) preg_replace('/[^a-z0-9]+/', '-', $t), '-');
+        return substr($t === '' ? 'actualite' : $t, 0, 80);
+    }
+
+    /** @return array{0:string,1:string,2:string,3:string} titre, résumé, corps */
+    private function validate(string $kind, string $title, string $summary, string $body): array
+    {
+        $title = trim($title);
+        $summary = trim($summary);
+        $body = str_replace("\r\n", "\n", trim($body));
+        $e = [];
+        if (mb_strlen($title) < 3 || mb_strlen($title) > 150) {
+            $e['title'] = 'Titre de 3 à 150 caractères.';
+        }
+        if (mb_strlen($summary) > 300) {
+            $e['summary'] = 'Résumé : 300 caractères maximum.';
+        }
+        if (mb_strlen($body) < 10 || mb_strlen($body) > 20000) {
+            $e['body'] = 'Texte de 10 à 20 000 caractères (texte brut, sans HTML).';
+        }
+        if ($kind === 'NEWS' && $summary === '') {
+            $e['summary'] = 'Un résumé est requis pour une actualité.';
+        }
+        if ($e !== []) {
+            throw new ValidationException($e);
+        }
+        return [$title, $summary, $body, $kind];
+    }
+
+    /** Nouveau brouillon (page fixe ou actualité). @return string uuid */
+    public function create(Actor $actor, string $kind, string $slug, string $title, string $summary, string $body, Request $request): string
+    {
+        $this->need($actor, 'site.edit');
+        if ($kind === 'PAGE') {
+            if (!isset(self::PAGES[$slug])) {
+                throw new ValidationException(['slug' => 'Page inconnue.']);
+            }
+            if ($this->db->one("SELECT id FROM site_content WHERE kind = 'PAGE' AND slug = ? AND status = 'BROUILLON'", [$slug]) !== null) {
+                throw new ValidationException(['slug' => 'Un brouillon existe déjà pour cette page.']);
+            }
+        } elseif ($kind !== 'NEWS') {
+            throw new ValidationException(['kind' => 'Type invalide.']);
+        }
+        [$title, $summary, $body] = $this->validate($kind, $title, $summary, $body);
+        if ($kind === 'NEWS') {
+            $slug = self::slugify($title) . '-' . bin2hex(random_bytes(3));
+        }
+        $uuid = Uuid::v4();
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->insert('site_content', ['uuid' => $uuid, 'kind' => $kind, 'slug' => $slug, 'title' => $title, 'summary' => $summary === '' ? null : $summary, 'body' => $body, 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->audit->log('site.content_created', $actor->id, 'site_content', $uuid, null, ['kind' => $kind, 'slug' => $slug], null, $request);
+        return $uuid;
+    }
+
+    public function update(Actor $actor, string $uuid, string $title, string $summary, string $body, Request $request): void
+    {
+        $this->need($actor, 'site.edit');
+        $c = $this->content($actor, $uuid);
+        if ($c['status'] !== 'BROUILLON') {
+            throw new ValidationException(['status' => 'Seul un brouillon se modifie : créez une nouvelle version.']);
+        }
+        if ((int) $c['created_by'] !== $actor->id) {
+            throw HttpException::forbidden(); // le brouillon appartient à son auteur
+        }
+        [$title, $summary, $body] = $this->validate((string) $c['kind'], $title, $summary, $body);
+        $this->db->update('site_content', ['title' => $title, 'summary' => $summary === '' ? null : $summary, 'body' => $body, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $c['id']]);
+        $this->audit->log('site.content_updated', $actor->id, 'site_content', $uuid, null, null, null, $request);
+    }
+
+    /** Copie une version publiée ou archivée en nouveau brouillon (l'auteur devient l'utilisateur courant). @return string uuid */
+    public function newVersion(Actor $actor, string $uuid, Request $request): string
+    {
+        $this->need($actor, 'site.edit');
+        $c = $this->content($actor, $uuid);
+        if ($c['status'] === 'BROUILLON') {
+            throw new ValidationException(['status' => 'Déjà un brouillon.']);
+        }
+        if ($c['kind'] === 'PAGE' && $this->db->one("SELECT id FROM site_content WHERE kind = 'PAGE' AND slug = ? AND status = 'BROUILLON'", [$c['slug']]) !== null) {
+            throw new ValidationException(['slug' => 'Un brouillon existe déjà pour cette page.']);
+        }
+        $new = Uuid::v4();
+        $now = gmdate('Y-m-d H:i:s');
+        $slug = $c['kind'] === 'NEWS' ? self::slugify((string) $c['title']) . '-' . bin2hex(random_bytes(3)) : $c['slug'];
+        $this->db->insert('site_content', ['uuid' => $new, 'kind' => $c['kind'], 'slug' => $slug, 'title' => $c['title'], 'summary' => $c['summary'], 'body' => $c['body'], 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->audit->log('site.content_new_version', $actor->id, 'site_content', $new, null, ['from' => $uuid], null, $request);
+        return $new;
+    }
+
+    /** Publication par une personne différente de l'auteur, avec confirmation qu'aucune donnée d'enfant n'apparaît. */
+    public function publish(Actor $actor, string $uuid, bool $confirmNoChildData, Request $request): void
+    {
+        $this->need($actor, 'site.publish');
+        $c = $this->content($actor, $uuid);
+        if ($c['status'] !== 'BROUILLON') {
+            throw new ValidationException(['status' => 'Seul un brouillon se publie.']);
+        }
+        if ((int) $c['created_by'] === $actor->id) {
+            throw new ValidationException(['publish' => 'Un contenu ne se publie pas par son auteur : demandez à une autre personne habilitée.']);
+        }
+        if (!$confirmNoChildData) {
+            throw new ValidationException(['confirm' => 'Confirmez qu\'aucun nom, photo ou donnée concernant un enfant n\'apparaît dans ce contenu.']);
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->transaction(function () use ($c, $actor, $now): void {
+            if ($c['kind'] === 'PAGE') {
+                $this->db->execute("UPDATE site_content SET status = 'ARCHIVE', live_key = NULL, updated_at = ? WHERE kind = 'PAGE' AND slug = ? AND status = 'PUBLIE'", [$now, $c['slug']]);
+            }
+            $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $now, 'updated_at' => $now], ['id' => $c['id']]);
+        });
+        $this->audit->log('site.content_published', $actor->id, 'site_content', $uuid, null, ['slug' => $c['slug']], null, $request);
+    }
+
+    public function archive(Actor $actor, string $uuid, Request $request): void
+    {
+        $this->need($actor, 'site.publish');
+        $c = $this->content($actor, $uuid);
+        if ($c['status'] !== 'PUBLIE') {
+            throw new ValidationException(['status' => 'Seul un contenu publié s\'archive.']);
+        }
+        $this->db->update('site_content', ['status' => 'ARCHIVE', 'live_key' => null, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $c['id']]);
+        $this->audit->log('site.content_archived', $actor->id, 'site_content', $uuid, null, null, null, $request);
+    }
+}

@@ -19,3 +19,6 @@ body { background: var(--ec-bg); }
 /* Navigation du personnel : jusqu'à ~25 entrées selon les droits ; menu replié sous 1400 px, retour à la ligne au-delà. */
 @media (min-width: 1400px) { .navbar .navbar-nav { flex-wrap: wrap; } }
 .cert-card { max-width: 720px; }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.site-hero { background: var(--ec-primary); color: #fff; }

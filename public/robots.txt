@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /site
+Disallow: /login
+Disallow: /portal
+Disallow: /site-admin
