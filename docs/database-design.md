@@ -172,6 +172,10 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 14. État d'implémentation (Phase 5b)
+
+Migration `0024_circuit_seance_reponses` : `clinical_records` + `submitted_at`, `validated_by` (CHECK `validated_by` ≠ `author_id`, FK), statuts BROUILLON/SOUMIS/VALIDE ; `clinical_review_log` (SUBMIT/VALIDATE/RETURN, motif) ; `record_replies` (REPONSE/DOMICILE/SIGNALEMENT, corps chiffré finalité `message`, `seen_at`) ; `record_reads` (confirmation de lecture par responsable) ; `notification_preferences` (e-mail activé ou non). Rattrapage : droit `portal.followups.reply` accordé aux liens actifs avec autorité parentale.
+
 ## 13. État d'implémentation (Phase 5)
 
 Migration `0023_portail_parents` : `guardian_invitations` (jeton **haché** SHA-256, expiration 72 h, usage unique), `portal_requests` (type RDV/ATTESTATION/COORDONNEES/ABSENCE ; message et réponse **chiffrés**, finalité `message`), `message_threads` + `messages` (un fil par enfant, responsable et service ; corps chiffrés), `notifications` (canaux PORTAL/EMAIL, file SQL avec tentatives et prochaine tentative ; contenu générique, jamais de donnée de santé). Contrainte `UNIQUE(guardians.user_id)` : un compte = un responsable. Les droits par lien restent dans `guardian_permissions` (historisés, Phase 2).

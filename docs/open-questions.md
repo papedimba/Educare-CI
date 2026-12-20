@@ -36,6 +36,8 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q16 | Responsable de la protection des données / interlocuteur référent côté établissement | 1 | À désigner |
 | Q17 | Charte graphique (logo, couleurs) | 1 | Thème sobre neutre |
 | Q18 | Calendrier scolaire et exercice comptable (dates de début/fin) | 1 | Année scolaire sept.–juin ; exercice = année civile |
+| Q20 | Qui est « responsable de département », quels départements (orthophonie, psychologie, AESH…) ? Le relecteur doit-il être du même département que l'auteur ? | 5b | Rôle `responsable_departement` + périmètre d'antenne ; pas de table département |
+| Q21 | Ordre et budget des modules du cahier des charges : AESH/formation, internat, soutien, loisirs, interventions scolaires, coaching, site public, SMS/WhatsApp | 6+ | Différés |
 
 ## C. Décisions techniques prises (à confirmer en revue)
 

@@ -1,6 +1,7 @@
 # Cahier des charges CESPSY — traçabilité et écarts
 
 Source : « Cahier des charges — plateforme numérique intégrée CESPSY » (Direction générale, reçu après la Phase 5). Ce document rapproche chaque exigence de l'état réel du dépôt.
+Mise à jour **fin de Phase 5b** : les lignes marquées « 5b » sont implémentées et testées (`ReviewCircuitTest`).
 Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergement/organisation). La colonne « Phase » indique où l'écart est traité.
 
 ## 1. Fonctionnel
@@ -15,37 +16,37 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.3 | Identité, responsables, urgences, admission, documents | ✅ | Phase 2. |
 | 4.3 | Évaluations, bilans, PPA, objectifs, emplois du temps, historique | ✅ | Phases 3 / 3b. |
 | 4.4 | Comptes spécialistes, accès aux seuls enfants attribués | ✅ | Équipe de suivi. |
-| 4.4 | Point de séance structuré (objectifs, activités, participation, progrès, difficultés, recommandations, objectifs suivants) | ❌→✅ | **5b** : champs structurés du compte rendu de séance. |
-| 4.4 | Brouillon → soumission pour validation → transmission | 🟡→✅ | **5b** : circuit avec relecteur distinct de l'auteur (`clinical.review`). |
+| 4.4 | Point de séance structuré (objectifs, activités, participation, progrès, difficultés, recommandations, objectifs suivants) | ✅ | **5b** : champs structurés du compte rendu de séance. |
+| 4.4 | Brouillon → soumission pour validation → transmission | ✅ | **5b** : circuit avec relecteur distinct de l'auteur (`clinical.review`). |
 | 4.4 | Pièces jointes à un compte rendu | ❌ | Différé (documents de l'enfant existent déjà). |
 | 4.4 | Historique par enfant, date, spécialiste, discipline | 🟡 | Chronologie par enfant ✅ ; filtres spécialiste/discipline à compléter. |
-| 4.4 | Synthèses et bilans périodiques | ❌→✅ | **5b** : synthèse mensuelle/trimestrielle/annuelle par enfant (faits agrégés + bilan rédigé par un professionnel). |
+| 4.4 | Synthèses et bilans périodiques | ✅ | **5b** : synthèse mensuelle/trimestrielle/annuelle par enfant (faits agrégés + bilan rédigé par un professionnel). |
 | 4.5 | Compte parent, accès limité à ses enfants | ✅ | Phase 5. |
 | 4.5 | Consultation comptes rendus, calendriers, bilans communiqués | ✅ | Phase 5. |
-| 4.5 | Réponse aux observations, partage de l'évolution à domicile, signalements | ❌→✅ | **5b**. |
-| 4.5 | Confirmation de lecture | ❌→✅ | **5b**. |
+| 4.5 | Réponse aux observations, partage de l'évolution à domicile, signalements | ✅ | **5b**. |
+| 4.5 | Confirmation de lecture | ✅ | **5b**. |
 | 4.5 | Messagerie parent ↔ interlocuteurs ; téléchargement de documents | ✅ | Phase 5. |
-| 4.5 | Notification au spécialiste quand le parent répond ; au parent quand un compte rendu est publié | 🟡→✅ | Parent ✅ (Phase 5) ; spécialiste **5b**. |
+| 4.5 | Notification au spécialiste quand le parent répond ; au parent quand un compte rendu est publié | ✅ | Parent ✅ (Phase 5) ; spécialiste **5b**. |
 | 4.6 | Départements : direction, administration, comptabilité, rééducation | ✅/🟡 | Pas de notion de « département » en base : droits par rôle et antenne (voir §3). |
 | 4.6/4.8 | Formation AESH | ❌ | Module à part entière, à planifier selon budget. |
 | 4.6 | Soutien scolaire (classes, présences, résultats, bulletins) | ✅ | Phase 3b. |
 | 4.6/4.7 | Internat (admissions, suivi quotidien, transmissions, incidents, santé) | ❌ | À planifier ; données de santé : mêmes garde-fous que le médical. |
 | 4.6 | Loisirs, interventions scolaires, coaching parental | ❌ | À planifier. |
 | 4.9 | Facturation, paiements, reçus, impayés, dépenses, rémunérations, rapports | ✅ | Phase 4. Paiement en ligne : différé (B4). |
-| 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡→🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |
+| 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |
 | 4.10 | E-mail ✅ ; SMS/WhatsApp | 🟡 | SMS/WhatsApp ❌ (budget, B4). |
-| 4.10 | Historique et paramètres de réception par utilisateur | ❌→✅ | **5b** (historique + préférence e-mail). |
+| 4.10 | Historique et paramètres de réception par utilisateur | ✅ | **5b** (historique + préférence e-mail). |
 | 4.11 | Adresses professionnelles @cespsy.com | ⏸ | Boîtes à créer chez l'hébergeur (cPanel) — hors application. À cadrer (B5). |
-| 5 | Tableau de bord de direction avec filtres semaine/mois/trimestre/année | 🟡→✅ | **5b** pour enfants, séances, comptes rendus, parents, personnel, finances. Départements AESH/internat : « module non installé ». |
+| 5 | Tableau de bord de direction avec filtres semaine/mois/trimestre/année | ✅ | **5b** pour enfants, séances, comptes rendus, parents, personnel, finances. Départements AESH/internat : « module non installé ». |
 
 ## 2. Profils (§6)
 
 | Profil | État |
 |---|---|
 | Directeur général | ✅ |
-| Assistant de direction | ❌→✅ **5b** : rôle créé, droits minimaux (à étendre par la direction). |
+| Assistant de direction | ✅ **5b** : rôle créé, droits minimaux (à étendre par la direction). |
 | Responsable de centre | ✅ (directeur d'antenne) |
-| Responsable de département | ❌→✅ **5b** : rôle relecteur (`clinical.review`). |
+| Responsable de département | ✅ **5b** : rôle relecteur (`clinical.review`). |
 | Secrétaire, Comptable | ✅ |
 | Spécialiste | ✅ (psychologue, orthophoniste, psychomotricien, ergothérapeute, kinésithérapeute, éducateur) ; nutrition et neurologue consultant : rôles à ajouter à la demande. |
 | AESH | ❌ (avec le module AESH) |

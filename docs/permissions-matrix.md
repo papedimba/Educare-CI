@@ -121,6 +121,10 @@ Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, 
 - **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
 - Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.
 
+## 14. Implémentation Phase 5b (grants version 9)
+
+Nouveaux droits : `clinical.review` (relire/valider ou renvoyer un compte rendu soumis ; jamais le sien), `dashboard.direction` (tableau de bord `/direction`). Attribution : `directeur_general`, `directeur_antenne` → les deux ; `responsable_departement` (nouveau) → `dashboard.view`, `clinical.review`, `clinical.supervise`, `sessions.view`, `attendance.view`, `dashboard.direction`, `appointments.view`, `leaves.request` ; `assistant_direction` (nouveau) → `dashboard.view`, `appointments.view`, `leaves.request` seulement. `administrateur` n'a aucun droit clinique ni de relecture (testé). Côté parent : droit par responsable `portal.followups.reply` (défaut = autorité parentale).
+
 ## 13. Implémentation Phase 5 (grants version 8) — portail parents
 
 Deux niveaux : (1) permissions **personnel** `portal.invite`, `portal.requests.handle`, `portal.messages.staff` ; (2) droits **par responsable et par enfant** (`guardian_permissions`, §4) appliqués côté serveur par `PortalAccess::link()` (lien actif obligatoire → 404 sinon ; droit manquant → 403).

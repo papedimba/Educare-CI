@@ -86,6 +86,13 @@ Détection (logs, alertes) → confinement (désactivation de comptes, rotation 
 - **Paie** : préparée, validée et payée par des droits distincts ; on ne valide jamais la paie qu'on a préparée (application + contrainte SQL) ; paie validée gelée ; aucun solde négatif au paiement.
 - **Abonnements** : les enfants ne sont vus que par matricule et nom ; chaque responsable ne voit et ne gère que sa catégorie ; aucune donnée clinique ; les factures générées restent des brouillons.
 
+## 12. Phase 5b — circuit de relecture et échanges parents : rappels de sécurité
+
+- **Relecture** : un compte rendu de séance ne peut pas être validé par son auteur (règle applicative + contrainte SQL) ; un écrit SOUMIS n'est visible que de l'auteur et des détenteurs de `clinical.review` dans le périmètre ; le renvoi exige un motif ; chaque étape est journalisée (`clinical_review_log`, audit).
+- **Parents** : seuls les écrits PARENT + VALIDE + non médicaux sont lisibles ; chaque parent ne voit que ses propres réponses (chiffrées) ; répondre exige `portal.followups.reply` ; la lecture est confirmée explicitement.
+- **Notifications** : contenu générique (ni nom d'enfant ni donnée de santé) ; l'e-mail peut être désactivé par l'utilisateur.
+- **Synthèse et tableau de bord** : faits agrégés uniquement, aucun diagnostic automatique ; accès aux synthèses journalisé ; finances masquées sans `reports.finance`.
+
 ## 11. Phase 5 — portail parents : rappels de sécurité implémentés
 
 - **Isolation** : un parent n'atteint un enfant que par un lien actif de SON responsable ; l'enfant d'un autre parent ou un lien clos répond 404 (existence non révélée). Droits revérifiés à chaque requête, y compris à la livraison d'un téléchargement.
