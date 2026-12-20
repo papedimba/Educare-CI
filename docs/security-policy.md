@@ -151,3 +151,9 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Attestation : exige un résultat « réussi » validé ; numérotation continue ; révocation motivée et journalisée, jamais de suppression.
 - Facturation : brouillon de facture uniquement, via le catalogue ; paiements suivis par la comptabilité existante (aucune écriture spécifique).
 - Supports : liens `https://` sans identifiants uniquement, ouverts avec `rel="noopener noreferrer"`.
+
+## 16. Phase 7c — soutien scolaire
+- Moindre privilège : sans `support.manage`, l'accès est limité aux ateliers où l'on est intervenant (service, pas seulement l'interface).
+- Objectifs individuels chiffrés, jamais visibles des parents par défaut ; partage motivé, journalisé, retirable (contrainte SQL) ; notification générique.
+- Aucun motif libre d'absence (il pourrait révéler une donnée de santé) ; thème de séance sans nom d'enfant.
+- Un atelier clos fait sortir tous ses enfants ; plus aucune écriture.
