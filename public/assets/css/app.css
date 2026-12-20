@@ -144,8 +144,20 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 .service-strip .item.orange .icon { color: var(--ec-orange-btn); }
 .section-title { text-align: center; font-weight: 700; color: var(--ec-green-dark); position: relative; }
 .section-title span { color: var(--ec-orange-btn); }
-.service-card { background: linear-gradient(180deg, var(--ec-green-soft), var(--ec-green)); color: #fff; border-radius: 1rem; padding: 1.3rem .7rem; text-align: center; height: 100%; min-height: 8.5rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .5rem; font-weight: 600; font-size: .9rem; }
+.service-card { background: linear-gradient(180deg, var(--ec-green-soft), var(--ec-green)); background-size: cover; background-position: center; color: #fff; border-radius: 1rem; padding: 1.3rem .7rem; text-align: center; height: 100%; min-height: 11rem; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .5rem; font-weight: 600; font-size: .9rem; }
 .service-card .icon { width: 2.1rem; height: 2.1rem; }
+.service-card.svc-scolarisation { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/scolarisation.jpg"); }
+.service-card.svc-therapie { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/therapie.jpg"); }
+.service-card.svc-accompagnement { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/accompagnement.jpg"); }
+.service-card.svc-internat { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/internat.jpg"); }
+.service-card.svc-transport { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/transport.jpg"); }
+.service-card.svc-formation-aesh { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/formation-aesh.jpg"); }
+.service-card.svc-loisirs { background-image: linear-gradient(180deg, rgba(10, 60, 30, .05) 25%, rgba(10, 60, 30, .88)), url("/assets/img/site/loisirs.jpg"); }
+.site-hero-photo { width: 100%; max-width: 30rem; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1.4rem; border: 4px solid rgba(255, 255, 255, .85); box-shadow: 0 10px 34px rgba(0, 0, 0, .3); }
+.site-photo { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1.2rem; box-shadow: 0 6px 22px rgba(20, 70, 40, .18); }
+.gallery-item { position: relative; border-radius: 1.2rem; overflow: hidden; }
+.gallery-item img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.gallery-item figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem .9rem .7rem; color: #fff; font-weight: 600; background: linear-gradient(180deg, transparent, rgba(10, 60, 30, .85)); text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 .mission-box { background: var(--ec-green-soft); border-radius: 1.2rem; padding: 1.25rem; }
 .mission-box .row-item { display: flex; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid #cfe3d3; }
 .mission-box .row-item:last-child { border-bottom: 0; }

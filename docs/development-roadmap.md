@@ -149,3 +149,9 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 - Gabarit mobile (`layout_portal.php`) : barre du haut (menu, logo, notifications, initiales du responsable), bandeau « Espace Parents », onglets de l'enfant (Tableau de bord, Suivi & Interventions, Rendez-vous, Documents, puis les autres rubriques selon les droits), menu du bas (Accueil, Suivi, Rendez-vous, Messages, Profil) et panneau Profil (enfants, notifications, WhatsApp, mot de passe, déconnexion). Largeur limitée à un écran de téléphone, centrée sur ordinateur.
 - Tableau de bord de l'enfant : sélecteur « Mes enfants », fiche (âge, matricule, inscrit depuis), « Suivis lus » (anneau lus/total), derniers comptes rendus partagés (3), prochain rendez-vous, échange avec l'équipe.
 - **Écarts volontaires** : pas de photo (initiales), pas de diagnostic affiché, « Évolution globale 78 % » remplacée par un indicateur réel (suivis lus), pas de « Ajouter un enfant ». Chaque élément reste conditionné aux droits du lien responsable/enfant ; la date de naissance n'est jamais affichée (âge seul).
+
+### Phase 8 quater — Photos du site public
+
+- 12 photos fournies par la direction (libres de droits déclarées), compressées (JPEG progressif, 1100 px) dans `public/assets/img/site/`. Accueil : photo d'en-tête, façade dans « À propos », cartes de services illustrées (CSS, aucun style en ligne), galerie « Vie du centre » (3 photos légendées). Textes alternatifs renseignés.
+- Test `SiteTest` : fichiers présents, `alt` renseigné, aucun `style=`. Suite complète : 305 tests, 5791 assertions, OK.
+- À confirmer avant mise en ligne : origine et droits à l'image (go-no-go 18 bis), retouche des textes déformés.

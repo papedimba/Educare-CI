@@ -13,7 +13,7 @@ $id = require __DIR__ . '/_identity.php';
         </div>
       </div>
       <div class="col-lg-5 text-center">
-        <img class="site-hero-mark" src="/assets/img/logo.jpg" alt="CESPSY — Cellule d'Éducation et de Suivi Psychologique" width="240" height="237">
+        <img class="site-hero-photo" src="/assets/img/site/communaute.jpg" alt="Enfants, familles et professionnels réunis autour d'une activité musicale et de dessins" width="1100" height="619" fetchpriority="high">
         <p class="quote mt-3 mb-0">« Vous n'êtes pas seuls. »</p>
       </div>
     </div>
@@ -28,7 +28,9 @@ $id = require __DIR__ . '/_identity.php';
   </div></div>
 
   <section class="row g-4 align-items-center mb-5">
-    <div class="col-lg-8">
+    <div class="col-lg-8"><div class="row g-4 align-items-center">
+      <div class="col-md-6 order-md-2"><img class="site-photo" src="/assets/img/site/batiment.jpg" alt="Façade du centre CESPSY" width="1100" height="619" loading="lazy"></div>
+      <div class="col-md-6 order-md-1">
       <h2 class="h3 fw-bold">À propos du <span class="text-orange-dark">CESPSY</span></h2>
       <?php if ($doc): ?>
         <h3 class="h6 text-muted"><?= e($doc['title']) ?></h3>
@@ -37,7 +39,8 @@ $id = require __DIR__ . '/_identity.php';
         <p>Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.</p>
       <?php endif; ?>
       <a class="btn btn-outline-primary btn-pill" href="/site/pages/presentation">En savoir plus <?= icon('arrow', 16) ?></a>
-    </div>
+      </div>
+    </div></div>
     <div class="col-lg-4"><div class="mission-box">
       <div class="row-item"><?= icon('target', 30) ?><div><strong>Notre mission</strong><div class="small">Accompagner, éduquer et inclure</div></div></div>
       <div class="row-item"><?= icon('eye', 30) ?><div><strong>Notre vision</strong><div class="small">Un avenir plus autonome et inclusif pour chaque enfant</div></div></div>
@@ -48,8 +51,17 @@ $id = require __DIR__ . '/_identity.php';
   <section class="mb-5">
     <h2 class="section-title h3 mb-4">Nos principaux <span>services</span></h2>
     <div class="row g-3">
-      <?php foreach ($id['services'] as [$ico, $label]): ?>
-      <div class="col-6 col-md-4 col-lg"><div class="service-card"><?= icon($ico, 34) ?><?= e($label) ?></div></div>
+      <?php foreach ($id['services'] as [$ico, $label, $photo]): ?>
+      <div class="col-6 col-md-4 col-lg"><div class="service-card svc-<?= e($photo) ?>"><?= icon($ico, 30) ?><?= e($label) ?></div></div>
+      <?php endforeach; ?>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <h2 class="section-title h3 mb-4">Vie du <span>centre</span></h2>
+    <div class="row g-3">
+      <?php foreach ($id['gallery'] as [$photo, $caption]): ?>
+      <div class="col-md-4"><figure class="gallery-item mb-0"><img src="/assets/img/site/<?= e($photo) ?>.jpg" alt="<?= e($caption) ?>" width="1100" height="619" loading="lazy"><figcaption><?= e($caption) ?></figcaption></figure></div>
       <?php endforeach; ?>
     </div>
   </section>
