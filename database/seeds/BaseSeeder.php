@@ -131,6 +131,8 @@ final class BaseSeeder
         'site.edit' => ['Rédiger les contenus du site public (brouillons de pages et d\'actualités)', 1],
         'site.publish' => ['Publier ou archiver un contenu du site public (différent de son auteur)', 1],
         'site.requests' => ['Traiter les demandes reçues du site public (contact, préinscription, rendez-vous) de son périmètre', 1],
+        'whatsapp.view' => ['Consulter l\'état du canal WhatsApp (compteurs, échecs, consentements masqués)', 1],
+        'whatsapp.manage' => ['Retirer le consentement WhatsApp d\'un responsable (sur demande)', 1],
         'site.manage' => ['Activer le site public, choisir les antennes affichées, durée de conservation des demandes', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
@@ -297,6 +299,11 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7h : WhatsApp. Supervision réservée à la direction générale et à l'assistant de direction.
+            21 => [
+                'directeur_general' => ['whatsapp.view', 'whatsapp.manage'],
+                'assistant_direction' => ['whatsapp.view'],
             ],
             // Phase 7g : site public. Publication à deux personnes ; demandes traitées par antenne.
             20 => [

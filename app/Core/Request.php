@@ -25,6 +25,8 @@ final class Request
         public readonly array $cookies = [],
         /** @var array<string,array{name?:string,tmp_name?:string,size?:int,error?:int}> */
         public readonly array $files = [],
+        /** Corps brut (signature des webhooks) */
+        public readonly string $body = '',
     ) {
     }
 
@@ -39,7 +41,8 @@ final class Request
             $_POST,
             $_SERVER,
             $_COOKIE,
-            $_FILES
+            $_FILES,
+            strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && str_starts_with($path, '/webhooks/') ? (string) file_get_contents('php://input', false, null, 0, 262144) : ''
         );
     }
 

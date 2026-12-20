@@ -21,6 +21,7 @@
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
         <?php if ($v->can('coaching.view') || $v->can('coaching.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/coaching') ?>" href="/coaching">Coaching</a></li><?php endif; ?>
+        <?php if ($v->can('whatsapp.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/whatsapp') ?>" href="/whatsapp">WhatsApp</a></li><?php endif; ?>
         <?php if ($v->can('site.edit') || $v->can('site.publish') || $v->can('site.requests')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/site-admin') ?>" href="<?= $v->can('site.requests') && !$v->can('site.edit') ? '/site-admin/requests' : '/site-admin' ?>">Site public</a></li><?php endif; ?>
         <?php if ($v->can('intervention.view') || $v->can('intervention.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/interventions') ?>" href="/interventions">Écoles</a></li><?php endif; ?>
         <?php if ($v->can('leisure.view') || $v->can('leisure.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/leisure') ?>" href="/leisure">Loisirs</a></li><?php endif; ?>

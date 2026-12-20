@@ -184,3 +184,11 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Aucune donnée d'enfant publiée : confirmation obligatoire à la publication, publication à deux personnes ; antennes affichées seulement sur choix.
 - Demandes : coordonnées et message chiffrés ; adresse IP jamais stockée en clair (HMAC) ; aucune écriture dans les dossiers enfants ; consultation journalisée ; suppression automatique après la conservation (`site:purge`, 12 mois par défaut) ; consentement obligatoire ; avertissement « aucune information de santé ».
 - Site désactivé par défaut (404) ; aucun cookie de suivi, aucun service tiers (polices, statistiques, captcha).
+
+## 21. Phase 7h — WhatsApp
+- Consentement explicite et prouvé : code à 6 chiffres envoyé sur le numéro (haché avec l'identifiant du consentement, 10 minutes, 5 essais, 3 codes par heure) ; retrait immédiat par le portail, par STOP ou par la direction ; un retrait annule les messages en file.
+- Minimisation : un gabarit unique **sans variable**, ni nom d'enfant, ni lien, ni information de santé ; plafond de 5 messages par jour ; le détail reste dans le portail après connexion.
+- Honnêteté du statut : « acceptée » (SENT) n'est jamais présentée comme « remise » ; DELIVERED/READ ne s'écrivent que sur webhook signé, sans retour en arrière, et sont protégés par contraintes SQL. Aucune confirmation inventée.
+- Secrets : jetons et secret de webhook dans `.env` uniquement, jamais dans les erreurs, journaux ou la base ; numéros chiffrés, empreinte salée, masqués à l'écran.
+- Réseau : appels sortants HTTPS vers l'API du prestataire uniquement, avec délai maximal ; les tests utilisent un transport qui refuse tout envoi.
+- Point d'attention : Meta est un sous-traitant hors du pays pour le numéro de téléphone : à faire valider (Q16, Q33) avant toute activation.

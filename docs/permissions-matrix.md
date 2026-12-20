@@ -199,3 +199,7 @@ Droits : `coaching.view` (ses accompagnements et formations ; la gestion voit to
 ## 21. Implémentation Phase 7g (grants version 20) — site public
 
 Droits : `site.edit` (rédiger des brouillons ; **modifier seulement ses propres brouillons**), `site.publish` (publier ou retirer ; **jamais son propre contenu**, contrainte SQL), `site.requests` (traiter les demandes reçues, **dans son périmètre d'antennes**, consultation journalisée), `site.manage` (activer le site, antennes affichées, conservation). Attribution : directeur_general (tous) ; directeur_antenne et assistant_direction (edit, requests). Les pages `/site/*` sont publiques mais répondent 404 tant que le site n'est pas activé ; elles n'affichent que du texte publié, jamais de donnée d'enfant ni de compte.
+
+## 22. Implémentation Phase 7h (grants version 21) — WhatsApp
+
+Droits : `whatsapp.view` (compteurs, échecs, consentements avec numéro masqué ; aucun contenu de message) pour directeur_general et assistant_direction ; `whatsapp.manage` (retirer un consentement sur demande) pour directeur_general. Côté parent : choix personnel au niveau du **responsable** (`/portal/whatsapp`), indépendant des droits par enfant ; aucun droit par enfant n'est nécessaire car le message ne contient rien sur l'enfant. Le webhook `/webhooks/whatsapp` est public mais authentifié : secret de vérification (GET) et signature HMAC-SHA256 du corps (POST) ; non configuré = 404.

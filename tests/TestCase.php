@@ -56,6 +56,9 @@ abstract class TestCase extends BaseTestCase
         parent::tearDown();
     }
 
+    /** Transport WhatsApp des clients de test : bloqué par défaut (aucun appel réseau possible). */
+    protected ?\App\Services\WhatsApp\WhatsAppTransport $whatsAppTransport = null;
+
     protected function client(): Client
     {
         $c = new Container();
@@ -64,6 +67,7 @@ abstract class TestCase extends BaseTestCase
         $c->instance(Session::class, $session);
         $c->instance(PasswordHasher::class, $this->hasher);
         $c->instance(Mailer::class, $this->mailer);
+        $c->instance(\App\Services\WhatsApp\WhatsAppTransport::class, $this->whatsAppTransport ?? new \Tests\Support\BlockedWhatsAppTransport());
         $c->instance(UploadVerifier::class, new class extends UploadVerifier {
             public function isUploaded(string $path): bool { return is_file($path); }
         });

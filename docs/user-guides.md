@@ -89,3 +89,8 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Publicateur** (direction générale) : ouvre le brouillon d'un autre, coche *aucune donnée d'enfant*, *Publier*. *Retirer du site* l'archive ; *Créer une nouvelle version* pour modifier un contenu publié.
 - **Direction générale** : *Réglages* — mettre le site en ligne (au moins une page publiée), choisir les antennes affichées, durée de conservation des demandes.
 - **Traitement des demandes** : *Demandes reçues* — ouvrir, recontacter la famille, passer en *En cours*, *Traitée* ou *Rejetée*. Aucun dossier enfant n'est créé automatiquement.
+
+## WhatsApp
+- **Parent** : bouton *WhatsApp* de l'espace parent → saisir son numéro (format international), recevoir un code par WhatsApp, le saisir. Le message reçu est une simple alerte sans information sur l'enfant. Se désabonner : *Désactiver WhatsApp* ou répondre **STOP**.
+- **Direction** : menu *WhatsApp* → messages des 30 derniers jours (acceptés, remis, lus, échecs) et liste des abonnés (numéro masqué) ; *Retirer* un abonné sur sa demande.
+- *Acceptée* veut seulement dire que WhatsApp a reçu le message ; *remise* et *lue* sont confirmées par WhatsApp.

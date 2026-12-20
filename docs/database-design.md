@@ -249,3 +249,6 @@ Migration `0034_coaching_tarif_lien` : `coaching_workshops.fee` (BIGINT, 0 = gra
 
 ## 21. État d'implémentation (Phase 7g — site public)
 Migration `0035_site_public` (contraintes `*_pub_*`) : `antennes.public_listed` (affichage public sur choix) ; `site_content` (PAGE ou NEWS, BROUILLON/PUBLIE/ARCHIVE, `live_key` unique par page publiée, CHECK : publié par un autre que l'auteur) ; `public_requests` (CONTACT/PREINSCRIPTION/RDV, contenu chiffré, consentement daté, empreinte d'IP salée, statuts avec traitant obligatoire) ; `site_form_attempts` (anti-abus, purgées à 30 jours). Réglages dans `settings` : `site.enabled`, `site.request_retention_months`.
+
+## 22. État d'implémentation (Phase 7h — WhatsApp)
+Migration `0036_whatsapp` (contraintes `*_wha_*`) : `whatsapp_consents` (un consentement PENDING/ACTIVE par responsable via `active_key`, numéro chiffré + empreinte HMAC pour le STOP, code haché, expiration et essais, motif de retrait PARENT/STOP/STAFF/EXPIRE) ; `whatsapp_messages` (NOTIFICATION ou CODE ; QUEUED/SENT/DELIVERED/READ/FAILED ; CHECK : SENT, DELIVERED et READ exigent un identifiant prestataire, DELIVERED/READ exigent leur date). La table `notifications` est inchangée (canaux PORTAL et EMAIL).

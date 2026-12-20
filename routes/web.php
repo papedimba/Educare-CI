@@ -22,6 +22,9 @@ use App\Controllers\Aesh\AeshController;
 use App\Controllers\Leisure\LeisureController;
 use App\Controllers\Coaching\CoachingController;
 use App\Controllers\Site\PublicSiteController;
+use App\Controllers\WhatsApp\WhatsAppAdminController;
+use App\Controllers\WhatsApp\WhatsAppPortalController;
+use App\Controllers\WhatsApp\WhatsAppWebhookController;
 use App\Controllers\Site\SiteAdminController;
 use App\Controllers\Intervention\InterventionController;
 use App\Controllers\Support\SupportController;
@@ -70,6 +73,10 @@ return static function (Router $r): void {
     $r->get('/site/merci', [PublicSiteController::class, 'thanks']);
     $r->get('/site/formulaires/{form}', [PublicSiteController::class, 'showForm']);
     $r->post('/site/formulaires/{form}', [PublicSiteController::class, 'submit']);
+
+    // Webhook WhatsApp : sans session, authentifié par secret et signature HMAC (voir WhatsAppService)
+    $r->get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
+    $r->post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive']);
 
     // Authentifié
     $r->get('/', [DashboardController::class, 'index'], ['auth']);
@@ -332,6 +339,8 @@ return static function (Router $r): void {
     $r->post('/coaching/workshops/{uuid}/cancel', [CoachingController::class, 'cancelWorkshop'], $cm);
     $r->post('/coaching/workshops/{uuid}/registrations', [CoachingController::class, 'register'], $cm);
     $r->post('/coaching/registrations/{uuid}/bill', [CoachingController::class, 'bill'], ['auth', 'perm:billing.manage']);
+    $r->get('/whatsapp', [WhatsAppAdminController::class, 'index'], ['auth', 'perm:whatsapp.view']);
+    $r->post('/whatsapp/consents/{uuid}/revoke', [WhatsAppAdminController::class, 'revoke'], ['auth', 'perm:whatsapp.manage']);
     $sa = ['auth', 'perm:site.edit|site.publish'];
     $r->get('/site-admin', [SiteAdminController::class, 'index'], $sa);
     $r->post('/site-admin/contents', [SiteAdminController::class, 'createContent'], ['auth', 'perm:site.edit']);
@@ -425,6 +434,10 @@ return static function (Router $r): void {
     $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
     $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
     $r->get('/portal/children/{uuid}/support', [PortalController::class, 'support'], $p);
+    $r->get('/portal/whatsapp', [WhatsAppPortalController::class, 'show'], $p);
+    $r->post('/portal/whatsapp/start', [WhatsAppPortalController::class, 'start'], $p);
+    $r->post('/portal/whatsapp/confirm', [WhatsAppPortalController::class, 'confirm'], $p);
+    $r->post('/portal/whatsapp/stop', [WhatsAppPortalController::class, 'stop'], $p);
     $r->get('/portal/children/{uuid}/coaching', [PortalController::class, 'coaching'], $p);
     $r->post('/portal/children/{uuid}/coaching/{item}/register', [PortalController::class, 'coachingRegister'], $p);
     $r->post('/portal/children/{uuid}/coaching/{item}/cancel', [PortalController::class, 'coachingCancel'], $p);

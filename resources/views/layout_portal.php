@@ -18,6 +18,7 @@
     <a class="navbar-brand" href="/portal">EDUCARE CI · Espace parent</a>
     <div class="d-flex align-items-center gap-2">
       <a class="btn btn-sm btn-outline-light" href="/notifications">Notifications<?= $v->unread > 0 ? ' <span class="badge text-bg-warning">' . (int) $v->unread . '</span>' : '' ?></a>
+      <a class="btn btn-sm btn-outline-light" href="/portal/whatsapp">WhatsApp</a>
       <a class="btn btn-sm btn-outline-light" href="/password/change">Mot de passe</a>
       <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-sm btn-light" type="submit">Déconnexion</button></form>
     </div>

@@ -29,6 +29,9 @@ use App\Services\PaymentService;
 use App\Services\ExpenseService;
 use App\Services\Leisure\LeisurePortalService;
 use App\Services\Leisure\LeisureService;
+use App\Services\WhatsApp\CloudApiTransport;
+use App\Services\WhatsApp\WhatsAppService;
+use App\Services\WhatsApp\WhatsAppTransport;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteService;
 use App\Services\Coaching\CoachingPortalService;
@@ -199,7 +202,9 @@ final class App
         $def(BoardingPortalService::class, static fn ($c) => new BoardingPortalService($c->get(Database::class), $c->get(Crypto::class)));
         $def(DirectionDashboardService::class, static fn ($c) => new DirectionDashboardService($c->get(Database::class)));
         $def(PortalAccess::class, static fn ($c) => new PortalAccess($c->get(Database::class)));
-        $def(NotificationService::class, static fn ($c) => new NotificationService($c->get(Database::class), $c->get(Mailer::class), (string) Env::get('APP_URL', 'http://localhost:8000')));
+        $def(NotificationService::class, static fn ($c) => new NotificationService($c->get(Database::class), $c->get(Mailer::class), (string) Env::get('APP_URL', 'http://localhost:8000'), $c->get(WhatsAppService::class)));
+        $def(WhatsAppTransport::class, static fn () => new CloudApiTransport((string) Env::get('WHATSAPP_PHONE_NUMBER_ID', ''), (string) Env::get('WHATSAPP_ACCESS_TOKEN', ''), (string) Env::get('WHATSAPP_API_VERSION', 'v21.0')));
+        $def(WhatsAppService::class, static fn ($c) => new WhatsAppService($c->get(Database::class), $c->get(Crypto::class), $c->get(WhatsAppTransport::class), $c->get(AuditLogger::class)));
         $def(PortalService::class, static fn ($c) => new PortalService($c->get(Database::class), $c->get(Crypto::class), $c->get(DocumentService::class)));
         $def(InvitationService::class, static fn ($c) => new InvitationService(
             $c->get(Database::class), $c->get(ChildRepository::class), $c->get(UserRepository::class), $c->get(PasswordHasher::class), $c->get(PasswordPolicy::class),
@@ -239,7 +244,8 @@ final class App
         $request->params = $m['params'];
 
         // CSRF sur toute requête modifiante
-        if (!in_array($request->method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        // Les webhooks de prestataires n'ont pas de session : ils sont authentifiés par signature (vérifiée par leur contrôleur).
+        if (!in_array($request->method, ['GET', 'HEAD', 'OPTIONS'], true) && !str_starts_with($request->path, '/webhooks/')) {
             $given = $request->post['_token'] ?? $request->header('X-CSRF-Token');
             if (!$this->c->get(Csrf::class)->verify(is_string($given) ? $given : null)) {
                 throw new HttpException(419, 'Formulaire expiré ou invalide. Rechargez la page et réessayez.');

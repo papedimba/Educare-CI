@@ -5,6 +5,7 @@ namespace App\Services\Portal;
 
 use App\Core\Database;
 use App\Services\Mailer;
+use App\Services\WhatsApp\WhatsAppService;
 
 /**
  * Notifications portail + e-mail (file SQL traitée par cron : `php bin/console notifications:send`).
@@ -14,7 +15,7 @@ final class NotificationService
 {
     public const MAX_ATTEMPTS = 5;
 
-    public function __construct(private readonly Database $db, private readonly Mailer $mailer, private readonly string $baseUrl)
+    public function __construct(private readonly Database $db, private readonly Mailer $mailer, private readonly string $baseUrl, private readonly ?WhatsAppService $whatsapp = null)
     {
     }
 
@@ -22,7 +23,8 @@ final class NotificationService
     {
         $now = gmdate('Y-m-d H:i:s');
         $base = ['user_id' => $userId, 'subject' => mb_substr($subject, 0, 160), 'body' => mb_substr($body, 0, 500), 'link' => $link, 'next_attempt_at' => $now, 'created_at' => $now];
-        $this->db->insert('notifications', $base + ['channel' => 'PORTAL', 'status' => 'SENT', 'sent_at' => $now]);
+        $nid = $this->db->insert('notifications', $base + ['channel' => 'PORTAL', 'status' => 'SENT', 'sent_at' => $now]);
+        $this->whatsapp?->enqueue($userId, $nid);
         if ($this->emailEnabled($userId)) {
             $this->db->insert('notifications', $base + ['channel' => 'EMAIL', 'status' => 'PENDING']);
         }
