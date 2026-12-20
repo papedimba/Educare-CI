@@ -1,0 +1,44 @@
+# Guides d'utilisation par profil — EDUCARE CI
+
+Version Phase 6 (données fictives de recette). Les écrans visibles dépendent des droits de chacun : si un menu manque, c'est normal.
+
+## Pour tous
+- **Connexion** : adresse e-mail + mot de passe (12 caractères minimum). À la première connexion, changer le mot de passe. La double authentification (application d'authentification) est recommandée ; elle peut être exigée par la direction.
+- **Verrouillage** : après plusieurs échecs, le compte est temporairement bloqué. Mot de passe oublié : lien « Mot de passe oublié » (e-mail).
+- **Notifications** (bouton en haut) : historique, et réglage « recevoir aussi par e-mail ».
+- **Confidentialité** : ne jamais partager son compte ; se déconnecter sur un poste partagé. Tout accès à un dossier d'enfant est journalisé.
+
+## Direction (directeur général, directeur d'antenne)
+- **Tableau de bord** `/direction` : effectifs, séances, comptes rendus, échanges avec les parents ; périodes semaine/mois/trimestre/année ; les finances n'apparaissent que si votre rôle y donne droit.
+- **À relire** : comptes rendus soumis par les spécialistes. Valider, ou renvoyer **avec un motif**. On ne relit jamais son propre compte rendu.
+- **Accès exceptionnels** (« bris de glace ») : revoir chaque accès d'urgence et son motif.
+- **Administration** : utilisateurs, rôles, antennes, années scolaires, salles, services, groupes ; journal d'audit.
+
+## Secrétariat et admission
+- **Enfants** : créer une fiche (identité, responsables légaux, contacts d'urgence, documents). Le système signale les doublons probables.
+- **Responsables** : indiquer l'autorité parentale et les droits de chaque responsable (ce qu'il peut voir). **Inviter au portail** : le parent reçoit un lien valable 72 h.
+- **Transferts d'antenne** : demandés par une antenne, validés par une autre personne (quatre yeux).
+- **Rendez-vous, congés, présences** : menus dédiés.
+
+## Spécialistes et personnel de suivi
+- **Mes enfants** (menu Suivi) : seuls les enfants de **votre équipe de suivi**. Un autre enfant demande un accès exceptionnel motivé (journalisé, revu par la direction).
+- **Séance** : planifier, puis « terminer » en notant les présences. Rédiger le **compte rendu** (objectifs, activités, participation, progrès, difficultés, recommandations, objectifs suivants), l'enregistrer en brouillon, puis **Soumettre à la relecture**.
+- **Après validation** : vous pouvez **partager aux parents** (acte distinct, avec motif, jamais pour le médical). Les réponses des parents vous sont notifiées et apparaissent dans le dossier.
+- **Synthèse périodique** d'un enfant : bouton « Synthèse » ; elle rassemble des faits (séances, présences, écrits validés). Elle ne contient **aucun diagnostic automatique** ; le bilan est rédigé par le professionnel.
+- **Notes privées** : visibles de vous seul. **Médical** : accès sur motif.
+
+## Comptabilité et caisse
+- **Factures** et avoirs, **encaissements** et reçus (espèces, virement, chèque ; le Mobile Money n'est jamais marqué confirmé sans prestataire).
+- **Dépenses** : saisie → approbation par une autre personne → décaissement. **Clôture de caisse** : comptage à l'aveugle, l'écart est ensuite révélé.
+- **Comptabilité** : écritures validées immuables (on contrepasse, on ne modifie pas) ; l'équilibre débit/crédit est vérifié chaque nuit. Le plan comptable est **simplifié** et à faire valider par un expert-comptable avant clôture.
+- **Paie** : préparation → validation par un autre → paiement (sans barème fiscal automatique à ce stade).
+
+## Parents (portail)
+- **Activation** : cliquer sur le lien reçu par e-mail, choisir un mot de passe. Vous ne voyez que **vos** enfants et ce que l'établissement vous autorise.
+- **Consulter** : présences, rendez-vous, comptes rendus **partagés**, bulletins publiés, documents, factures et reçus.
+- **Répondre** à un compte rendu : « J'ai lu », réponse, évolution à domicile ou signalement ; votre message est transmis au professionnel. Un autre parent du même enfant ne voit pas vos réponses.
+- **Messages et demandes** : au secrétariat ou à un service (rendez-vous, attestation, changement de coordonnées, absence).
+- **Application** : « Ajouter à l'écran d'accueil » ; rien n'est stocké sur le téléphone.
+
+## Administrateur technique
+Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) et `incident-response.md`. Il n'a **aucun accès aux contenus cliniques** par défaut.

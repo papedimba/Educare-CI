@@ -50,19 +50,17 @@ Préférer un **sous-domaine** (ex. `app.cespsy.org`) dont le DocumentRoot point
 8. `php bin/console user:create-superadmin` (mot de passe temporaire, MFA obligatoire à la première connexion).
 9. Vérifier permissions : `storage/` inaccessible par le web (hors DocumentRoot) ; test d'accès direct à `/.env`, `/storage/…`, `/vendor/…` → 404/403.
 10. Configurer les crons (§4).
-11. Lancer `php bin/console health:check` (BD, droits, clés, extensions, HTTPS, en-têtes).
+11. `php bin/console backup:keygen` (conserver la clé privée hors serveur), puis `php bin/console health:check` (BD, migrations, déclencheurs, clés, extensions, sauvegarde récente, crons récents).
 
 ## 4. Crons (cPanel → Cron Jobs)
 
 ```text
-* * * * *      /usr/local/bin/php /home/<compte>/educare/bin/console queue:work --max-time=50
-*/15 * * * *   /usr/local/bin/php /home/<compte>/educare/bin/console reminders:send
-15 1 * * *     /usr/local/bin/php /home/<compte>/educare/bin/console invoices:generate
+*/5 * * * *    /usr/local/bin/php /home/<compte>/educare/bin/console notifications:send
 30 2 * * *     /usr/local/bin/php /home/<compte>/educare/bin/console backup:run
 0 3 * * *      /usr/local/bin/php /home/<compte>/educare/bin/console accounting:verify
-0 4 * * 1      /usr/local/bin/php /home/<compte>/educare/bin/console retention:review
+0 * * * *      /usr/local/bin/php /home/<compte>/educare/bin/console health:check
 ```
-**Phase 4a** : `accounting:verify` est disponible dès maintenant (code retour ≠ 0 en cas d'incohérence, avertissement si les triggers d'immuabilité sont absents). `invoices:generate`, `queue:work`, `reminders:send`, `backup:run`, `retention:review` restent à venir.
+**Phase 6 : ces quatre tâches sont les seules existantes.** Les commandes `queue:work`, `reminders:send`, `invoices:generate` et `retention:review` envisagées en Phase 0 **n'existent pas** (la facturation d'abonnements est déclenchée depuis l'écran « Transport et cantine »). Détails, surveillance et restauration : `docs/operations-runbook.md`.
 **Triggers MySQL/MariaDB** : les migrations `0018_immuabilite_comptable` et `0020_immuabilite_decaissements` créent 12 triggers au total ; sur mutualisé, l'utilisateur de base doit avoir le privilège `TRIGGER`. S'il est refusé, noter l'écart, ne pas modifier la migration, et s'appuyer sur `accounting:verify` (avertissement) en attendant une solution.
 **Phase 5** : ajouter `*/5 * * * * … bin/console notifications:send` (traite la file d'e-mails du portail). **Un mailer SMTP est requis avant toute utilisation réelle** : en production, `LogMailer` refuse d'envoyer ; les invitations échouent proprement (aucune invitation créée) et les notifications passent en échec après 5 tentatives. Renseigner `APP_URL` (liens d'invitation).
 Chemin PHP CLI à confirmer (`which php` / MultiPHP). Le PHP CLI doit être de la même version que le web.
@@ -70,16 +68,14 @@ Chemin PHP CLI à confirmer (`which php` / MultiPHP). Le PHP CLI doit être de l
 ## 5. Mise à jour (déploiement contrôlé)
 
 1. Sauvegarde complète (BD + `storage/`) **avant** toute mise à jour ; vérifier qu'elle est lisible.
-2. Mode maintenance : `php bin/console maintenance:on`.
+2. Mode maintenance : `php bin/console maintenance:on` (page 503 pour les visiteurs ; `maintenance:off` pour rouvrir).
 3. Récupérer la version étiquetée (tag), `composer install --no-dev`, `php bin/console migrate` (les migrations sont transactionnelles quand MySQL le permet ; DDL MySQL = commit implicite → chaque migration doit être idempotente/réversible par script).
 4. `health:check`, tests de fumée manuels, `maintenance:off`.
 5. Retour arrière : restaurer la sauvegarde + version précédente du code.
 
 ## 6. Sauvegardes
 
-- `backup:run` : dump SQL + archive de `storage/documents`, chiffrés avec la **clé publique** de sauvegarde, rotation (7 quotidiennes, 4 hebdomadaires, 12 mensuelles — à valider).
-- Copie **hors hébergeur** (poste direction chiffré, stockage tiers conforme) ; la clé privée de déchiffrement n'est **pas** sur le serveur.
-- Restauration documentée et **testée** (Phase 6) sur une instance de test avec données fictives.
+Implémentées en Phase 6 : `backup:keygen` (une fois), `backup:run` (cron), `backup:verify`, `backup:restore`, rotation 7/4/12. Chiffrement par clé publique (la clé privée reste à la direction). **Copie hors hébergeur obligatoire et restauration à tester sur l'hébergement réel** : procédure complète dans `docs/operations-runbook.md` §2.
 
 ## 7. Vérifications de production
 

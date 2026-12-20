@@ -84,6 +84,9 @@ Compte rendu de séance structuré (brouillon → soumission → relecture par u
 ## Phase 6 — Exploitation et déploiement (≈ 10–15 j)
 Rapports/statistiques/exports (peuvent être livrés progressivement dès les phases précédentes), tests complets et responsive (Playwright), audit de sécurité, optimisation, sauvegardes + test de restauration, documentation, procédure d'incident, préparation cPanel, déploiement contrôlé sur données fictives, **go/no-go données réelles** conditionné aux critères §6 de `security-policy.md`.
 
+## Phase 6 — livrée (revue en attente)
+Sauvegardes chiffrées + restauration réellement testée, rotation, mode maintenance, `health:check` étendu (migrations, déclencheurs, sauvegarde < 26 h, crons récents), audit de sécurité automatisé (223 routes) et interne documenté, passage responsive/accessibilité, mesure de performance indicative, documentation d'exploitation (runbook, incident, guides, go/no-go, réversibilité/licences/TCO/justification technique). **Non fait** : déploiement sur l'hébergement réel, audit externe, SMTP de production, recette utilisateur, TCO chiffré (devis requis), exports SYSCOHADA, export individuel d'un dossier enfant.
+
 ## Jalons de validation
 | Jalon | Validation attendue |
 |---|---|

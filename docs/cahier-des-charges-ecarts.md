@@ -61,7 +61,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | Moindre privilège | ✅ |
 | Chiffrement des communications | ⏸ HTTPS à l'hébergement ; HSTS présent |
 | Protection des données stockées | ✅ chiffrement applicatif (clinique, documents, messages) |
-| Sauvegardes automatiques chiffrées hors site, test de restauration | ❌ **Phase 6** |
+| Sauvegardes automatiques chiffrées hors site, test de restauration | 🟡 **Phase 6** : sauvegarde chiffrée + restauration testée en développement ✅ ; copie hors site = procédure humaine (Q24) ; test sur l'hébergement réel à faire |
 | Journalisation connexions / consultations / modifications | ✅ |
 | Gestion d'incident, reprise après sinistre | ❌ **Phase 6** (documents) |
 | Consentement, conservation, archivage | 🟡 règles de conservation à décider (Q2/Q3) |
@@ -73,10 +73,10 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 |---|---|
 | Technologies « à étudier » : Laravel/Django, PostgreSQL | **Écart assumé** : PHP natif + MariaDB (contrainte d'hébergement mutualisé cPanel/Likuid, dépendances minimales, aucune licence). À justifier dans le dossier technique (**Phase 6**). |
 | Code source intégral remis, historique Git | ✅ dépôt |
-| Aucune licence payante, composants déclarés | ✅ à formaliser (**Phase 6**, inventaire des licences) |
+| Aucune licence payante, composants déclarés | ✅ inventaire dans `reversibility-licences-tco.md` |
 | Export documenté de la base | 🟡 schéma documenté ; procédure d'export **Phase 6** |
-| Documentation (manuel utilisateur, technique, reprise) | 🟡 technique ✅ ; manuel utilisateur et reprise **Phase 6** |
-| Coût total de possession 5 ans, devis | ⏸ rédaction commerciale (hors code) |
+| Documentation (manuel utilisateur, technique, reprise) | ✅ technique, exploitation (`operations-runbook.md`), incident, guides par profil (`user-guides.md`), réversibilité ; relecture par les utilisateurs pilotes à faire |
+| Coût total de possession 5 ans, devis | 🟡 trame prête dans `reversibility-licences-tco.md` §3 ; montants à renseigner (devis) |
 | Messagerie professionnelle : limites, délivrabilité, sauvegardes, coûts | ⏸ |
 | Évolutivité | ✅ architecture modulaire |
 | Formation des administrateurs et utilisateurs | ⏸ **Phase 6** |
@@ -95,7 +95,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 8 | Synthèse ou bilan | ✅ 5b |
 | 9 | Indicateurs de la direction | ✅ 5b (hors départements non installés) |
 | 10 | E-mails et notifications | 🟡 notifications ✅ ; boîtes @cespsy.com ⏸ ; SMTP à fournir |
-| 11 | Sauvegarde et restauration testées | ❌ Phase 6 |
+| 11 | Sauvegarde et restauration testées | 🟡 testées (automatisé + réel en développement) ; à rejouer sur l'hébergement réel |
 | 12 | Téléphone / tablette / ordinateur | ✅ responsive, vérifié par navigateur ; à rejouer en recette |
 
 ## 6. Décisions que ce cahier tranche ou ouvre

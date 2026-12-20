@@ -36,8 +36,12 @@ Les trois décisions métier (SINGLE_MULTI, finance intégrée, portail complet)
 | Q16 | Responsable de la protection des données / interlocuteur référent côté établissement | 1 | À désigner |
 | Q17 | Charte graphique (logo, couleurs) | 1 | Thème sobre neutre |
 | Q18 | Calendrier scolaire et exercice comptable (dates de début/fin) | 1 | Année scolaire sept.–juin ; exercice = année civile |
-| Q20 | Qui est « responsable de département », quels départements (orthophonie, psychologie, AESH…) ? Le relecteur doit-il être du même département que l'auteur ? | 5b | Rôle `responsable_departement` + périmètre d'antenne ; pas de table département |
+| Q20 | Qui est « responsable de département », quels départements (orthophonie, psychologie, AESH…) ? Le relecteur doit-il être du même département que l'auteur ? | 5b | **Option B retenue pour l'instant** (décision utilisateur) : rôle `responsable_departement` + périmètre d'antenne, sans table département ; à réexaminer après les premiers essais du circuit |
 | Q21 | Ordre et budget des modules du cahier des charges : AESH/formation, internat, soutien, loisirs, interventions scolaires, coaching, site public, SMS/WhatsApp | 6+ | Différés |
+| Q22 | Cession ou autorisation d'exploitation du code, réversibilité contractuelle, effacement en fin de contrat | 6 | À contractualiser avec la direction |
+| Q23 | Valider le choix PHP natif/MariaDB face à Laravel/Django/PostgreSQL du cahier des charges | 6 | Recommandé (voir `reversibility-licences-tco.md`) |
+| Q24 | Responsable et fréquence de la copie hors hébergeur ; objectif de temps de reprise après sinistre | 6 | À fixer |
+| Q25 | MFA obligatoire pour direction, comptabilité, administrateurs ? | 6 | Recommandée |
 
 ## C. Décisions techniques prises (à confirmer en revue)
 

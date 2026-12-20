@@ -78,13 +78,20 @@ Version 0.1 (Phase 0). Ce document est une **analyse technique et un registre de
 
 ## 7. Gestion d'incident (squelette)
 
-Détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
+Procédure détaillée : `docs/incident-response.md`. Résumé : détection (logs, alertes) → confinement (désactivation de comptes, rotation de clés) → évaluation → notification (direction, ARTCI/familles si exigé ⚖) → correction → retour d'expérience. Procédure détaillée à rédiger en Phase 6.
 
 ## 11. Phase 4c — rappels de sécurité implémentés
 
 - **Salaires** : lecture réservée à `hr.view` et aux permissions de paie, dans le périmètre d'antenne ; aucun salaire ni montant individuel dans le journal d'audit (identifiants, périodes et types seulement). Le personnel non RH, le caissier et les responsables transport/restauration n'ont aucun accès.
 - **Paie** : préparée, validée et payée par des droits distincts ; on ne valide jamais la paie qu'on a préparée (application + contrainte SQL) ; paie validée gelée ; aucun solde négatif au paiement.
 - **Abonnements** : les enfants ne sont vus que par matricule et nom ; chaque responsable ne voit et ne gère que sa catégorie ; aucune donnée clinique ; les factures générées restent des brouillons.
+
+## 13. Phase 6 — exploitation : rappels
+
+- **Sauvegardes** chiffrées par clé publique (clé privée hors serveur) ; fichier illisible sans elle ; intégrité SHA-256 ; refus de restaurer sur une base non vide ; fichier en 0600 hors DocumentRoot ; `.ecbk` refusé par `.htaccess` par précaution.
+- **Audit automatisé** (`SecurityAuditTest`) exécuté à chaque lot de tests : toute nouvelle route doit être protégée ou ajoutée explicitement à la liste publique.
+- **Maintenance** : `maintenance:on` coupe l'accès web (503) avant tout traitement.
+- Rapport et risques résiduels : `docs/security-audit-phase6.md` ; passage aux données réelles : `docs/go-no-go.md` (actuellement NO-GO).
 
 ## 12. Phase 5b — circuit de relecture et échanges parents : rappels de sécurité
 
