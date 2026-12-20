@@ -5,25 +5,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1f5f8b">
+<meta name="theme-color" content="#14602b">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
-<title><?= e($title ?? 'Espace parent') ?> — EDUCARE CI</title>
+<link rel="icon" href="/assets/img/icon-192.png" type="image/png">
+<title><?= e($title ?? 'Espace parent') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
 <link href="/assets/css/app.css" rel="stylesheet">
 </head>
-<body>
-<nav class="navbar navbar-dark bg-ec no-print">
-  <div class="container">
-    <a class="navbar-brand" href="/portal">EDUCARE CI · Espace parent</a>
-    <div class="d-flex align-items-center gap-2">
-      <a class="btn btn-sm btn-outline-light" href="/notifications">Notifications<?= $v->unread > 0 ? ' <span class="badge text-bg-warning">' . (int) $v->unread . '</span>' : '' ?></a>
+<body class="app-parent">
+<header class="parent-top no-print">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+    <a class="brand" href="/portal"><img src="/assets/img/logo.jpg" alt="" width="42" height="42" class="brand-logo"><span>CESPSY<small>Espace Parents</small></span></a>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a class="btn btn-sm btn-outline-light position-relative" href="/notifications"><?= icon('bell', 16) ?> Notifications<?= $v->unread > 0 ? ' <span class="badge text-bg-warning">' . (int) $v->unread . '</span>' : '' ?></a>
       <a class="btn btn-sm btn-outline-light" href="/portal/whatsapp">WhatsApp</a>
       <a class="btn btn-sm btn-outline-light" href="/password/change">Mot de passe</a>
       <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-sm btn-light" type="submit">Déconnexion</button></form>
     </div>
   </div>
-</nav>
+</header>
 <main class="container py-4">
   <?php foreach ($v->flashes() as $f): ?>
     <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
@@ -32,7 +32,7 @@
     <nav aria-label="Navigation de l'enfant" class="mb-3 no-print">
       <a href="/portal" class="small">← Mes enfants</a>
       <?php $base = '/portal/children/' . $link['uuid']; $p = $link['perms']; ?>
-      <div class="d-flex flex-wrap gap-2 mt-2">
+      <div class="child-tabs mt-2">
         <a class="btn btn-sm btn-outline-primary" href="<?= e($base) ?>"><?= e($link['first_name']) ?></a>
         <?php if ($p['portal.attendance.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/attendance">Présences</a><?php endif; ?>
         <?php if ($p['portal.appointments.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/appointments">Rendez-vous</a><?php endif; ?>

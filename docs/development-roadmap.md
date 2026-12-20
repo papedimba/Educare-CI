@@ -129,3 +129,10 @@ Pages fixes (accueil, présentation, programmes, admission, contact) et actualit
 
 ## Phase 7h — WhatsApp — VALIDÉE (compte Meta à créer plus tard)
 Notifications du portail doublées sur WhatsApp pour les responsables abonnés (consentement vérifié par code, retrait par STOP), gabarit générique sans variable, suivi de remise par webhook signé, supervision pour la direction. **Prérequis hors code** : compte WhatsApp Business, deux gabarits approuvés par Meta, webhook déclaré, validation du référent (Q33). **Différé** : réponses et messages libres, canal pour le personnel, SMS.
+
+## Phase 8 — Habillage CESPSY — IMPLÉMENTÉE (revue en attente)
+
+- **Objectif** : appliquer la charte du logo (vert, orange) et les maquettes fournies (site public, connexion, tableau de bord, accueil mobile, Espace Parents).
+- **Fait** : thème global ; menu latéral du personnel (groupes : Enfants et suivi, Scolarité, Services, Finances, Familles et site, Personnel, Administration), barre du haut avec notifications, menu du bas sur mobile (Accueil, Enfants, Agenda, Alertes, Plus) ; tableau de bord ; connexion ; Espace Parents (bandeau, cartes) ; site public (bandeau de contact, en-tête, héros, bande de services, à propos, mission/vision/valeurs, services, chiffres, actualités, appel à l'action, pied de page) ; PWA : icônes PNG 192/512, couleur de thème.
+- **Non repris des maquettes (décision de sécurité)** : diagnostic affiché (« TSA ») et répartition par diagnostic ; pourcentages inventés (progression, présence) ; photos d'enfants ; noms d'enfants fictifs. Un diagnostic ne s'affichera que s'il est partagé par un acte motivé (règle existante).
+- **Différé** : photos et illustrations validées (droits à l'image), graphiques réels du tableau de bord direction à restyler, habillage fin des pages secondaires (elles héritent du thème et du gabarit), recherche globale, textes définitifs.

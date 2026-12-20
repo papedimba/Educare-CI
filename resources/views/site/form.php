@@ -2,6 +2,7 @@
 $o = static fn (string $k): string => (string) ($old[$k] ?? '');
 $err = static fn (string $k): string => $errors[$k] ?? '';
 ?>
+<div class="container py-4">
 <h1 class="h3"><?= e($title) ?></h1>
 <?php if ($errors !== []): ?><div class="alert alert-danger" role="alert"><ul class="mb-0"><?php foreach ($errors as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <div class="alert alert-info small">Ne décrivez ici aucune information de santé ni de diagnostic : le personnel vous les demandera lors du rendez-vous.</div>
@@ -26,5 +27,6 @@ $err = static fn (string $k): string => $errors[$k] ?? '';
   <?php endif; ?>
   <div class="col-12"><label class="form-label" for="message"><?= $kind === 'CONTACT' ? 'Votre message' : 'Précisions (facultatif)' ?></label><textarea class="form-control" id="message" name="message" rows="5" maxlength="<?= $kind === 'CONTACT' ? 1500 : 1000 ?>"<?= $kind === 'CONTACT' ? ' required' : '' ?>><?= e($o('message')) ?></textarea></div>
   <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="consent" name="consent" value="1" required><label class="form-check-label" for="consent">J'accepte que l'établissement conserve ces informations et me recontacte à leur sujet.</label></div></div>
-  <div class="col-12"><button class="btn btn-ec" type="submit">Envoyer</button></div>
+  <div class="col-12"><button class="btn btn-primary btn-pill" type="submit">Envoyer</button></div>
 </form>
+</div>

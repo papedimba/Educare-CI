@@ -1,42 +1,57 @@
-<?php /** @var App\Core\View $v */ ?>
+<?php /** @var App\Core\View $v */
+$id = require __DIR__ . '/site/_identity.php';
+$cur = $v->currentPath;
+$act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === $p : str_starts_with($cur, $p)) ? ' active' : '';
+?>
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f5f8b">
-<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
-<title><?= e($title ?? 'Accueil') ?> — EDUCARE CI</title>
+<meta name="theme-color" content="#14602b">
+<link rel="icon" href="/assets/img/icon-192.png" type="image/png">
+<title><?= e($title ?? 'Accueil') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
 <link href="/assets/css/app.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-md navbar-dark bg-ec">
-  <div class="container">
-    <a class="navbar-brand" href="/site">EDUCARE CI</a>
-    <div class="d-flex flex-wrap gap-2 align-items-center">
-      <?php foreach ($pages as $slug => $label): if ($slug !== 'accueil' && $slug !== 'contact' && in_array($slug, $liveSlugs, true)): ?><a class="btn btn-sm btn-outline-light" href="/site/pages/<?= e($slug) ?>"><?= e($label) ?></a><?php endif; endforeach; ?>
-      <a class="btn btn-sm btn-outline-light" href="/site/actualites">Actualités</a>
-      <?php if ($antennes !== []): ?><a class="btn btn-sm btn-outline-light" href="/site/antennes">Antennes</a><?php endif; ?>
-      <a class="btn btn-sm btn-light" href="/site/formulaires/contact">Contact</a>
-      <a class="btn btn-sm btn-warning" href="/login">Espace connecté</a>
-    </div>
+<div class="site-topline d-none d-md-block"><div class="container d-flex flex-wrap justify-content-between gap-2 py-1">
+  <span><?= icon('pin', 14) ?> <?= e($id['address']) ?> &nbsp; <?= icon('phone', 14) ?> <?= e($id['phone']) ?> &nbsp; <?= icon('mail', 14) ?> <?= e($id['email']) ?></span>
+</div></div>
+<header class="site-header">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+    <a class="site-brand" href="/site"><img src="/assets/img/logo.jpg" alt="" width="56" height="55"><span><strong>CESPSY</strong><small>Cellule d'Éducation et de Suivi Psychologique</small></span></a>
+    <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Menu"><?= icon('menu', 20) ?></button>
+    <nav class="collapse d-lg-flex align-items-center gap-lg-1 site-nav" id="siteNav" aria-label="Navigation du site">
+      <a class="nav-link<?= $act('/site', true) ?>" href="/site">Accueil</a>
+      <?php foreach ($pages as $slug => $label): if ($slug !== 'accueil' && $slug !== 'contact' && in_array($slug, $liveSlugs, true)): ?><a class="nav-link<?= $act('/site/pages/' . $slug) ?>" href="/site/pages/<?= e($slug) ?>"><?= e($label) ?></a><?php endif; endforeach; ?>
+      <a class="nav-link<?= $act('/site/actualites') ?>" href="/site/actualites">Actualités</a>
+      <?php if ($antennes !== []): ?><a class="nav-link<?= $act('/site/antennes') ?>" href="/site/antennes">Antennes</a><?php endif; ?>
+      <a class="nav-link<?= $act('/site/formulaires/contact') ?>" href="/site/formulaires/contact">Contact</a>
+      <a class="btn btn-primary btn-pill ms-lg-2 mt-2 mt-lg-0" href="/login"><?= icon('user', 16) ?> Espace Application</a>
+    </nav>
   </div>
-</nav>
-<main class="container py-4">
-  <?php foreach ($v->flashes() as $f): ?>
+</header>
+<main>
+  <?php $flashes = $v->flashes(); if ($flashes !== []): ?><div class="container pt-3"><?php foreach ($flashes as $f): ?>
     <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
-  <?php endforeach; ?>
+  <?php endforeach; ?></div><?php endif; ?>
   <?= $content ?>
 </main>
-<footer class="container py-4 small text-muted border-top">
-  <div class="d-flex flex-wrap gap-3">
-    <a href="/site/formulaires/preinscription">Demande de préinscription</a>
-    <a href="/site/formulaires/rendez-vous">Demander un rendez-vous</a>
-    <a href="/site/formulaires/contact">Nous contacter</a>
+<footer class="site-footer mt-5">
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="col-md-5"><div class="d-flex align-items-center gap-2 mb-2"><img src="/assets/img/logo.jpg" alt="" width="44" height="44" class="brand-logo"><strong class="fs-5">CESPSY</strong></div>
+        <p class="small mb-0">Cellule d'Éducation et de Suivi Psychologique. Accompagner chaque enfant vers son plein potentiel.</p></div>
+      <div class="col-md-3"><div class="fw-semibold mb-2">Démarches</div>
+        <ul class="list-unstyled small mb-0"><li><a href="/site/formulaires/preinscription">Demande de préinscription</a></li><li><a href="/site/formulaires/rendez-vous">Demander un rendez-vous</a></li><li><a href="/site/formulaires/contact">Nous contacter</a></li></ul></div>
+      <div class="col-md-4"><div class="fw-semibold mb-2">Contact</div>
+        <ul class="list-unstyled small mb-0"><li><?= e($id['address']) ?></li><li><?= e($id['phone']) ?></li><li><?= e($id['email']) ?></li></ul></div>
+    </div>
+    <p class="small mt-3 mb-0 text-white-50">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
   </div>
-  <p class="mt-2 mb-0">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
 </footer>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/app.js"></script>
 </body>
 </html>

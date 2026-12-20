@@ -1,4 +1,5 @@
 <?php /** @var App\Core\View $v */ ?>
+<div class="container py-4">
 <h1 class="h3">Nos antennes</h1>
 <div class="row g-3">
   <?php foreach ($antennes as $a): ?>
@@ -8,4 +9,5 @@
       <?php if ($a['phone']): ?><div>Tél. : <?= e($a['phone']) ?></div><?php endif; ?>
     </div></div></div>
   <?php endforeach; ?>
+</div>
 </div>

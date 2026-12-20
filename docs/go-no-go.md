@@ -21,7 +21,7 @@
 | 15 | Validation écrite finale de la direction | Direction | ❌ | signature |
 | 16 | Cession / licence du code, réversibilité (export complet) et effacement en fin de contrat (Q22) | Direction + juridique | ❌ | contrat signé |
 | 17 | Objectif de reprise (24 h proposé) et copie hors hébergeur hebdomadaire acceptés (Q24) | Direction | 🟡 proposés, à confirmer | décision consignée |
-| 18 | **Seulement si le site public est activé** : textes, mentions légales, politique de confidentialité (Q32) | Direction + juridique | ❌ (site désactivé par défaut) | textes validés ; `site.enabled`=1 |
+| 18 | **Seulement si le site public est activé** : textes, **coordonnées et chiffres provisoires à remplacer (`site/_identity.php`)**, mentions légales, politique de confidentialité (Q32) | Direction + juridique | ❌ (site désactivé par défaut) | textes validés ; `site.enabled`=1 |
 | 19 | **Seulement si WhatsApp est activé** : compte Meta, deux gabarits approuvés, validation du transfert du numéro par le référent, essai réel avec numéros fictifs (Q33) | Direction + référent | ❌ reporté (canal inactif) | gabarits approuvés ; essai consigné |
 
 ## Synthèse
