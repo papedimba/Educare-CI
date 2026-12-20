@@ -27,6 +27,8 @@ use App\Services\AccountingService;
 use App\Services\BillingService;
 use App\Services\PaymentService;
 use App\Services\ExpenseService;
+use App\Services\Support\SupportPortalService;
+use App\Services\Support\SupportService;
 use App\Services\Aesh\AeshAssessmentService;
 use App\Services\Aesh\AeshService;
 use App\Services\Aesh\AeshTeachingService;
@@ -165,6 +167,8 @@ final class App
         $def(PayrollService::class, static fn ($c) => new PayrollService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
         $def(SubscriptionService::class, static fn ($c) => new SubscriptionService($c->get(Database::class), $c->get(BillingService::class), $c->get(AuditLogger::class)));
         $def(BoardingService::class, static fn ($c) => new BoardingService($c->get(Database::class), $c->get(Crypto::class), $c->get(ChildRepository::class), $c->get(AuditLogger::class), $c->get(ClinicalAccess::class), $c->get(NotificationService::class)));
+        $def(SupportService::class, static fn ($c) => new SupportService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
+        $def(SupportPortalService::class, static fn ($c) => new SupportPortalService($c->get(Database::class), $c->get(Crypto::class)));
         $def(AeshService::class, static fn ($c) => new AeshService($c->get(Database::class), $c->get(Crypto::class), $c->get(AuditLogger::class), $c->get(BillingService::class)));
         $def(AeshTeachingService::class, static fn ($c) => new AeshTeachingService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(AeshService::class)));
         $def(AeshAssessmentService::class, static fn ($c) => new AeshAssessmentService($c->get(Database::class), $c->get(AuditLogger::class), $c->get(AeshService::class), $c->get(SequenceService::class)));

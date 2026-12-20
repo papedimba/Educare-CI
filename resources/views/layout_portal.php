@@ -36,6 +36,7 @@
         <?php if ($p['portal.attendance.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/attendance">Présences</a><?php endif; ?>
         <?php if ($p['portal.appointments.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/appointments">Rendez-vous</a><?php endif; ?>
         <?php if ($p['portal.boarding.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/boarding">Internat</a><?php endif; ?>
+        <?php if ($p['portal.support.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/support">Soutien scolaire</a><?php endif; ?>
         <?php if ($p['portal.followups.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/followups">Suivis</a><?php endif; ?>
         <?php if ($p['portal.documents.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/reportcards">Bulletins</a><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/documents">Documents</a><?php endif; ?>
         <?php if ($p['portal.invoices.view']): ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/invoices">Factures</a><?php endif; ?>

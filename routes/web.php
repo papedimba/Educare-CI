@@ -19,6 +19,7 @@ use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
 use App\Controllers\Aesh\AeshController;
+use App\Controllers\Support\SupportController;
 use App\Controllers\Boarding\BoardingController;
 use App\Controllers\Boarding\BoardingExtrasController;
 use App\Controllers\DirectionController;
@@ -284,6 +285,25 @@ return static function (Router $r): void {
     $r->post('/finance/boarding/configure', [BoardingExtrasController::class, 'billingConfigure'], ['auth', 'perm:billing.manage']);
     $r->post('/finance/boarding/generate', [BoardingExtrasController::class, 'billingGenerate'], ['auth', 'perm:billing.manage']);
 
+    // Soutien scolaire (Phase 7c) : intervenants limités à leurs ateliers (contrôlé dans le service)
+    $sv = ['auth', 'perm:support.view|support.manage'];
+    $sm = ['auth', 'perm:support.manage'];
+    $st = ['auth', 'perm:support.teach'];
+    $r->get('/support', [SupportController::class, 'index'], $sv);
+    $r->post('/support/groups', [SupportController::class, 'create'], $sm);
+    $r->get('/support/groups/{uuid}', [SupportController::class, 'show'], $sv);
+    $r->post('/support/groups/{uuid}/close', [SupportController::class, 'close'], $sm);
+    $r->post('/support/groups/{uuid}/staff', [SupportController::class, 'assignStaff'], $sm);
+    $r->post('/support/groups/{uuid}/members', [SupportController::class, 'addMember'], $sm);
+    $r->post('/support/members/{uuid}/end', [SupportController::class, 'endMember'], $sm);
+    $r->post('/support/groups/{uuid}/sessions', [SupportController::class, 'addSession'], $st);
+    $r->get('/support/sessions/{uuid}', [SupportController::class, 'sessionSheet'], $sv);
+    $r->post('/support/sessions/{uuid}/attendance', [SupportController::class, 'attendance'], $st);
+    $r->post('/support/sessions/{uuid}/cancel', [SupportController::class, 'cancelSession'], $st);
+    $r->post('/support/groups/{uuid}/objectives', [SupportController::class, 'addObjective'], $st);
+    $r->post('/support/objectives/{uuid}/status', [SupportController::class, 'objectiveStatus'], $st);
+    $r->post('/support/objectives/{uuid}/share', [SupportController::class, 'shareObjective'], ['auth', 'perm:support.share']);
+
     // Formation AESH (Phase 7b) : adultes en formation ; périmètre d'antenne + permission dans les services
     $av = ['auth', 'perm:aesh.view'];
     $am = ['auth', 'perm:aesh.manage'];
@@ -329,6 +349,7 @@ return static function (Router $r): void {
     $r->post('/portal/children/{uuid}/followups/{item}/read', [PortalController::class, 'confirmRead'], $p);
     $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
     $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
+    $r->get('/portal/children/{uuid}/support', [PortalController::class, 'support'], $p);
     $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
     $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
     $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);
