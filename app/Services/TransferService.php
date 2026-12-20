@@ -106,6 +106,9 @@ final class TransferService
                 $stale = true; // l'annulation est validée ; l'erreur est levée après le commit
                 return;
             }
+            if ((int) $this->db->value("SELECT COUNT(*) FROM boarding_admissions WHERE child_id = ? AND status = 'ACTIVE'", [$child['id']]) > 0) {
+                throw new ValidationException(['transfer' => 'L\'enfant est admis à l\'internat : clôturer d\'abord son admission à l\'internat.']);
+            }
             $now = gmdate('Y-m-d H:i:s');
             $today = gmdate('Y-m-d');
             $note = mb_substr(trim($note), 0, 500);

@@ -10,6 +10,7 @@ $cards = [
   'Séances' => [['Programmées', $d['sessions']['programmees']], ['Réalisées', $d['sessions']['REALISEE']], ['Annulées', $d['sessions']['ANNULEE']]],
   'Comptes rendus' => [['Produits', $d['records']['produits']], ['En attente de validation', $d['records']['en_attente']], ['Validés', $d['records']['valides']], ['Publiés aux parents', $d['records']['publies']]],
   'Familles' => [['Réponses des parents', $d['parents']['reponses']], ['Lectures confirmées', $d['parents']['consultes']], ['Comptes parents actifs', $d['parents']['comptes_actifs']]],
+  'Internat' => [['Enfants admis', $d['boarding']['en_cours']], ['Nuits présentes (période)', $d['boarding']['nuits']], ['Incidents (période)', $d['boarding']['incidents']]],
   'Personnel' => [['Effectif actif', $d['staff']['effectif']], ['Spécialistes actifs', $d['staff']['specialistes']]],
 ];
 ?>
@@ -25,4 +26,4 @@ $cards = [
     <div class="d-flex justify-content-between"><span>Impayés échus</span><strong><?= e($m($d['finance']['impayes'])) ?></strong></div></div></div></div>
 <?php endif; ?>
 </div>
-<div class="alert alert-light border small">Départements non encore informatisés : formation AESH, internat, loisirs, interventions scolaires, coaching parental. Ils apparaîtront ici à l'installation de leurs modules.</div>
+<div class="alert alert-light border small">Départements non encore informatisés : formation AESH, loisirs, interventions scolaires, coaching parental. Ils apparaîtront ici à l'installation de leurs modules.</div>

@@ -50,6 +50,12 @@ final class DirectionDashboardService
             'consultes' => $n("SELECT COUNT(*) FROM record_reads d JOIN clinical_records r ON r.id = d.record_id JOIN children c ON c.id = r.child_id WHERE $cc AND d.read_at BETWEEN ? AND ?", array_merge($cp, [$start, $end])),
             'comptes_actifs' => $n("SELECT COUNT(DISTINCT g.id) FROM guardians g JOIN child_guardians cg ON cg.guardian_id = g.id AND cg.valid_to IS NULL JOIN children c ON c.id = cg.child_id WHERE $cc AND g.user_id IS NOT NULL", $cp),
         ];
+        [$bc, $bp] = $actor->scope->sql('b.antenne_id');
+        $out['boarding'] = [
+            'en_cours' => $n("SELECT COUNT(*) FROM boarding_admissions b WHERE $bc AND b.status = 'ACTIVE'", $bp),
+            'nuits' => $n("SELECT COUNT(*) FROM boarding_nights b WHERE $bc AND b.status = 'PRESENT' AND b.night_date BETWEEN ? AND ?", array_merge($bp, [$from, $to])),
+            'incidents' => $n("SELECT COUNT(*) FROM boarding_entries b WHERE $bc AND b.kind = 'INCIDENT' AND b.entry_date BETWEEN ? AND ?", array_merge($bp, [$from, $to])),
+        ];
         // Personnel : actif et rattaché au périmètre (ou à toutes les antennes)
         $now = gmdate('Y-m-d H:i:s');
         [$ac, $ap] = $actor->scope->sql('ua.antenne_id');

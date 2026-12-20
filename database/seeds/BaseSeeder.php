@@ -105,6 +105,11 @@ final class BaseSeeder
         'subscriptions.catering' => ['Gérer les abonnements restauration', 1],
         'clinical.review' => ['Relire, valider ou renvoyer les comptes rendus de séance des autres (jamais les siens)', 1],
         'dashboard.direction' => ['Tableau de bord de direction (indicateurs d\'activité de son périmètre)', 1],
+        'boarding.view' => ['Voir l\'internat de son périmètre (admissions, suivi quotidien hors santé, présences de nuit)', 1],
+        'boarding.manage' => ['Admettre à l\'internat et clôturer une admission', 1],
+        'boarding.log' => ['Saisir le suivi quotidien et l\'appel du soir', 1],
+        'boarding.health' => ['Lire et saisir les entrées de santé de l\'internat (accès journalisé)', 1],
+        'boarding.share' => ['Partager ou retirer un suivi d\'internat aux parents (acte motivé)', 1],
         'portal.invite' => ['Inviter un responsable légal au portail parents', 1],
         'portal.requests.handle' => ['Traiter les demandes des parents', 1],
         'portal.messages.staff' => ['Répondre à la messagerie des parents', 1],
@@ -139,6 +144,7 @@ final class BaseSeeder
             'infirmier' => ['Personnel infirmier', 'STAFF', 1],
             'comptable' => ['Comptable', 'STAFF', 1],
             'caissier' => ['Caissier', 'STAFF', 1],
+            'surveillant_internat' => ['Surveillant d\'internat', 'STAFF', 0],
             'responsable_transport' => ['Responsable transport', 'STAFF', 0],
             'responsable_restauration' => ['Responsable restauration', 'STAFF', 0],
             'responsable_departement' => ['Responsable de département', 'STAFF', 0],
@@ -255,6 +261,14 @@ final class BaseSeeder
                 'comptable' => ['hr.view', 'payroll.prepare', 'payroll.pay', 'subscriptions.view', 'subscriptions.transport', 'subscriptions.catering'],
                 'responsable_transport' => ['subscriptions.view', 'subscriptions.transport'],
                 'responsable_restauration' => ['subscriptions.view', 'subscriptions.catering'],
+            ],
+            // Phase 7a : internat. Le directeur d'antenne gère et partage ; la santé n'est lisible que par le personnel de santé (moindre privilège).
+            10 => [
+                'directeur_general' => ['boarding.view'],
+                'directeur_antenne' => ['boarding.view', 'boarding.manage', 'boarding.log', 'boarding.share'],
+                'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
+                'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
+                'responsable_departement' => ['boarding.view'],
             ],
             // Phase 5b (cahier des charges CESPSY). Relecture : direction et responsable de département ; l'assistant de direction n'a que le socle.
             9 => [

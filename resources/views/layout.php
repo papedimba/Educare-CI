@@ -20,6 +20,7 @@
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link<?= $v->currentPath === '/' ? ' active' : '' ?>" href="/">Tableau de bord</a></li>
+        <?php if ($v->can('boarding.view') || $v->can('boarding.manage')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/boarding') ?>" href="/boarding">Internat</a></li><?php endif; ?>
         <?php if ($v->can('dashboard.direction')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/direction') ?>" href="/direction">Direction</a></li><?php endif; ?>
         <?php if ($v->can('children.view')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/children') ?>" href="/children">Enfants</a></li><?php endif; ?>
         <?php if ($v->can('clinical.view') || $v->can('clinical.supervise')): ?><li class="nav-item"><a class="nav-link<?= $v->active('/care/children') ?>" href="/care/children">Suivi</a></li><?php endif; ?>

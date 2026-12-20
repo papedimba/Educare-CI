@@ -27,6 +27,8 @@ use App\Services\AccountingService;
 use App\Services\BillingService;
 use App\Services\PaymentService;
 use App\Services\ExpenseService;
+use App\Services\Boarding\BoardingPortalService;
+use App\Services\Boarding\BoardingService;
 use App\Services\DirectionDashboardService;
 use App\Services\PayrollService;
 use App\Services\Portal\FollowupReplyService;
@@ -155,6 +157,8 @@ final class App
         $def(FinanceReportService::class, static fn ($c) => new FinanceReportService($c->get(Database::class)));
         $def(PayrollService::class, static fn ($c) => new PayrollService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AccountingService::class), $c->get(AuditLogger::class)));
         $def(SubscriptionService::class, static fn ($c) => new SubscriptionService($c->get(Database::class), $c->get(BillingService::class), $c->get(AuditLogger::class)));
+        $def(BoardingService::class, static fn ($c) => new BoardingService($c->get(Database::class), $c->get(Crypto::class), $c->get(ChildRepository::class), $c->get(AuditLogger::class), $c->get(ClinicalAccess::class), $c->get(NotificationService::class)));
+        $def(BoardingPortalService::class, static fn ($c) => new BoardingPortalService($c->get(Database::class), $c->get(Crypto::class)));
         $def(DirectionDashboardService::class, static fn ($c) => new DirectionDashboardService($c->get(Database::class)));
         $def(PortalAccess::class, static fn ($c) => new PortalAccess($c->get(Database::class)));
         $def(NotificationService::class, static fn ($c) => new NotificationService($c->get(Database::class), $c->get(Mailer::class), (string) Env::get('APP_URL', 'http://localhost:8000')));

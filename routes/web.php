@@ -18,6 +18,7 @@ use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
+use App\Controllers\Boarding\BoardingController;
 use App\Controllers\DirectionController;
 use App\Controllers\NotificationController;
 use App\Controllers\School\GradeController;
@@ -248,6 +249,18 @@ return static function (Router $r): void {
 
     $r->get('/admin/audit', [AuditController::class, 'index'], ['auth', 'perm:audit.logs.view']);
 
+    // Internat (Phase 7a) : périmètre d'antenne + permission ; la santé est filtrée dans le service
+    $bv = ['auth', 'perm:boarding.view|boarding.manage'];
+    $r->get('/boarding', [BoardingController::class, 'index'], $bv);
+    $r->get('/boarding/admit', [BoardingController::class, 'admitForm'], ['auth', 'perm:boarding.manage']);
+    $r->post('/boarding/admissions', [BoardingController::class, 'admit'], ['auth', 'perm:boarding.manage']);
+    $r->get('/boarding/admissions/{uuid}', [BoardingController::class, 'show'], $bv);
+    $r->post('/boarding/admissions/{uuid}/entries', [BoardingController::class, 'addEntry'], ['auth', 'perm:boarding.log']);
+    $r->post('/boarding/admissions/{uuid}/end', [BoardingController::class, 'end'], ['auth', 'perm:boarding.manage']);
+    $r->post('/boarding/entries/{uuid}/share', [BoardingController::class, 'share'], ['auth', 'perm:boarding.share']);
+    $r->get('/boarding/nights', [BoardingController::class, 'nights'], $bv);
+    $r->post('/boarding/nights', [BoardingController::class, 'saveNights'], ['auth', 'perm:boarding.log']);
+
     // Portail parents (Phase 5) — comptes GUARDIAN uniquement ; lien actif + droit vérifiés dans PortalAccess
     $p = ['auth', 'portal'];
     $r->get('/portal', [PortalController::class, 'home'], $p);
@@ -260,6 +273,7 @@ return static function (Router $r): void {
     $r->get('/portal/children/{uuid}/followups/{item}', [PortalController::class, 'followup'], $p);
     $r->post('/portal/children/{uuid}/followups/{item}/read', [PortalController::class, 'confirmRead'], $p);
     $r->post('/portal/children/{uuid}/followups/{item}/reply', [PortalController::class, 'replyFollowup'], $p);
+    $r->get('/portal/children/{uuid}/boarding', [PortalController::class, 'boarding'], $p);
     $r->get('/portal/children/{uuid}/reportcards', [PortalController::class, 'reportCards'], $p);
     $r->get('/portal/children/{uuid}/documents', [PortalController::class, 'documents'], $p);
     $r->get('/portal/children/{uuid}/documents/{item}', [PortalController::class, 'documentLink'], $p);
