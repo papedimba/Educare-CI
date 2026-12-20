@@ -22,6 +22,18 @@ Créer un fichier temporaire `info.php` (supprimé aussitôt) ou utiliser « Mul
 | SMTP | hôte, quotas d'envoi | Notifications |
 | Sauvegardes hébergeur | fréquence, rétention, localisation | |
 
+## 1 bis. Pré-vérification automatique de l'hébergement (B2)
+
+Le script `tools/hosting-preflight.php` remplace l'`info.php` temporaire : il ne s'exécute qu'en ligne de commande (refus en HTTP), n'affiche aucun secret et laisse le serveur propre.
+
+```
+php tools/hosting-preflight.php                       # PHP et système seulement
+PF_DB_HOST=… PF_DB_NAME=… PF_DB_USER=… PF_DB_PASS=… php tools/hosting-preflight.php   # + base de données
+```
+
+Il vérifie : version de PHP (8.2 minimum, 8.4 cible), extensions (`pdo_mysql`, `mbstring`, `sodium`, `openssl`, `json`, `fileinfo`), chiffrement libsodium, Argon2id, mémoire, fonctions désactivées, fuseau `Africa/Abidjan`, disque, écriture. Avec les variables `PF_DB_*` : contraintes `CHECK` appliquées, InnoDB, utf8mb4, **privilège TRIGGER** (immuabilité comptable) et tables temporaires, via des tables `pf_*` créées puis supprimées. Facultatif : `PF_SMTP=hote:port`, `PF_HTTPS=hote`. Code retour 1 s'il y a un `[KO]`.
+Limites : ne voit ni cron, ni SSH, ni certificat HTTPS, ni DocumentRoot, ni sauvegardes de l'hébergeur, ni localisation des serveurs (à vérifier dans cPanel et par écrit). Supprimer le script du serveur après usage.
+
 ## 2. Structure sur le serveur
 
 ```text

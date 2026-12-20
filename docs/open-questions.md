@@ -78,7 +78,7 @@ Sur demande de l'utilisateur, les propositions ci-dessous sont **retenues comme 
 | ID | Proposition | Qui |
 |---|---|---|
 | B1 / Q16 | Désigner un référent (direction, pas un technicien). Demander à Likuid une **confirmation écrite** de la localisation des serveurs et sauvegardes, puis faire relire le dossier par un juriste local (loi 2013-450, ARTCI). Tant que ce n'est pas fait : **NO-GO données réelles**. | Direction, référent |
-| B2 | Créer un compte de test cPanel ; l'assistant prépare un script de vérification unique (PHP, `sodium`, triggers, cron, SSH) dont le résultat est renvoyé. | Direction, Likuid |
+| B2 | Créer un compte de test cPanel ; script `tools/hosting-preflight.php` **prêt et testé** (voir deployment-guide §1 bis) ; reste à l'exécuter sur le compte Likuid et à renvoyer le résultat (cron, SSH, HTTPS à vérifier à la main). | Direction, Likuid |
 | Q2 | Grille de départ à faire ajuster par le juriste : dossier clinique 10 ans après la sortie, comptabilité 10 ans, journaux d'audit 5 ans, coaching 5 ans (déjà confirmé). Aucune purge automatique avant validation. | Juriste |
 | Q3 | L'assistant rédige des gabarits de consentement (photo, portail, communication) ; le juriste les valide. | Assistant, juriste |
 

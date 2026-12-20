@@ -10,7 +10,7 @@ Version 0.1. Estimations d'effort **indicatives** (jours de développement assis
 ## Phase 0 — Cadrage (en cours)
 Livrables : CLAUDE.md, README, 9 documents `docs/`. **Sortie** : validation de la conception + réponses aux questions bloquantes B1–B5 (`open-questions.md`).
 
-## Phase 1 — Socle technique (≈ 15–20 j) — IMPLÉMENTÉE (revue en attente)
+## Phase 1 — Socle technique (≈ 15–20 j) — VALIDÉE
 1.1 Audit de l'environnement Likuid (§1 du guide de déploiement) — préalable.
 1.2 Squelette : `composer.json`, autoload, Env/Config, Request/Response, Router, Container, gestion d'erreurs, logs.
 1.3 PDO + migrateur (`schema_migrations`, checksum) + migrations 0001–0003 (organisation, utilisateurs, rôles, permissions, antennes, audit).
