@@ -76,3 +76,9 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Intervenant** (éducateur, enseignant, psychologue, orthophoniste…) : voit uniquement ses missions ; après la mission, *Marquer comme réalisée*, rédiger le rapport (brouillon modifiable), puis *Soumettre à relecture*.
 - **Partage aux parents** (direction / responsable pédagogique) : sur un rapport *validé* avec enfants concernés, *Partager aux parents* avec un motif ; les parents voient le déroulement et les suites à donner (jamais les observations) ; *Retirer aux parents* à tout moment.
 - **Relecteur** (direction, responsable de département) : ouvre la mission, *Valider* ou *Renvoyer* avec un motif ; on ne valide jamais son propre rapport.
+
+## Coaching parental
+- **Direction / responsable pédagogique** : menu *Coaching* → *Ouvrir un accompagnement* (enfant, coach, objectif sans diagnostic) ; changer de coach ; clore. Créer une *formation parentale* (date, horaires, places, formateur) et inscrire des responsables.
+- **Coach** : voit uniquement ses dossiers ; ajoute des notes (entretien, appel, visite). Pour un rendez-vous, utiliser le module Rendez-vous.
+- **Partage aux parents** (direction / responsable pédagogique) : *Partager aux parents* avec un motif ; le parent est prévenu sans contenu. Retrait possible.
+- **Parent** : bouton *Coaching parental* du portail : notes partagées, formations ouvertes, inscription/annulation (autorité parentale requise).

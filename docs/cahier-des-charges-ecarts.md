@@ -33,7 +33,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.6/4.7 | Internat : admissions et sorties, suivi quotidien (repas, sommeil, activités), transmissions, incidents, santé, appel du soir, rapport aux parents | ✅ **Phase 7a** | Santé : `boarding.health` + lecture journalisée, jamais visible des parents (contrainte SQL). **Reste** : présence du personnel d'internat, planning d'activités dédié, facturation de l'internat (à faire via le catalogue), indicateurs structurés repas/sommeil (texte libre en v1). |
 | 4.6 | Loisirs et attractions : activités, événements et inscriptions | ✅ | **7d** (événements, inscriptions, autorisation parentale, appel, vue parent). Tarif et brouillon de facture, inscription par les parents (Q29). |
 | 4.6 | Interventions scolaires : établissements partenaires, missions et rapports | ✅ | **7e** (partenaires, missions, intervenants, rapports relus par un autre). Partage externe différé (Q30). |
-| 4.6 | Coaching parental | ❌ | À planifier. |
+| 4.6 | Coaching parental | ✅ | **7f** (accompagnement de familles, notes partagées sur acte motivé, formations parentales avec inscription portail). Visioconférence et facturation différées (Q31). |
 | 4.9 | Facturation, paiements, reçus, impayés, dépenses, rémunérations, rapports | ✅ | Phase 4. Paiement en ligne : différé (B4). |
 | 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |
 | 4.10 | E-mail ✅ ; SMS/WhatsApp | 🟡 | SMS/WhatsApp ❌ (budget, B4). |

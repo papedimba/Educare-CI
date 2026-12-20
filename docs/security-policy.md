@@ -172,3 +172,8 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - Champs libres courts (objectif, intitulé) sans nom d'enfant ni donnée de santé ; notifications génériques ; contacts d'établissement limités au strict nécessaire.
 - Pas de portail pour les établissements partenaires ni de partage aux parents tant que Q30 n'est pas tranchée.
 - Partage aux parents (7e bis) : rapport validé uniquement, au moins un enfant concerné, motif obligatoire, retirable, contrainte SQL ; extrait sans observations ; notification générique ; consultation journalisée. Aucun accès externe pour les établissements.
+
+## 19. Phase 7f — coaching parental
+- Notes et objectifs chiffrés (finalité `coaching`) ; dossier visible du seul coach responsable et de la gestion de l'antenne (404 sinon) ; seul le coach responsable écrit ; consultation journalisée (`access_logs`).
+- Aucune note visible des parents par défaut : partage explicite, motivé, journalisé, retirable, contrainte SQL ; notification générique ; isolation entre familles.
+- Inscription aux formations par le portail : autorité parentale + droit `portal.coaching.register` + même antenne ; un parent n'annule que sa propre inscription ; capacité contrôlée sous verrou de ligne ; appel interdit avant la date.

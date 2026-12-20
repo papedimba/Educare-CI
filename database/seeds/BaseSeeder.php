@@ -124,6 +124,10 @@ final class BaseSeeder
         'intervention.report' => ['Intervenant : clôturer une mission et rédiger son rapport', 1],
         'intervention.validate' => ['Relire, valider ou renvoyer un rapport de mission (jamais le sien)', 1],
         'intervention.share' => ['Partager ou retirer aux parents un rapport de mission validé (acte motivé)', 1],
+        'coaching.view' => ['Voir les accompagnements dont on est coach et les formations parentales du périmètre (tout avec coaching.manage)', 1],
+        'coaching.manage' => ['Gérer accompagnements (ouverture, coach), formations parentales et inscriptions des responsables', 1],
+        'coaching.coach' => ['Coach : notes de suivi dans ses accompagnements, présences de ses formations', 1],
+        'coaching.share' => ['Partager ou retirer une note de coaching aux parents (acte motivé)', 1],
         'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
         'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
         'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
@@ -289,6 +293,15 @@ final class BaseSeeder
                 'surveillant_internat' => ['dashboard.view', 'boarding.view', 'boarding.log', 'appointments.view', 'leaves.request'],
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
+            ],
+            // Phase 7f : coaching parental. Le coach n'accède qu'à ses accompagnements ; les notes sont chiffrées.
+            18 => [
+                'directeur_general' => ['coaching.view'],
+                'directeur_antenne' => ['coaching.view', 'coaching.manage', 'coaching.share'],
+                'responsable_pedagogique' => ['coaching.view', 'coaching.manage', 'coaching.coach', 'coaching.share'],
+                'responsable_departement' => ['coaching.view', 'coaching.coach'],
+                'psychologue' => ['coaching.view', 'coaching.coach'],
+                'educateur_specialise' => ['coaching.view', 'coaching.coach'],
             ],
             // Phase 7e bis : partage motivé des rapports de mission aux parents.
             17 => [

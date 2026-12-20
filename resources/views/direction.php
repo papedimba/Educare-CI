@@ -27,4 +27,4 @@ $cards = [
     <div class="d-flex justify-content-between"><span>Impayés échus</span><strong><?= e($m($d['finance']['impayes'])) ?></strong></div></div></div></div>
 <?php endif; ?>
 </div>
-<div class="alert alert-light border small">Départements non encore informatisés : formation AESH, loisirs, coaching parental. Ils apparaîtront ici à l'installation de leurs modules.</div>
+<div class="alert alert-light border small">Départements non encore informatisés : site public et SMS. Ils apparaîtront ici à l'installation de leurs modules.</div>
