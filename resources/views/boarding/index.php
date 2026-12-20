@@ -1,7 +1,12 @@
+<?php /** @var App\Core\View $v */ ?>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <a class="btn btn-sm <?= $status === 'ACTIVE' ? 'btn-primary' : 'btn-outline-primary' ?>" href="/boarding">Admissions en cours</a>
   <a class="btn btn-sm <?= $status === 'ENDED' ? 'btn-primary' : 'btn-outline-primary' ?>" href="/boarding?status=ENDED">Sorties</a>
   <a class="btn btn-sm btn-outline-secondary" href="/boarding/nights">Appel du soir</a>
+  <a class="btn btn-sm btn-outline-secondary" href="/boarding/activities">Activités</a>
+  <?php if ($v->can('boarding.report') || $v->can('boarding.review')): ?><a class="btn btn-sm btn-outline-secondary" href="/boarding/reports">Rapports</a><?php endif; ?>
+  <?php if ($v->can('boarding.staff')): ?><a class="btn btn-sm btn-outline-secondary" href="/boarding/staff">Personnel</a><?php endif; ?>
+  <?php if ($v->can('billing.manage')): ?><a class="btn btn-sm btn-outline-secondary" href="/finance/boarding">Facturation</a><?php endif; ?>
   <?php if ($canManage): ?><a class="btn btn-ec ms-auto" href="/boarding/admit">Admettre un enfant</a><?php endif; ?>
 </div>
 <div class="table-responsive"><table class="table table-hover align-middle">

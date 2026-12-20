@@ -110,6 +110,9 @@ final class BaseSeeder
         'boarding.log' => ['Saisir le suivi quotidien et l\'appel du soir', 1],
         'boarding.health' => ['Lire et saisir les entrées de santé de l\'internat (accès journalisé)', 1],
         'boarding.share' => ['Partager ou retirer un suivi d\'internat aux parents (acte motivé)', 1],
+        'boarding.report' => ['Rédiger les rapports d\'internat destinés aux parents (relus par un autre)', 1],
+        'boarding.review' => ['Relire, valider, renvoyer et publier les rapports d\'internat (jamais les siens)', 1],
+        'boarding.staff' => ['Planifier et pointer le personnel d\'internat', 1],
         'portal.invite' => ['Inviter un responsable légal au portail parents', 1],
         'portal.requests.handle' => ['Traiter les demandes des parents', 1],
         'portal.messages.staff' => ['Répondre à la messagerie des parents', 1],
@@ -270,6 +273,14 @@ final class BaseSeeder
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
             ],
+            // Phase 7a bis : rapports d'internat (éducateurs rédigent ; responsables et direction relisent), personnel d'internat.
+            11 => [
+                'directeur_general' => ['boarding.review'],
+                'directeur_antenne' => ['boarding.review', 'boarding.staff'],
+                'responsable_departement' => ['boarding.review'],
+                'responsable_pedagogique' => ['boarding.view', 'boarding.review'],
+                'educateur_specialise' => ['boarding.view', 'boarding.log', 'boarding.report'],
+            ],
             // Phase 5b (cahier des charges CESPSY). Relecture : direction et responsable de département ; l'assistant de direction n'a que le socle.
             9 => [
                 'directeur_general' => ['clinical.review', 'dashboard.direction'],
@@ -338,7 +349,7 @@ final class BaseSeeder
             ['521', 'Banques', 5, 'TRESORERIE', 0], ['571', 'Caisse', 5, 'TRESORERIE', 0], ['572', 'Mobile Money (compte à valider)', 5, 'TRESORERIE', 0],
             ['604', 'Achats de fournitures consommables', 6, 'GESTION', 1], ['605', 'Autres achats', 6, 'GESTION', 1], ['622', 'Locations et charges locatives', 6, 'GESTION', 1], ['661', 'Rémunérations du personnel', 6, 'GESTION', 1],
             ['7061', 'Droits d\'inscription', 7, 'GESTION', 0], ['7062', 'Scolarité et mensualités', 7, 'GESTION', 0], ['7063', 'Thérapies et accompagnement', 7, 'GESTION', 0],
-            ['7064', 'Restauration', 7, 'GESTION', 0], ['7065', 'Transport', 7, 'GESTION', 0], ['7066', 'Activités', 7, 'GESTION', 0],
+            ['7064', 'Restauration', 7, 'GESTION', 0], ['7065', 'Transport', 7, 'GESTION', 0], ['7066', 'Activités', 7, 'GESTION', 0], ['7067', 'Internat', 7, 'GESTION', 0],
         ];
         foreach ($accounts as [$code, $label, $class, $type, $manual]) {
             $this->db->execute(

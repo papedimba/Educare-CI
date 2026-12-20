@@ -2,6 +2,15 @@
   <div class="alert alert-light border">Votre enfant n'a pas d'admission à l'internat.</div>
 <?php else: ?>
   <div class="card mb-3"><div class="card-body small">Internat depuis le <?= e($admission['start_date']) ?><?= $admission['status'] === 'ENDED' ? ' · sortie le ' . e((string) $admission['end_date']) : ' · en cours' ?></div></div>
+  <?php if ($reports !== []): ?>
+  <h2 class="h6">Rapports de l'internat</h2>
+  <?php foreach ($reports as $rp): ?>
+    <div class="card mb-3"><div class="card-header small">Période du <?= e($rp['period_start']) ?> au <?= e($rp['period_end']) ?></div><div class="card-body">
+      <?php foreach (App\Services\Boarding\BoardingReportService::FIELDS as $k => $label): if ($rp['content'][$k] === '') { continue; } ?>
+        <h3 class="h6"><?= e($label) ?></h3><p class="pre-wrap"><?= e($rp['content'][$k]) ?></p>
+      <?php endforeach; ?></div></div>
+  <?php endforeach; ?>
+  <?php endif; ?>
   <h2 class="h6">Informations partagées par l'équipe</h2>
   <div class="list-group mb-3">
     <?php foreach ($entries as $e): ?>

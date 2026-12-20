@@ -20,6 +20,7 @@ final class BoardingPortalService
         $adm = $this->db->one('SELECT id, start_date, end_date, status FROM boarding_admissions WHERE child_id = ? ORDER BY id DESC LIMIT 1', [$link['child_id']]);
         $entries = [];
         $nights = [];
+        $reports = [];
         if ($adm !== null) {
             $entries = $this->db->all(
                 "SELECT e.entry_date, e.kind, e.content_enc FROM boarding_entries e
@@ -32,7 +33,12 @@ final class BoardingPortalService
             }
             $nights = $this->db->all('SELECT night_date, status FROM boarding_nights WHERE child_id = ? AND night_date >= ? ORDER BY night_date DESC', [$link['child_id'], gmdate('Y-m-d', strtotime('-30 days'))]);
         }
+        // Rapports : uniquement ceux validés par un relecteur ET publiés par un acte motivé.
+        foreach ($this->db->all("SELECT period_start, period_end, published_at, content_enc FROM boarding_reports WHERE child_id = ? AND status = 'VALIDE' AND published_at IS NOT NULL ORDER BY period_end DESC LIMIT 24", [$link['child_id']]) as $r) {
+            $d = json_decode($this->crypto->decrypt((string) $r['content_enc'], BoardingService::PURPOSE), true);
+            $reports[] = ['period_start' => $r['period_start'], 'period_end' => $r['period_end'], 'content' => array_merge(array_fill_keys(array_keys(BoardingReportService::FIELDS), ''), is_array($d) ? $d : [])];
+        }
         $this->db->insert('access_logs', ['user_id' => $userId, 'child_id' => $link['child_id'], 'resource' => 'portal.boarding', 'purpose' => null, 'ip' => $request->ip(), 'created_at' => gmdate('Y-m-d H:i:s')]);
-        return ['admission' => $adm, 'entries' => $entries, 'nights' => $nights];
+        return ['admission' => $adm, 'entries' => $entries, 'nights' => $nights, 'reports' => $reports];
     }
 }

@@ -5,6 +5,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
   <div class="small text-muted">Entrée le <?= e($adm['start_date']) ?><?= $adm['status'] === 'ENDED' ? ' · sortie le ' . e((string) $adm['end_date']) . ' (' . e((string) $adm['end_reason']) . ')' : ' · admission en cours' ?></div>
   <?php if ($adm['notes'] !== ''): ?><div class="mt-2 pre-wrap small"><?= e($adm['notes']) ?></div><?php endif; ?>
 </div></div>
+<?php if ($v->can('boarding.report') && $adm['status'] === 'ACTIVE'): ?><p class="no-print"><a class="btn btn-sm btn-outline-secondary" href="/boarding/admissions/<?= e($adm['uuid']) ?>/reports/new">Rédiger un rapport pour la famille</a></p><?php endif; ?>
 <?php if ($errors !== [] && isset($errors['admission'])): ?><div class="alert alert-danger"><?= e($errors['admission']) ?></div><?php endif; ?>
 
 <?php if ($canLog): ?>

@@ -19,6 +19,7 @@ use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
 use App\Controllers\Boarding\BoardingController;
+use App\Controllers\Boarding\BoardingExtrasController;
 use App\Controllers\DirectionController;
 use App\Controllers\NotificationController;
 use App\Controllers\School\GradeController;
@@ -260,6 +261,27 @@ return static function (Router $r): void {
     $r->post('/boarding/entries/{uuid}/share', [BoardingController::class, 'share'], ['auth', 'perm:boarding.share']);
     $r->get('/boarding/nights', [BoardingController::class, 'nights'], $bv);
     $r->post('/boarding/nights', [BoardingController::class, 'saveNights'], ['auth', 'perm:boarding.log']);
+
+    // Internat, compléments (Phase 7a bis) : rapports relus, personnel, activités, facturation
+    $br = ['auth', 'perm:boarding.report|boarding.review'];
+    $r->get('/boarding/reports', [BoardingExtrasController::class, 'reportList'], $br);
+    $r->get('/boarding/admissions/{uuid}/reports/new', [BoardingExtrasController::class, 'reportNew'], ['auth', 'perm:boarding.report']);
+    $r->post('/boarding/admissions/{uuid}/reports', [BoardingExtrasController::class, 'reportCreate'], ['auth', 'perm:boarding.report']);
+    $r->get('/boarding/reports/{uuid}', [BoardingExtrasController::class, 'reportShow'], $br);
+    $r->post('/boarding/reports/{uuid}/update', [BoardingExtrasController::class, 'reportUpdate'], ['auth', 'perm:boarding.report']);
+    $r->post('/boarding/reports/{uuid}/submit', [BoardingExtrasController::class, 'reportSubmit'], ['auth', 'perm:boarding.report']);
+    $r->post('/boarding/reports/{uuid}/review', [BoardingExtrasController::class, 'reportReview'], ['auth', 'perm:boarding.review']);
+    $r->post('/boarding/reports/{uuid}/publish', [BoardingExtrasController::class, 'reportPublish'], ['auth', 'perm:boarding.review']);
+    $r->get('/boarding/staff', [BoardingExtrasController::class, 'staff'], ['auth', 'perm:boarding.staff']);
+    $r->post('/boarding/staff', [BoardingExtrasController::class, 'staffAssign'], ['auth', 'perm:boarding.staff']);
+    $r->post('/boarding/staff/{uuid}/status', [BoardingExtrasController::class, 'staffStatus'], ['auth', 'perm:boarding.staff']);
+    $r->post('/boarding/staff/{uuid}/remove', [BoardingExtrasController::class, 'staffRemove'], ['auth', 'perm:boarding.staff']);
+    $r->get('/boarding/activities', [BoardingExtrasController::class, 'activities'], $bv);
+    $r->post('/boarding/activities', [BoardingExtrasController::class, 'activityCreate'], ['auth', 'perm:boarding.manage']);
+    $r->post('/boarding/activities/{uuid}/cancel', [BoardingExtrasController::class, 'activityCancel'], ['auth', 'perm:boarding.manage']);
+    $r->get('/finance/boarding', [BoardingExtrasController::class, 'billing'], ['auth', 'perm:billing.manage']);
+    $r->post('/finance/boarding/configure', [BoardingExtrasController::class, 'billingConfigure'], ['auth', 'perm:billing.manage']);
+    $r->post('/finance/boarding/generate', [BoardingExtrasController::class, 'billingGenerate'], ['auth', 'perm:billing.manage']);
 
     // Portail parents (Phase 5) — comptes GUARDIAN uniquement ; lien actif + droit vérifiés dans PortalAccess
     $p = ['auth', 'portal'];
