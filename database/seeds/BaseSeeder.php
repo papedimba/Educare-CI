@@ -112,6 +112,10 @@ final class BaseSeeder
         'boarding.share' => ['Partager ou retirer un suivi d\'internat aux parents (acte motivé)', 1],
         'boarding.report' => ['Rédiger les rapports d\'internat destinés aux parents (relus par un autre)', 1],
         'boarding.review' => ['Relire, valider, renvoyer et publier les rapports d\'internat (jamais les siens)', 1],
+        'aesh.view' => ['Voir la formation AESH de son périmètre (vagues, apprenants, résultats)', 1],
+        'aesh.manage' => ['Gérer vagues, candidats, admissions, cours, séances et stages de la formation AESH', 1],
+        'aesh.teach' => ['Formateur : présences, évaluations, notes et suivi de stage', 1],
+        'aesh.validate' => ['Valider les résultats (jamais ceux qu\'on a proposés), délivrer et révoquer les attestations', 1],
         'boarding.staff' => ['Planifier et pointer le personnel d\'internat', 1],
         'portal.invite' => ['Inviter un responsable légal au portail parents', 1],
         'portal.requests.handle' => ['Traiter les demandes des parents', 1],
@@ -148,6 +152,7 @@ final class BaseSeeder
             'comptable' => ['Comptable', 'STAFF', 1],
             'caissier' => ['Caissier', 'STAFF', 1],
             'surveillant_internat' => ['Surveillant d\'internat', 'STAFF', 0],
+            'formateur_aesh' => ['Formateur AESH', 'STAFF', 0],
             'responsable_transport' => ['Responsable transport', 'STAFF', 0],
             'responsable_restauration' => ['Responsable restauration', 'STAFF', 0],
             'responsable_departement' => ['Responsable de département', 'STAFF', 0],
@@ -273,6 +278,15 @@ final class BaseSeeder
                 'infirmier' => ['boarding.view', 'boarding.log', 'boarding.health'],
                 'responsable_departement' => ['boarding.view'],
             ],
+            // Phase 7b : formation AESH. Le directeur d'antenne valide ; qui a proposé un résultat ne peut pas le valider.
+            12 => [
+                'directeur_general' => ['aesh.view', 'aesh.validate'],
+                'directeur_antenne' => ['aesh.view', 'aesh.manage', 'aesh.validate'],
+                'responsable_pedagogique' => ['aesh.view', 'aesh.manage', 'aesh.teach'],
+                'secretaire' => ['aesh.view', 'aesh.manage'],
+                'comptable' => ['aesh.view'],
+                'formateur_aesh' => ['dashboard.view', 'aesh.view', 'aesh.teach', 'leaves.request'],
+            ],
             // Phase 7a bis : rapports d'internat (éducateurs rédigent ; responsables et direction relisent), personnel d'internat.
             11 => [
                 'directeur_general' => ['boarding.review'],
@@ -349,7 +363,7 @@ final class BaseSeeder
             ['521', 'Banques', 5, 'TRESORERIE', 0], ['571', 'Caisse', 5, 'TRESORERIE', 0], ['572', 'Mobile Money (compte à valider)', 5, 'TRESORERIE', 0],
             ['604', 'Achats de fournitures consommables', 6, 'GESTION', 1], ['605', 'Autres achats', 6, 'GESTION', 1], ['622', 'Locations et charges locatives', 6, 'GESTION', 1], ['661', 'Rémunérations du personnel', 6, 'GESTION', 1],
             ['7061', 'Droits d\'inscription', 7, 'GESTION', 0], ['7062', 'Scolarité et mensualités', 7, 'GESTION', 0], ['7063', 'Thérapies et accompagnement', 7, 'GESTION', 0],
-            ['7064', 'Restauration', 7, 'GESTION', 0], ['7065', 'Transport', 7, 'GESTION', 0], ['7066', 'Activités', 7, 'GESTION', 0], ['7067', 'Internat', 7, 'GESTION', 0],
+            ['7064', 'Restauration', 7, 'GESTION', 0], ['7065', 'Transport', 7, 'GESTION', 0], ['7066', 'Activités', 7, 'GESTION', 0], ['7067', 'Internat', 7, 'GESTION', 0], ['7068', 'Formation', 7, 'GESTION', 0],
         ];
         foreach ($accounts as [$code, $label, $class, $type, $manual]) {
             $this->db->execute(

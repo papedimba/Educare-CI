@@ -19,7 +19,7 @@ final class BillingService
     public const PAYER_TYPES = ['FAMILLE' => 'Famille', 'EMPLOYEUR' => 'Employeur', 'ASSURANCE' => 'Assurance', 'ONG' => 'ONG / bailleur', 'AUTRE' => 'Autre'];
     public const CATEGORIES = [
         'INSCRIPTION' => ['Inscription', '7061'], 'SCOLARITE' => ['Scolarité', '7062'], 'MENSUALITE' => ['Mensualité', '7062'], 'THERAPIE' => ['Thérapie', '7063'],
-        'RESTAURATION' => ['Restauration', '7064'], 'TRANSPORT' => ['Transport', '7065'], 'ACTIVITE' => ['Activité', '7066'], 'INTERNAT' => ['Internat', '7067'],
+        'RESTAURATION' => ['Restauration', '7064'], 'TRANSPORT' => ['Transport', '7065'], 'ACTIVITE' => ['Activité', '7066'], 'INTERNAT' => ['Internat', '7067'], 'FORMATION' => ['Formation', '7068'],
     ];
 
     public function __construct(

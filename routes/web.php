@@ -18,6 +18,7 @@ use App\Controllers\Children\DocumentController;
 use App\Controllers\Children\GuardianController;
 use App\Controllers\Children\TransferController;
 use App\Controllers\DashboardController;
+use App\Controllers\Aesh\AeshController;
 use App\Controllers\Boarding\BoardingController;
 use App\Controllers\Boarding\BoardingExtrasController;
 use App\Controllers\DirectionController;
@@ -282,6 +283,38 @@ return static function (Router $r): void {
     $r->get('/finance/boarding', [BoardingExtrasController::class, 'billing'], ['auth', 'perm:billing.manage']);
     $r->post('/finance/boarding/configure', [BoardingExtrasController::class, 'billingConfigure'], ['auth', 'perm:billing.manage']);
     $r->post('/finance/boarding/generate', [BoardingExtrasController::class, 'billingGenerate'], ['auth', 'perm:billing.manage']);
+
+    // Formation AESH (Phase 7b) : adultes en formation ; périmètre d'antenne + permission dans les services
+    $av = ['auth', 'perm:aesh.view'];
+    $am = ['auth', 'perm:aesh.manage'];
+    $at = ['auth', 'perm:aesh.teach'];
+    $r->get('/aesh', [AeshController::class, 'index'], $av);
+    $r->post('/aesh/cohorts', [AeshController::class, 'createCohort'], $am);
+    $r->get('/aesh/cohorts/{uuid}', [AeshController::class, 'cohort'], $av);
+    $r->post('/aesh/cohorts/{uuid}/status', [AeshController::class, 'cohortStatus'], $am);
+    $r->post('/aesh/cohorts/{uuid}/courses', [AeshController::class, 'addCourse'], $am);
+    $r->post('/aesh/cohorts/{uuid}/sessions', [AeshController::class, 'addSession'], $am);
+    $r->post('/aesh/cohorts/{uuid}/assessments', [AeshController::class, 'addAssessment'], $at);
+    $r->post('/aesh/cohorts/{uuid}/materials', [AeshController::class, 'addMaterial'], $am);
+    $r->post('/aesh/cohorts/{uuid}/applications', [AeshController::class, 'apply'], $am);
+    $r->get('/aesh/candidates', [AeshController::class, 'candidates'], $av);
+    $r->post('/aesh/candidates', [AeshController::class, 'createCandidate'], $am);
+    $r->get('/aesh/enrollments/{uuid}', [AeshController::class, 'learner'], $av);
+    $r->post('/aesh/enrollments/{uuid}/decision', [AeshController::class, 'decide'], $am);
+    $r->post('/aesh/enrollments/{uuid}/abandon', [AeshController::class, 'abandon'], $am);
+    $r->post('/aesh/enrollments/{uuid}/bill', [AeshController::class, 'bill'], ['auth', 'perm:billing.manage']);
+    $r->post('/aesh/enrollments/{uuid}/internships', [AeshController::class, 'addInternship'], $am);
+    $r->post('/aesh/enrollments/{uuid}/propose', [AeshController::class, 'propose'], ['auth', 'perm:aesh.teach|aesh.manage']);
+    $r->post('/aesh/enrollments/{uuid}/validate', [AeshController::class, 'validate'], ['auth', 'perm:aesh.validate']);
+    $r->post('/aesh/enrollments/{uuid}/certificate', [AeshController::class, 'issue'], ['auth', 'perm:aesh.validate']);
+    $r->post('/aesh/internships/{uuid}', [AeshController::class, 'updateInternship'], $at);
+    $r->get('/aesh/certificates/{uuid}', [AeshController::class, 'certificate'], $av);
+    $r->post('/aesh/certificates/{uuid}/revoke', [AeshController::class, 'revoke'], ['auth', 'perm:aesh.validate']);
+    $r->get('/aesh/sessions/{uuid}', [AeshController::class, 'sessionSheet'], $av);
+    $r->post('/aesh/sessions/{uuid}/attendance', [AeshController::class, 'recordAttendance'], $at);
+    $r->post('/aesh/sessions/{uuid}/cancel', [AeshController::class, 'cancelSession'], $am);
+    $r->get('/aesh/assessments/{uuid}', [AeshController::class, 'assessment'], $av);
+    $r->post('/aesh/assessments/{uuid}/grades', [AeshController::class, 'saveGrades'], $at);
 
     // Portail parents (Phase 5) — comptes GUARDIAN uniquement ; lien actif + droit vérifiés dans PortalAccess
     $p = ['auth', 'portal'];
