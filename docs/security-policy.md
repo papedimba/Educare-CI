@@ -86,6 +86,13 @@ Procédure détaillée : `docs/incident-response.md`. Résumé : détection (log
 - **Paie** : préparée, validée et payée par des droits distincts ; on ne valide jamais la paie qu'on a préparée (application + contrainte SQL) ; paie validée gelée ; aucun solde négatif au paiement.
 - **Abonnements** : les enfants ne sont vus que par matricule et nom ; chaque responsable ne voit et ne gère que sa catégorie ; aucune donnée clinique ; les factures générées restent des brouillons.
 
+## 14. Phase 7a — internat : rappels de sécurité
+
+- **Cloisonnement** : permission + périmètre d'antenne à chaque requête ; la **santé** exige `boarding.health` (infirmier), n'est jamais montrée à la direction par défaut, et chaque lecture est écrite dans `access_logs`. Contrainte SQL : une entrée de santé ne peut pas devenir visible des parents.
+- **Parents** : seules les entrées explicitement partagées (repas/sommeil/activité par leur auteur à la saisie ; incident ou transmission par partage motivé de la direction, retirable) et les présences de nuit ; droit `portal.boarding.view` par responsable.
+- **Intégrité** : entrées immuables (rectification par nouvelle entrée), antidate limitée à 7 jours, pas de date future, plus de saisie après la sortie ; contenus chiffrés ; notifications d'incident génériques (aucun détail).
+- **Cohérence** : un enfant ne peut pas être transféré d'antenne pendant une admission d'internat active.
+
 ## 13. Phase 6 — exploitation : rappels
 
 - **Sauvegardes** chiffrées par clé publique (clé privée hors serveur) ; fichier illisible sans elle ; intégrité SHA-256 ; refus de restaurer sur une base non vide ; fichier en 0600 hors DocumentRoot ; `.ecbk` refusé par `.htaccess` par précaution.

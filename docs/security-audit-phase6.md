@@ -6,7 +6,7 @@ Nature : **audit interne automatisé et manuel, réalisé par l'équipe de déve
 
 | Contrôle | Méthode | Résultat |
 |---|---|---|
-| Toute route est protégée ou explicitement publique | `SecurityAuditTest` : 223 routes énumérées ; seules 11 routes publiques (connexion, MFA, mot de passe oublié/réinitialisation, activation du portail) | OK |
+| Toute route est protégée ou explicitement publique | `SecurityAuditTest` : 233 routes énumérées (223 à l'origine de la Phase 6, 10 ajoutées par l'internat) ; seules 11 routes publiques (connexion, MFA, mot de passe oublié/réinitialisation, activation du portail) | OK |
 | Anonyme → aucune route interne ne répond 200 | requête sur chacune des routes, GET et POST | OK (302 vers `/login` ou 401/403/419) |
 | Compte connecté **sans aucun droit** | chaque route à permission → 403/404 | OK |
 | Compte **parent** sur les routes du personnel | chaque route du personnel → 403/404 | OK |

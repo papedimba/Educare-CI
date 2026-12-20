@@ -172,6 +172,10 @@ invoices/payments/refunds/expenses ─(source)→ journal_entries 1─N journal_
 - TVA applicable aux prestations (colonne `tax_rate` prévue, valeur par défaut 0).
 - Granularité exacte du plan comptable et des états financiers (voir open-questions).
 
+## 15. État d'implémentation (Phase 7a — internat)
+
+Migration `0025_internat` : `boarding_admissions` (une admission **active** par enfant : `UNIQUE(child_id, active_key)` ; contrainte d'état ACTIVE/ENDED, motif de sortie obligatoire ; notes chiffrées, finalité `boarding`), `boarding_entries` (entrées **immuables**, contenu chiffré ; `CHECK` : la santé reste toujours `TEAM`, tout partage porte qui/quand/pourquoi ; rectification par `corrects_id`), `boarding_nights` (appel du soir, une ligne par admission et par nuit). Rattrapage : droit `portal.boarding.view` pour les liens avec autorité parentale. Garde-fou ajouté au transfert d'enfants : refusé tant qu'une admission d'internat est active.
+
 ## 14. État d'implémentation (Phase 5b)
 
 Migration `0024_circuit_seance_reponses` : `clinical_records` + `submitted_at`, `validated_by` (CHECK `validated_by` ≠ `author_id`, FK), statuts BROUILLON/SOUMIS/VALIDE ; `clinical_review_log` (SUBMIT/VALIDATE/RETURN, motif) ; `record_replies` (REPONSE/DOMICILE/SIGNALEMENT, corps chiffré finalité `message`, `seen_at`) ; `record_reads` (confirmation de lecture par responsable) ; `notification_preferences` (e-mail activé ou non). Rattrapage : droit `portal.followups.reply` accordé aux liens actifs avec autorité parentale.

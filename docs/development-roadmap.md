@@ -87,6 +87,9 @@ Rapports/statistiques/exports (peuvent être livrés progressivement dès les ph
 ## Phase 6 — livrée (revue en attente)
 Sauvegardes chiffrées + restauration réellement testée, rotation, mode maintenance, `health:check` étendu (migrations, déclencheurs, sauvegarde < 26 h, crons récents), audit de sécurité automatisé (223 routes) et interne documenté, passage responsive/accessibilité, mesure de performance indicative, documentation d'exploitation (runbook, incident, guides, go/no-go, réversibilité/licences/TCO/justification technique). **Non fait** : déploiement sur l'hébergement réel, audit externe, SMTP de production, recette utilisateur, TCO chiffré (devis requis), exports SYSCOHADA, export individuel d'un dossier enfant.
 
+## Phase 7a — Module Internat — IMPLÉMENTÉE (revue en attente)
+Admission/sortie, suivi quotidien chiffré (repas, sommeil, activités, transmissions, incidents, santé restreinte), appel du soir, partage aux parents contrôlé, vue parent, indicateurs de direction, rôle `surveillant_internat`. **Différé** : présence du personnel d'internat, planning d'activités, facturation automatique de l'internat, indicateurs structurés. **Modules restants** : formation AESH, soutien scolaire, loisirs, interventions scolaires, coaching parental (ordre à confirmer, Q21), site public, SMS/WhatsApp.
+
 ## Jalons de validation
 | Jalon | Validation attendue |
 |---|---|

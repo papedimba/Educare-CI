@@ -121,6 +121,11 @@ Nouvelles permissions : `assessment.templates.manage`, `timetable.view|manage`, 
 - **Congés** : tout le personnel demande (`leaves.request`) ; décision et remplacements : direction d'antenne, administrateur, responsable pédagogique, **jamais sur sa propre demande**, uniquement pour le personnel du périmètre.
 - Les droits sont appliqués une seule fois par base (marqueur `seed.grants_version`), sans écraser un retrait manuel. Test : `SeederUpgradeTest::testPhase3bGrantsLeastPrivilege`.
 
+## 15. Implémentation Phase 7a (grants version 10) — internat
+
+Droits : `boarding.view` (voir l'internat de son périmètre, hors santé), `boarding.manage` (admettre/clôturer), `boarding.log` (saisie quotidienne, appel du soir), `boarding.health` (lire/saisir la santé, lecture journalisée), `boarding.share` (partager/retirer aux parents, motif obligatoire). Côté parent : `portal.boarding.view` par responsable (défaut = autorité parentale).
+Attribution : `directeur_antenne` → view, manage, log, share (**pas** health) ; `directeur_general` et `responsable_departement` → view ; nouveau rôle `surveillant_internat` → dashboard, view, log, rendez-vous, congés ; `infirmier` → view, log, health. `administrateur`, `secretaire` : aucun droit internat (testé). Toutes les routes sont en plus bornées par le périmètre d'antenne.
+
 ## 14. Implémentation Phase 5b (grants version 9)
 
 Nouveaux droits : `clinical.review` (relire/valider ou renvoyer un compte rendu soumis ; jamais le sien), `dashboard.direction` (tableau de bord `/direction`). Attribution : `directeur_general`, `directeur_antenne` → les deux ; `responsable_departement` (nouveau) → `dashboard.view`, `clinical.review`, `clinical.supervise`, `sessions.view`, `attendance.view`, `dashboard.direction`, `appointments.view`, `leaves.request` ; `assistant_direction` (nouveau) → `dashboard.view`, `appointments.view`, `leaves.request` seulement. `administrateur` n'a aucun droit clinique ni de relecture (testé). Côté parent : droit par responsable `portal.followups.reply` (défaut = autorité parentale).

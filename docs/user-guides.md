@@ -27,6 +27,13 @@ Version Phase 6 (données fictives de recette). Les écrans visibles dépendent 
 - **Synthèse périodique** d'un enfant : bouton « Synthèse » ; elle rassemble des faits (séances, présences, écrits validés). Elle ne contient **aucun diagnostic automatique** ; le bilan est rédigé par le professionnel.
 - **Notes privées** : visibles de vous seul. **Médical** : accès sur motif.
 
+## Internat
+- **Direction d'antenne** : *Internat → Admettre un enfant* (recherche par nom ou matricule, enfant inscrit uniquement) ; clôture d'une admission avec motif. Un enfant admis à l'internat ne peut pas être transféré avant sa sortie.
+- **Surveillants** : saisir le suivi (repas, sommeil, activité, transmission, incident) ; cocher « partagé aux parents » seulement pour le suivi courant. Une entrée ne se modifie pas : on ajoute une entrée *rectificative*. **Appel du soir** : une ligne par enfant (présent, absent, en permission), correction possible jusqu'à 7 jours.
+- **Infirmier** : seul à voir et saisir les entrées de **santé** (chaque lecture est journalisée) ; jamais visibles des parents.
+- **Direction** : partager ou retirer un incident/une transmission aux parents, avec un motif. Les incidents vous notifient.
+- **Parents** : bouton *Internat* : informations partagées et présences de nuit.
+
 ## Comptabilité et caisse
 - **Factures** et avoirs, **encaissements** et reçus (espèces, virement, chèque ; le Mobile Money n'est jamais marqué confirmé sans prestataire).
 - **Dépenses** : saisie → approbation par une autre personne → décaissement. **Clôture de caisse** : comptage à l'aveugle, l'écart est ensuite révélé.

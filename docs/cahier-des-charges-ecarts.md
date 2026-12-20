@@ -30,7 +30,7 @@ Légende : ✅ couvert · 🟡 partiel · ❌ absent · ⏸ hors code (hébergem
 | 4.6 | Départements : direction, administration, comptabilité, rééducation | ✅/🟡 | Pas de notion de « département » en base : droits par rôle et antenne (voir §3). |
 | 4.6/4.8 | Formation AESH | ❌ | Module à part entière, à planifier selon budget. |
 | 4.6 | Soutien scolaire (classes, présences, résultats, bulletins) | ✅ | Phase 3b. |
-| 4.6/4.7 | Internat (admissions, suivi quotidien, transmissions, incidents, santé) | ❌ | À planifier ; données de santé : mêmes garde-fous que le médical. |
+| 4.6/4.7 | Internat : admissions et sorties, suivi quotidien (repas, sommeil, activités), transmissions, incidents, santé, appel du soir, rapport aux parents | ✅ **Phase 7a** | Santé : `boarding.health` + lecture journalisée, jamais visible des parents (contrainte SQL). **Reste** : présence du personnel d'internat, planning d'activités dédié, facturation de l'internat (à faire via le catalogue), indicateurs structurés repas/sommeil (texte libre en v1). |
 | 4.6 | Loisirs, interventions scolaires, coaching parental | ❌ | À planifier. |
 | 4.9 | Facturation, paiements, reçus, impayés, dépenses, rémunérations, rapports | ✅ | Phase 4. Paiement en ligne : différé (B4). |
 | 4.10 | Notifications internes (CR publié, réponse parentale, document à valider, paiement…) | 🟡 | **5b** : CR soumis/validé/renvoyé, réponse parentale. Séance programmée, réunion, paiement : à compléter. |
