@@ -23,6 +23,7 @@
 | 17 | Objectif de reprise (24 h proposé) et copie hors hébergeur hebdomadaire acceptés (Q24) | Direction | 🟡 proposés, à confirmer | décision consignée |
 | 18 | **Seulement si le site public est activé** : textes (**projet rédigé dans `docs/site-textes-a-valider.md`, à valider**), **coordonnées et chiffres provisoires à remplacer (`site/_identity.php`)**, mentions légales, politique de confidentialité (Q32) | Direction + juridique | ❌ (site désactivé par défaut) | textes validés ; `site.enabled`=1 |
 | 18 bis | **Photos du site public** (`public/assets/img/site/`, 12 images fournies par la direction, déclarées libres de droits) : confirmer par écrit leur **origine** (images de synthèse ou photos réelles) et, si ce sont de vraies personnes, les **droits à l'image** (enfants : autorisation des responsables légaux). Les textes déformés les plus visibles (car, polo et affiches de la classe, bannière et écran des deux photos de formation) ont été **retirés par recadrage** ; restent de **petits logos illisibles sur quelques vêtements** (sensibilisation, loisirs) et la façade, à remplacer ou retoucher avant mise en ligne | Direction + juridique | ❌ | origine et droits confirmés ; images retouchées ou remplacées |
+| 18 ter | **Site public : règle des quatre yeux désactivée** (une seule personne gère le site). À réactiver (`site.four_eyes`, Réglages du site) dès qu'une seconde personne est habilitée, et avant toute publication de contenu sensible. | Direction | Ouvert |
 | 19 | **Seulement si WhatsApp est activé** : compte Meta, deux gabarits approuvés, validation du transfert du numéro par le référent, essai réel avec numéros fictifs (Q33) | Direction + référent | ❌ reporté (canal inactif) | gabarits approuvés ; essai consigné |
 
 ## Synthèse
@@ -45,5 +46,3 @@
 6. Décision écrite de la direction (15), puis seulement migration vers les données réelles.
 
 **Règle** : un seul ❌ parmi 1–9 et 15 suffit à maintenir le NO-GO. Les points 11 à 14 sont des prérequis du démarrage réel mais peuvent se faire pendant la phase pilote sur données fictives.
-
-| 18 ter | **Site public : règle des quatre yeux désactivée** (une seule personne gère le site). À réactiver (`site.four_eyes`, Réglages du site) dès qu'une seconde personne est habilitée, et avant toute publication de contenu sensible. | Direction | Ouvert |
