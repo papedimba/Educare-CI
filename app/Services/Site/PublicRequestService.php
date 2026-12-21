@@ -81,7 +81,7 @@ final class PublicRequestService
 
     /**
      * @param array<string,mixed> $in
-     * @return string 'ACCEPTE' (stockée), 'IGNORE' (robot ou doublon : réponse identique, rien de stocké)
+     * @return string 'ACCEPTE' (stockée), 'IGNORE' (robot ou doublon : réponse identique, rien de stocké) ; un envoi trop rapide lève une ValidationException
      * @throws ValidationException erreurs de saisie ou limite atteinte
      */
     public function submit(string $kind, array $in, Request $request): string
@@ -99,9 +99,13 @@ final class PublicRequestService
             return 'IGNORE';
         }
         $tok = $this->checkToken((string) ($in['_t'] ?? ''));
-        if ($tok === 'fast' || $tok === 'forged') {
+        if ($tok === 'forged') {
             $this->attempt($ip, 'BOT');
             return 'IGNORE';
+        }
+        if ($tok === 'fast') { // une personne pressée (remplissage automatique) ne doit pas perdre son message en silence
+            $this->attempt($ip, 'BOT'); // compte quand même dans la limite par adresse
+            throw new ValidationException(['form' => 'Merci de patienter quelques secondes, puis appuyez de nouveau sur « Envoyer » : votre saisie est conservée.']);
         }
         if ($tok === 'expired') {
             $this->attempt($ip, 'INVALIDE');

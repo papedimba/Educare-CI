@@ -233,7 +233,7 @@ final class SiteTest extends TestCase
         // champ piège rempli : réponse identique, rien de stocké
         $this->assertSame('IGNORE', $this->reqs->submit('CONTACT', $this->form(['website' => 'http://spam.test']), $this->req));
         // formulaire rempli trop vite, ou jeton falsifié
-        $this->assertSame('IGNORE', $this->reqs->submit('CONTACT', $this->form([], 'CONTACT', 0), $this->req));
+        $this->fails(fn () => $this->reqs->submit('CONTACT', $this->form([], 'CONTACT', 0), $this->req)); // trop vite : message d'attente, pas de perte silencieuse
         $this->assertSame('IGNORE', $this->reqs->submit('CONTACT', $this->form(['_t' => '123.abc']), $this->req));
         $this->assertSame('IGNORE', $this->reqs->submit('CONTACT', $this->form(['_t' => '']), $this->req));
         $this->assertSame(0, $this->n());
@@ -297,9 +297,10 @@ final class SiteTest extends TestCase
         $this->assertStringContainsString('name="website"', $page->body);
         $this->assertStringContainsString('name="_t"', $page->body);
         $this->assertStringContainsString('aucune information de santé', $page->body);
-        // un robot qui poste immédiatement obtient la même page de remerciement mais rien n'est stocké
+        // envoi immédiat : rien n'est stocké et la personne est invitée à patienter (pas de perte silencieuse)
         $res = $c->post('/site/formulaires/contact', $this->form([], 'CONTACT', 0), true, '10.2.0.1');
-        $this->assertContains($res->status, [302, 303]);
+        $this->assertSame(422, $res->status);
+        $this->assertStringContainsString('patienter quelques secondes', $res->body);
         $this->assertSame(0, $this->n());
         $ok = $this->client();
         $ok->get('/site/formulaires/contact');
