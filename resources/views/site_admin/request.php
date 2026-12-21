@@ -19,7 +19,7 @@
 </div></div>
 <div class="alert alert-light border small">Aucun dossier enfant n'est créé automatiquement : recontactez la famille, puis créez l'admission dans le module Enfants si elle se poursuit.</div>
 <?php if ($x['status'] === 'NOUVELLE' || $x['status'] === 'EN_COURS'): ?>
-<form method="post" action="/site-admin/requests/<?= e($x['uuid']) ?>/status" class="d-flex gap-2 no-print"><?= $v->csrfField() ?>
-  <select class="form-select w-auto" name="status" aria-label="Nouveau statut"><?php if ($x['status'] === 'NOUVELLE'): ?><option value="EN_COURS">En cours de traitement</option><?php endif; ?><option value="TRAITEE">Traitée</option><option value="REJETEE">Rejetée (hors sujet ou indésirable)</option></select>
+<form method="post" action="/site-admin/requests/<?= e($x['uuid']) ?>/status" class="d-flex flex-wrap gap-2 no-print"><?= $v->csrfField() ?>
+  <select class="form-select w-auto flex-grow-1" name="status" aria-label="Nouveau statut"><?php if ($x['status'] === 'NOUVELLE'): ?><option value="EN_COURS">En cours de traitement</option><?php endif; ?><option value="TRAITEE">Traitée</option><option value="REJETEE">Rejetée (hors sujet ou indésirable)</option></select>
   <button class="btn btn-ec" type="submit">Mettre à jour</button></form>
 <?php endif; ?>
