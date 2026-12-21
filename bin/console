@@ -248,6 +248,31 @@ switch ($cmd) {
         }
         break;
 
+    case 'demo:parents':
+        // Ajoute 3 comptes Espace Parents FICTIFS à des données d'exemple déjà chargées.
+        $email = (string) ($argv[2] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || ($argv[3] ?? '') !== '--fictif') {
+            fwrite(STDERR, "Usage : php bin/console demo:parents <email du super administrateur> --fictif\n");
+            exit(1);
+        }
+        try {
+            $app = $boot();
+            $db = $app->c->get(Database::class);
+            $uid = (int) $db->value("SELECT id FROM users WHERE email = ? AND status = 'ACTIVE' AND user_type = 'STAFF'", [mb_strtolower($email)]);
+            if ($uid === 0) {
+                throw new \RuntimeException('Compte introuvable ou inactif.');
+            }
+            $list = (new \App\Services\Ops\DemoSeeder($db, $app->c))->parents($uid);
+        } catch (\Throwable $e) {
+            fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        echo $list === [] ? "Aucun compte créé (déjà présents, ou pas de responsable d'exemple disponible).\n" : "[OK] Comptes parents fictifs créés (mot de passe temporaire à changer) :\n";
+        foreach ($list as [$mail, $pwd, $role]) {
+            echo sprintf("  %-34s %-22s %s\n", $mail, $pwd, $role);
+        }
+        break;
+
     case 'mail:test':
         $to = (string) ($argv[2] ?? '');
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -291,5 +316,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | demo:seed <email> --fictif | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | demo:seed <email> --fictif | demo:parents <email> --fictif | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }

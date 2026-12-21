@@ -17,6 +17,8 @@ use App\Services\PaymentService;
 use App\Services\ReferenceService;
 use App\Services\TherapyService;
 use App\Services\UserService;
+use App\Services\Auth\PasswordHasher;
+use App\Core\Uuid;
 
 /**
  * Jeu de données D'EXEMPLE, entièrement fictif (noms inventés, adresses e-mail en « example.test », téléphones factices),
@@ -168,6 +170,52 @@ final class DemoSeeder
                 $nPay++;
             }
         }
+        foreach ($this->parents((int) $u['id'], $req) as $p) {
+            $accounts[] = $p;
+        }
         return ['accounts' => $accounts, 'children' => count(self::CHILDREN), 'sessions' => $nSessions, 'invoices' => $nInv, 'payments' => $nPay];
+    }
+
+    /**
+     * Crée trois comptes d'Espace Parents FICTIFS (responsable principal d'enfants d'exemple inscrits).
+     * Ne touche que les responsables au numéro factice « +225 00 00 00 » sans compte. Mot de passe temporaire à changer.
+     *
+     * @return list<array{0:string,1:string,2:string}>
+     */
+    public function parents(int $actorId, ?Request $req = null): array
+    {
+        $role = $this->db->one("SELECT id FROM roles WHERE code = 'parent'");
+        if ($role === null) {
+            throw new \RuntimeException('Rôle parent absent : lancer seed:base.');
+        }
+        $rows = $this->db->all(
+            "SELECT g.id, g.first_name, g.last_name FROM guardians g
+             JOIN child_guardians cg ON cg.guardian_id = g.id AND cg.is_primary = 1 AND cg.valid_to IS NULL
+             JOIN children c ON c.id = cg.child_id AND c.status = 'INSCRIT'
+             WHERE g.user_id IS NULL AND g.phone LIKE '+225 00 00 00%' ORDER BY g.id LIMIT 3"
+        );
+        $hasher = $this->c->get(PasswordHasher::class);
+        $out = [];
+        $n = 0;
+        foreach ($rows as $g) {
+            $n++;
+            $email = 'parent' . $n . '.demo@example.test';
+            if ($this->db->one('SELECT id FROM users WHERE email = ?', [$email]) !== null) {
+                continue;
+            }
+            $temp = UserService::temporaryPassword();
+            $now = gmdate('Y-m-d H:i:s');
+            $this->db->transaction(function () use ($g, $email, $temp, $role, $hasher, $actorId, $now): void {
+                $uid = $this->db->insert('users', [
+                    'uuid' => Uuid::v4(), 'email' => $email, 'display_name' => trim($g['first_name'] . ' ' . $g['last_name']) . ' (exemple)',
+                    'password_hash' => $hasher->hash($temp), 'user_type' => 'GUARDIAN', 'status' => 'ACTIVE', 'must_change_password' => 1,
+                    'created_by' => $actorId, 'created_at' => $now, 'updated_at' => $now,
+                ]);
+                $this->db->insert('user_roles', ['user_id' => $uid, 'role_id' => $role['id'], 'valid_from' => $now]);
+                $this->db->update('guardians', ['user_id' => $uid, 'email' => $email, 'updated_at' => $now], ['id' => $g['id']]);
+            });
+            $out[] = [$email, $temp, 'parent (Espace Parents)'];
+        }
+        return $out;
     }
 }
