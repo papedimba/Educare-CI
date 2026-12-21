@@ -348,7 +348,7 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 /* En-tête : une seule ligne sur grand écran */
 @media (min-width: 992px) {
   .site-header .container { flex-wrap: nowrap !important; }
-  .site-nav { flex-wrap: nowrap; }
+  .site-nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; }
   .site-nav .nav-link { white-space: nowrap; font-size: .86rem; padding: .5rem .4rem; }
   .site-nav .btn { white-space: nowrap; font-size: .86rem; padding: .45rem .9rem; }
   .site-nav { min-width: 0; }
@@ -482,3 +482,6 @@ a.soc:hover { filter: brightness(1.12); }
 @media (max-width: 767.98px) {
   .site-banner-photo { max-width: 11rem; }
 }
+
+/* Images dans le texte : jamais plus hautes qu'un écran, quel que soit leur format */
+.rich-figure img { max-height: min(32rem, 75vh); width: auto; max-width: 100%; object-fit: contain; }
