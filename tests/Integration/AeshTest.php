@@ -207,6 +207,8 @@ final class AeshTest extends TestCase
         $this->fails(fn () => $this->ass->issueCertificate($this->actor($this->dirA), $e, $this->req));
         $this->assertSame(404, $this->client()->loginAs($this->dirB)->get("/aesh/certificates/$cert")->status);
         $this->assertStringContainsString('ATT-AESH-', $this->client()->loginAs($this->dirA)->get("/aesh/certificates/$cert")->body);
+        $this->assertStringContainsString('print-signatures', $this->client()->loginAs($this->dirA)->get("/aesh/certificates/$cert")->body, 'zone de signature imprimable');
+        $this->assertStringNotContainsString('(UTC)', $this->client()->loginAs($this->dirA)->get("/aesh/certificates/$cert")->body);
         $this->fails(fn () => $this->ass->revokeCertificate($this->actor($this->dirA), $cert, 'x', $this->req));
         $this->ass->revokeCertificate($this->actor($this->dirA), $cert, 'Erreur d\'identité', $this->req);
         $this->assertStringContainsString('RÉVOQUÉE', $this->client()->loginAs($this->dirA)->get("/aesh/certificates/$cert")->body);

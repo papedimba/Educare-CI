@@ -188,6 +188,8 @@ final class SchoolTest extends TestCase
         $body = $this->as($this->teacher)->get($u, ['period' => 'T1'])->body;
         $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
         $this->assertStringContainsString('&lt;script&gt;', $body);
+        $this->assertStringContainsString('print-head', $body, 'en-tête imprimable');
+        $this->assertStringContainsString('print-signatures', $body, 'signatures imprimables');
         $this->assertDoesNotMatchRegularExpression('/\sstyle=|\sonclick=/', $body, 'pas de style/handler inline (CSP)');
         $this->assertSame(404, $this->as($this->teacher)->get('/school/groups/' . $this->group['uuid'] . '/reports/' . Uuid::v4(), ['period' => 'T1'])->status);
     }

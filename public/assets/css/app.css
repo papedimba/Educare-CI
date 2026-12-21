@@ -503,3 +503,19 @@ a.soc:hover { filter: brightness(1.12); }
   .stack-mobile td.text-end { justify-content: flex-end; padding-top: .45rem; }
   .stack-mobile td[colspan] { display: block; text-align: center; }
 }
+
+/* Documents imprimables (bulletins, attestations) */
+.print-only { display: none; }
+@media print {
+  @page { margin: 16mm; }
+  .print-only { display: block; }
+  .print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid var(--ec-green); padding-bottom: .6rem; margin-bottom: 1rem; }
+  .print-head img { flex: 0 0 auto; }
+  .cert-card, .cert-card .card-body { border: 2px solid var(--ec-green) !important; box-shadow: none !important; }
+  .cert-card .card-body { padding: 3rem 2rem !important; font-size: 1.1rem; }
+  .print-signatures { display: flex !important; justify-content: space-between; gap: 2rem; margin-top: 3.5rem; flex-wrap: wrap; }
+  .print-signatures > div { min-width: 12rem; text-align: center; border-top: 1px solid #222; padding-top: .4rem; }
+  .print-signatures span { font-size: .8rem; color: #555; }
+  .print-signatures p { flex-basis: 100%; margin: 1rem 0 0; border: 0; }
+  tr, .card { break-inside: avoid; }
+}
