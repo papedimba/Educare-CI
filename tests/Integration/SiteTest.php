@@ -332,6 +332,24 @@ final class SiteTest extends TestCase
         $this->assertSame('6', $this->site->setting('site.request_retention_months', '12'));
     }
 
+    public function testModerationShowsFrenchDates(): void
+    {
+        $this->publishPage();
+        $this->enable([$this->a['uuid']]);
+        $wish = gmdate('Y-m-d', strtotime('+20 days'));
+        $this->assertSame('ACCEPTE', $this->reqs->submit('RDV', $this->form(['purpose' => 'VISITE', 'period' => 'MATIN', 'wished_date' => $wish, 'antenne' => $this->a['uuid']], 'RDV'), $this->req));
+        $uuid = (string) $this->db->value('SELECT uuid FROM public_requests ORDER BY id DESC LIMIT 1');
+        $this->db->execute("UPDATE public_requests SET created_at = '2026-12-21 07:13:08', consent_at = '2026-12-21 07:13:08' WHERE uuid = ?", [$uuid]);
+        $c = $this->client()->loginAs($this->dg);
+        $list = $c->get('/site-admin/requests')->body;
+        $this->assertStringContainsString('21 déc. 2026 à 07:13', $list);
+        $this->assertStringNotContainsString('2026-12-21', $list);
+        $detail = $c->get('/site-admin/requests/' . $uuid)->body;
+        $this->assertStringContainsString('21 déc. 2026 à 07:13', $detail);
+        $this->assertStringContainsString(fr_date($wish), $detail);
+        $this->assertStringNotContainsString('2026-12-21', $detail);
+    }
+
     public function testPurgeRemovesOldRequestsOnly(): void
     {
         $this->publishPage();
