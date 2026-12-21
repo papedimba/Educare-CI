@@ -30,7 +30,7 @@ return [
     ],
     // Bandeau des pages intérieures : clé => [photo, description pour l'accessibilité, phrase d'introduction]
     'banners' => [
-        'presentation' => ['batiment', 'Façade du centre CESPSY', 'Qui nous sommes et comment nous accompagnons les enfants.'],
+        'presentation' => ['batiment', 'Façade du centre CESPSY', 'Un centre dédié aux enfants présentant des troubles du neurodéveloppement et à leurs familles.'],
         'programmes' => ['therapie', 'Une professionnelle et un enfant jouent avec un puzzle de lettres et de formes', 'Éducation, suivi psychologique, thérapies et activités.'],
         'admission' => ['accompagnement-individuel', 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur', 'Les étapes pour inscrire votre enfant.'],
         'contact' => ['accompagnement', 'Une professionnelle écoute un enfant qui dessine, dans un salon calme', 'Une question ? Écrivez-nous ou prenez rendez-vous.'],
