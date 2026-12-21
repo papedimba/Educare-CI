@@ -474,3 +474,11 @@ a.soc:hover { filter: brightness(1.12); }
   .cta-band { background: var(--ec-green-dark); }
   .news-card img { width: 9rem; height: 6.4rem; }
 }
+
+/* Pages publiques : le pied de page ne passe pas sous la barre d'onglets */
+@media (max-width: 991.98px) {
+  .site-footer { padding-bottom: 5.2rem; }
+}
+@media (max-width: 767.98px) {
+  .site-banner-photo { max-width: 11rem; }
+}

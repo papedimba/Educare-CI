@@ -293,4 +293,12 @@ final class SiteCmsTest extends TestCase
         $c->post('/site-admin/menu', ['kind' => 'SYSTEM', 'system' => 'antennes' === 'x' ? '' : 'rendez-vous', 'label' => 'Rendez-vous', 'parent' => $g]);
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM site_menu_items WHERE parent_id IS NOT NULL'));
     }
+
+    public function testNumberedItemsSeparatedByBlankLinesKeepTheirNumbers(): void
+    {
+        $html = rich_text("1. un\n\n2. deux\n\n3. trois");
+        $this->assertStringContainsString('<ol start="2"><li>deux</li></ol>', $html);
+        $this->assertStringContainsString('<ol start="3"><li>trois</li></ol>', $html);
+        $this->assertStringNotContainsString('<ol start="1"', $html);
+    }
 }

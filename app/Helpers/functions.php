@@ -187,17 +187,19 @@ function rich_text(string $text): string
     $para = [];
     $items = [];
     $kind = '';
-    $flush = static function () use (&$html, &$para, &$items, &$kind, $inline): void {
+    $start = 1;
+    $flush = static function () use (&$html, &$para, &$items, &$kind, &$start, $inline): void {
         if ($para !== []) {
             $html .= '<p>' . implode('<br>', array_map($inline, $para)) . '</p>';
         }
         if ($items !== []) {
             $tag = $kind === 'ol' ? 'ol' : 'ul';
-            $html .= "<$tag>" . implode('', array_map(static fn (string $i): string => '<li>' . $inline($i) . '</li>', $items)) . "</$tag>";
+            $html .= '<' . $tag . ($tag === 'ol' && $start > 1 ? ' start="' . $start . '"' : '') . '>' . implode('', array_map(static fn (string $i): string => '<li>' . $inline($i) . '</li>', $items)) . '</' . $tag . '>';
         }
         $para = [];
         $items = [];
         $kind = '';
+        $start = 1;
     };
     foreach (explode("\n", str_replace("\r\n", "\n", $text)) as $raw) {
         $line = rtrim($raw);
@@ -214,6 +216,9 @@ function rich_text(string $text): string
             if ($kind !== $want) {
                 $flush();
                 $kind = $want;
+            }
+            if ($items === [] && $want === 'ol') {
+                $start = max(1, min(999, (int) $line));
             }
             $items[] = $li[1];
         } else {
