@@ -398,7 +398,7 @@ a.soc:hover { filter: brightness(1.12); }
 .site-tabbar { display: none; }
 .cta-chevron { display: none; }
 @media (max-width: 991.98px) {
-  .site-main { padding-bottom: 4.6rem; }
+  .site-main { padding-bottom: 6rem; }
   .site-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; background: #fff; border-top: 1px solid #dbe7de; padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom)); justify-content: space-around; box-shadow: 0 -4px 14px rgba(15, 74, 33, .1); }
   .site-tabbar .tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .35rem .2rem; border-radius: 1rem; color: #1f2a24; text-decoration: none; font-size: .68rem; font-weight: 600; text-align: center; line-height: 1.1; }
   .site-tabbar .tab.active { background: var(--ec-green); color: #fff; }
@@ -450,4 +450,27 @@ a.soc:hover { filter: brightness(1.12); }
 @media (max-width: 767.98px) {
   .figures .num { white-space: normal; font-size: 1.15rem; overflow-wrap: anywhere; }
   .figures .icon { width: 1.9rem; height: 1.9rem; }
+}
+
+/* Tablette (768–991 px) : même composition que le mobile, à plus grande échelle */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .site-hero-home .hero-swoosh { display: none !important; }
+  .site-hero-home .hero-photo { background-image: url("/assets/img/site/accompagnement-portrait.jpg"); background-size: cover; background-position: 50% 40%; left: 45%; top: 0; bottom: 6rem; }
+  .site-hero-home .hero-photo::after { background: linear-gradient(90deg, var(--ec-green-deep) 0, rgba(15, 74, 33, 0) 18%), linear-gradient(180deg, rgba(15, 74, 33, 0) 80%, var(--ec-green-deep) 100%); }
+  .site-hero-home, .site-hero-home .hero-inner { min-height: 0; }
+  .site-hero-home { border-bottom: 6px solid var(--ec-orange); border-bottom-left-radius: 50% 2rem; border-bottom-right-radius: 50% 2rem; }
+  .site-hero-home .hero-inner { padding-top: 2.4rem; padding-bottom: 9.5rem; align-items: flex-start; }
+  .site-hero-home .hero-text { max-width: 100%; }
+  .site-hero-home h1 { font-size: 2.1rem; line-height: 1.12; max-width: 50%; }
+  .site-hero-home .lead { font-size: 1rem; line-height: 1.4; max-width: 46%; }
+  .site-hero-home .hero-actions { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 3.4rem; margin-top: 0 !important; gap: .8rem !important; }
+  .site-hero-home .hero-actions .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: .95rem; font-weight: 700; }
+  .site-hero-home .hero-actions .icon { display: none; }
+  .service-strip { margin-top: -1.6rem; }
+  .about-row { align-items: stretch !important; }
+  .about-row .site-photo { height: 100%; aspect-ratio: auto; min-height: 12rem; }
+  .services-row { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+  .services-row > * { flex: 0 0 31%; width: 31%; max-width: none; scroll-snap-align: start; }
+  .cta-band { background: var(--ec-green-dark); }
+  .news-card img { width: 9rem; height: 6.4rem; }
 }

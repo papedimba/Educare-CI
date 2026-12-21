@@ -61,7 +61,7 @@ $id = require __DIR__ . '/_identity.php';
     <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h4 fw-bold mb-0 text-green-dark">Actualités <span class="text-orange-dark">&amp; événements</span></h2><a class="small fw-semibold" href="/site/actualites">Voir toutes les actualités <?= icon('arrow', 14) ?></a></div>
     <div class="row g-3">
       <?php foreach (array_slice($news, 0, 3) as $n): ?>
-      <div class="col-md-4"><a class="news-card" href="/site/actualites/<?= e($n['slug']) ?>">
+      <div class="col-lg-4"><a class="news-card" href="/site/actualites/<?= e($n['slug']) ?>">
         <?php if ($n['cover_src']): ?><img src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="120" height="90" loading="lazy"><?php endif; ?>
         <div><div class="date"><?= icon('calendar', 14) ?> <?= e(fr_date((string) $n['published_at'])) ?></div>
         <h3 class="h6 mt-1 mb-1"><?= e($n['title']) ?></h3>
