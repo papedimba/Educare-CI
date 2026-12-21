@@ -53,6 +53,22 @@ final class SiteService
         return $out;
     }
 
+    /**
+     * Coordonnées et chiffres affichés par le site : valeurs saisies dans les réglages, à défaut valeurs provisoires de `_identity.php`.
+     * Une valeur saisie vide masque l'élément. @return array<string,mixed>
+     */
+    public function identity(): array
+    {
+        $id = require dirname(__DIR__, 3) . '/resources/views/site/_identity.php';
+        foreach (['address', 'phone', 'email'] as $k) {
+            $id[$k] = $this->setting('site.identity.' . $k, (string) $id[$k]);
+        }
+        foreach ($id['figures'] as $i => [$ico, $num, $label]) {
+            $id['figures'][$i] = [$ico, $this->setting("site.identity.figure.$i.num", (string) $num), $this->setting("site.identity.figure.$i.label", (string) $label)];
+        }
+        return $id;
+    }
+
     /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
     public function fourEyes(): bool
     {
@@ -80,13 +96,13 @@ final class SiteService
     {
         $this->need($actor, 'site.manage');
         return [
-            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'social' => $this->socialLinks(),
+            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'identity' => $this->identity(), 'social' => $this->socialLinks(),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
         ];
     }
 
     /** @param list<string> $listedAntennes uuid des antennes affichées publiquement */
-    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null, ?array $social = null): void
+    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null, ?array $social = null, ?array $identity = null): void
     {
         $this->need($actor, 'site.manage');
         if ($retention < 1 || $retention > 60) {
@@ -110,11 +126,42 @@ final class SiteService
             }
             $links[$k] = $url;
         }
+        $idSet = [];
+        if ($identity !== null) {
+            $clean = static fn (mixed $v): string => trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', is_string($v) ? $v : ''));
+            foreach (['address' => 200, 'phone' => 40, 'email' => 120] as $k => $max) {
+                $v = $clean($identity[$k] ?? '');
+                if (mb_strlen($v) > $max) {
+                    $errors['identity_' . $k] = "Champ trop long ($max caractères au plus).";
+                } elseif ($k === 'email' && $v !== '' && filter_var($v, FILTER_VALIDATE_EMAIL) === false) {
+                    $errors['identity_email'] = 'Adresse e-mail invalide.';
+                } elseif ($k === 'phone' && $v !== '' && preg_match('/^[0-9 +().\-\/]{5,40}$/', $v) !== 1) {
+                    $errors['identity_phone'] = 'Téléphone : chiffres, espaces et + ( ) . - seulement.';
+                }
+                $idSet['site.identity.' . $k] = $v;
+            }
+            foreach ((array) ($identity['figures'] ?? []) as $i => $f) {
+                $i = (int) $i;
+                if ($i < 0 || $i > 3 || !is_array($f)) {
+                    continue;
+                }
+                $num = $clean($f['num'] ?? '');
+                $lab = $clean($f['label'] ?? '');
+                if (mb_strlen($num) > 20 || mb_strlen($lab) > 40) {
+                    $errors['identity_figures'] = 'Chiffre : 20 caractères au plus ; libellé : 40 au plus.';
+                }
+                $idSet["site.identity.figure.$i.num"] = $num;
+                $idSet["site.identity.figure.$i.label"] = $lab;
+            }
+        }
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
         $before = ['enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'four_eyes' => $this->fourEyes()];
-        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes, $fourEyes, $links): void {
+        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes, $fourEyes, $links, $idSet): void {
+            foreach ($idSet as $k => $v) {
+                $this->setSetting($k, $v);
+            }
             foreach ($links as $k => $url) {
                 $this->setSetting('site.social.' . $k, $url);
             }
@@ -128,7 +175,7 @@ final class SiteService
                 $this->db->execute('UPDATE antennes SET public_listed = 1 WHERE uuid = ? AND is_active = 1', [(string) $u]);
             }
         });
-        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes), 'four_eyes' => $this->fourEyes(), 'social' => array_keys(array_filter($links))], null, $request);
+        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes), 'four_eyes' => $this->fourEyes(), 'identity_changed' => $idSet !== [], 'social' => array_keys(array_filter($links))], null, $request);
     }
 
     // ---------- lecture publique ----------

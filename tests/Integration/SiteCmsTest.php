@@ -369,4 +369,30 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(403, $this->client()->loginAs($this->assist)->post('/site-admin/starter')->status); // site.manage requis
         $this->assertSame(403, $this->client()->loginAs($this->teacher)->post('/site-admin/starter')->status);
     }
+
+    public function testIdentityIsEditableInSettingsAndHiddenWhenEmpty(): void
+    {
+        $dg = $this->actor($this->dg);
+        $this->site->createAndMaybePublish($dg, 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req, '', true);
+        $id = ['address' => '12 rue Fictive, Abidjan', 'phone' => '+225 01 02 03 04 05', 'email' => 'info@exemple.test',
+            'figures' => [['num' => '123', 'label' => 'Enfants suivis'], ['num' => '', 'label' => ''], ['num' => '45', 'label' => 'Professionnels'], ['num' => '', 'label' => '']]];
+        $this->fails(fn () => $this->site->saveSettings($this->actor($this->assist), true, 12, [], $this->req, null, null, $id), HttpException::class);
+        $this->fails(fn () => $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['email' => 'pas-un-mail'] + $id));
+        $this->fails(fn () => $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['phone' => '<script>'] + $id));
+        $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, $id);
+        $html = $this->client()->get('/site')->body;
+        $this->assertStringContainsString('12 rue Fictive, Abidjan', $html);
+        $this->assertStringContainsString('info@exemple.test', $html);
+        $this->assertStringContainsString('Enfants suivis', $html);
+        $this->assertStringNotContainsString('+225 27 22 34 56 78', $html, 'valeur provisoire remplacée');
+        $this->assertStringNotContainsString('300+', $html);
+        // champs vidés : rien n'est affiché
+        $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['address' => '', 'phone' => '', 'email' => '', 'figures' => []] + []);
+        $html = $this->client()->get('/site')->body;
+        $this->assertStringNotContainsString('12 rue Fictive', $html);
+        $this->assertStringContainsString('Enfants suivis', $html, 'les chiffres non transmis restent inchangés');
+        $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['figures' => [['num' => '', 'label' => ''], ['num' => '', 'label' => ''], ['num' => '', 'label' => ''], ['num' => '', 'label' => '']]]);
+        $this->assertStringNotContainsString('en quelques chiffres', $this->client()->get('/site')->body);
+        $this->assertSame(200, $this->client()->loginAs($this->dg)->get('/site-admin/settings')->status);
+    }
 }

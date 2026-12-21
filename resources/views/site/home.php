@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */
-$id = require __DIR__ . '/_identity.php';
+$id = $identity ?? require __DIR__ . '/_identity.php';
 ?>
 <section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
   <div class="hero-photo" role="img" aria-label="Une professionnelle et un enfant construisent ensemble avec des briques de couleur"></div>
@@ -47,14 +47,16 @@ $id = require __DIR__ . '/_identity.php';
     </div>
   </section>
 
+  <?php if (array_filter($id['figures'], static fn (array $f): bool => $f[1] !== '' || $f[2] !== '') !== []): ?>
   <section class="figures mb-5">
     <div class="row g-3 align-items-center text-center text-md-start">
       <div class="col-md-3"><div class="h4 mb-0">Le CESPSY</div><div>en quelques chiffres</div></div>
-      <?php foreach ($id['figures'] as [$ico, $num, $label]): ?>
+      <?php foreach ($id['figures'] as [$ico, $num, $label]): if ($num === '' && $label === '') { continue; } ?>
       <div class="col-6 col-md"><div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start"><?= icon($ico, 36) ?><div><div class="num fs-5"><?= e($num) ?></div><div class="small"><?= e($label) ?></div></div></div></div>
       <?php endforeach; ?>
     </div>
   </section>
+  <?php endif; ?>
 
   <?php if ($news !== []): ?>
   <section class="mb-5">

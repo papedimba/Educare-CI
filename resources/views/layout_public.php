@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */
-$id = require __DIR__ . '/site/_identity.php';
+$id = $identity ?? require __DIR__ . '/site/_identity.php';
 $cur = $v->currentPath;
 $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === $p : str_starts_with($cur, $p)) ? ' active' : '';
 ?>
@@ -16,7 +16,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
 </head>
 <body>
 <div class="site-topline d-none d-md-block"><div class="container d-flex flex-wrap justify-content-between gap-2 py-1">
-  <span><?= icon('pin', 14) ?> <?= e($id['address']) ?> &nbsp; <?= icon('phone', 14) ?> <?= e($id['phone']) ?> &nbsp; <?= icon('mail', 14) ?> <?= e($id['email']) ?></span>
+  <span><?php foreach (['pin' => 'address', 'phone' => 'phone', 'mail' => 'email'] as $ico => $k): if ($id[$k] !== ''): ?><?= icon($ico, 14) ?> <?= e($id[$k]) ?> &nbsp; <?php endif; endforeach; ?></span>
   <?php require __DIR__ . '/site/_social.php'; ?>
 </div></div>
 <header class="site-header">
@@ -54,7 +54,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
       <div class="col-md-3"><div class="fw-semibold mb-2">Démarches</div>
         <ul class="list-unstyled small mb-0"><li><a href="/site/formulaires/preinscription">Demande de préinscription</a></li><li><a href="/site/formulaires/rendez-vous">Demander un rendez-vous</a></li><li><a href="/site/formulaires/contact">Nous contacter</a></li></ul></div>
       <div class="col-md-4"><div class="fw-semibold mb-2">Contact</div>
-        <ul class="list-unstyled small mb-0"><li><?= e($id['address']) ?></li><li><?= e($id['phone']) ?></li><li><?= e($id['email']) ?></li></ul></div>
+        <ul class="list-unstyled small mb-0"><?php foreach (['address', 'phone', 'email'] as $k): if ($id[$k] !== ''): ?><li><?= e($id[$k]) ?></li><?php endif; endforeach; ?></ul></div>
     </div>
     <div class="d-md-none mt-3"><?php require __DIR__ . '/site/_social.php'; ?></div>
     <?php if (!empty($legal)): ?><ul class="list-inline small mt-3 mb-0 footer-legal"><?php foreach ($legal as $href => $label): ?><li class="list-inline-item"><a href="<?= e($href) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul><?php endif; ?>

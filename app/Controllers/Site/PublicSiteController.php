@@ -48,7 +48,7 @@ final class PublicSiteController extends BaseController
                 $legal['/site/pages/' . $slug] = $label;
             }
         }
-        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes, 'social' => $s->socialLinks(), 'legal' => $legal], $status, 'layout_public');
+        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes, 'social' => $s->socialLinks(), 'identity' => $s->identity(), 'legal' => $legal], $status, 'layout_public');
     }
 
     public function home(Request $r): Response
