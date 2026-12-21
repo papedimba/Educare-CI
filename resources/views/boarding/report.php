@@ -1,5 +1,7 @@
 <?php /** @var App\Core\View $v */
 $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invalid-feedback d-block">' . e($errors[$k]) . '</div>' : ''; ?>
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Rapport internat</div></div>
+<div class="d-flex justify-content-end mb-2 no-print"><button class="btn btn-sm btn-outline-secondary" type="button" data-print>Imprimer</button></div>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($r['first_name'] . ' ' . $r['last_name']) ?></strong> · <?= e($r['matricule']) ?></div>
   <div class="small text-muted">Période <?= e($r['period_start'] . ' → ' . $r['period_end']) ?> · rédigé par <?= e($r['author']) ?></div>
@@ -7,7 +9,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
     <?= $r['published_at'] !== null ? '<span class="badge text-bg-info">Publié aux parents</span>' : '' ?></div>
 </div></div>
 <?php if ($canEdit): ?>
-<form method="post" action="/boarding/reports/<?= e($r['uuid']) ?>/update" class="mb-3"><?= $v->csrfField() ?>
+<form method="post" action="/boarding/reports/<?= e($r['uuid']) ?>/update" class="mb-3 no-print"><?= $v->csrfField() ?>
   <div class="row g-2 mb-2">
     <div class="col-md-3"><label class="form-label" for="period_start">Début</label><input class="form-control" type="date" id="period_start" name="period_start" value="<?= e((string) ($in['period_start'] ?? $r['period_start'])) ?>" required><?= $err('period_start') ?></div>
     <div class="col-md-3"><label class="form-label" for="period_end">Fin</label><input class="form-control" type="date" id="period_end" name="period_end" value="<?= e((string) ($in['period_end'] ?? $r['period_end'])) ?>" required></div>
@@ -17,7 +19,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
   <?php endforeach; ?>
   <button class="btn btn-outline-secondary" type="submit">Enregistrer</button>
 </form>
-<form method="post" action="/boarding/reports/<?= e($r['uuid']) ?>/submit"><?= $v->csrfField() ?><button class="btn btn-ec" type="submit">Soumettre à relecture</button></form>
+<form method="post" action="/boarding/reports/<?= e($r['uuid']) ?>/submit" class="no-print"><?= $v->csrfField() ?><button class="btn btn-ec" type="submit">Soumettre à relecture</button></form>
 <?php else: ?>
   <?php foreach ($fields as $k => $label): if ($r['content'][$k] === '') { continue; } ?>
     <h2 class="h6"><?= e($label) ?></h2><p class="pre-wrap"><?= e($r['content'][$k]) ?></p>
@@ -40,3 +42,4 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
 <?php endif; ?>
 <h2 class="h6 mt-3">Historique</h2>
 <ul class="small"><?php foreach ($r['log'] as $l): ?><li><?= e(fr_dt($l['created_at']) . ' · ' . $l['action'] . ' · ' . $l['display_name'] . ($l['reason'] ? ' — ' . $l['reason'] : '')) ?></li><?php endforeach; ?><?= $r['log'] === [] ? '<li class="text-muted">Aucun événement.</li>' : '' ?></ul>
+<p class="print-only small"><strong>Document confidentiel</strong> — données sensibles, à ne pas diffuser. Édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

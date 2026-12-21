@@ -105,7 +105,11 @@ final class ChildrenTest extends TestCase
         }
         $this->assertStringNotContainsString('FICTIF', $c->get('/children')->body);
         $this->assertStringContainsString('FICTIF', $this->client()->loginAs($this->secA)->get('/children')->body);
-        $this->assertStringContainsString('FICTIF', $this->client()->loginAs($this->dg)->get('/children')->body);
+        $lst = $this->client()->loginAs($this->dg)->get('/children')->body;
+        $this->assertStringContainsString('FICTIF', $lst);
+        foreach (['print-head', 'data-print', 'Document confidentiel'] as $n) {
+            $this->assertStringContainsString($n, $lst, $n);
+        }
     }
 
     public function testClinicalRolesHaveNoChildrenAccessYet(): void

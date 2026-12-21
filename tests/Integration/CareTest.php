@@ -380,6 +380,9 @@ final class CareTest extends TestCase
         $uuid = basename((string) $c->post('/care/sessions', $this->sessionData(['starts_at' => '2026-03-02T09:00', 'ends_at' => '2026-03-02T09:30']))->headers['Location']);
         $this->assertSame(404, $this->as($this->dirB)->get("/care/sessions/$uuid")->status);
         $this->assertSame(200, $this->as($this->psy)->get("/care/sessions/$uuid")->status, 'membre de l\'équipe de l\'enfant');
+        $cs = $this->as($this->psy)->get("/care/sessions/$uuid")->body;
+        $this->assertStringContainsString('print-head', $cs);
+        $this->assertStringContainsString('Document confidentiel', $cs);
         $this->assertSame(404, $this->as($this->ortho2)->get("/care/sessions/$uuid")->status);
         $this->assertSame(403, $this->as($this->psy)->post("/care/sessions/$uuid/complete", ['attendance' => [$this->child['uuid'] => 'PRESENT']])->status, 'sessions.schedule mais pas son séance');
         $c->post("/care/sessions/$uuid/complete", ['attendance' => []]);

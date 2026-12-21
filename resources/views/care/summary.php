@@ -1,4 +1,5 @@
 <?php $labels = ['PLANIFIEE' => 'Planifiées', 'REALISEE' => 'Réalisées', 'ANNULEE' => 'Annulées']; ?>
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Synthèse de suivi — <?= e($ch['matricule']) ?></div></div>
 <a class="btn btn-link ps-0 no-print" href="/care/children/<?= e($ch['uuid']) ?>">← Dossier</a>
 <p class="text-muted"><?= e($ch['matricule'] . ' — ' . $ch['last_name'] . ' ' . $ch['first_name']) ?> · du <?= e(date('d/m/Y', strtotime($d['from']))) ?> au <?= e(date('d/m/Y', strtotime($d['to']))) ?></p>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
@@ -20,3 +21,4 @@
   <?php foreach (['progress' => 'Progrès', 'difficulties' => 'Difficultés', 'recommendations' => 'Recommandations'] as $k => $l): if ($x[$k] !== ''): ?><div class="small"><span class="fw-semibold"><?= e($l) ?> :</span> <?= e($x[$k]) ?></div><?php endif; endforeach; ?></div></div>
 <?php endforeach; ?>
 <?php if (!$d['records']): ?><p class="text-muted">Aucun écrit validé sur la période.</p><?php endif; ?>
+<p class="print-only small"><strong>Document confidentiel</strong> — données sensibles, à ne pas diffuser. Édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

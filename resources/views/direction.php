@@ -1,3 +1,5 @@
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Tableau de direction</div></div>
+<div class="d-flex justify-content-end mb-2 no-print"><button class="btn btn-sm btn-outline-secondary" type="button" data-print>Imprimer</button></div>
 <?php
 /** @var App\Core\View $v */
 $m = static fn (int $x): string => App\Core\Money::format($x);
@@ -97,3 +99,4 @@ $cards = [
 <?php endforeach; ?>
 </div>
 <div class="alert alert-light border small">Départements non encore informatisés : SMS. Les autres modules apparaissent ici selon vos droits.</div>
+<p class="print-only small">Document édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

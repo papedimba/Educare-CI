@@ -1,4 +1,6 @@
 <?php $base = '/care/children/' . $ch['uuid']; $hasDraft = false; foreach ($versions as $p) { $hasDraft = $hasDraft || $p['status'] === 'BROUILLON'; } ?>
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Projet personnalisé d'accompagnement — <?= e($ch['matricule']) ?></div></div>
+<div class="d-flex justify-content-end mb-2 no-print"><button class="btn btn-sm btn-outline-secondary" type="button" data-print>Imprimer</button></div>
 <a class="btn btn-link ps-0 no-print" href="<?= e($base) ?>">← Dossier de <?= e($ch['first_name']) ?></a>
 <?php if ($team && $canCreate && !$hasDraft): ?>
 <form method="post" action="<?= e($base) ?>/ppa" class="row g-2 mb-4 no-print"><?= $v->csrfField() ?>
@@ -39,3 +41,4 @@
 </div></div>
 <?php endforeach; ?>
 <?php if ($versions === []): ?><p class="text-muted">Aucun PPA.</p><?php endif; ?>
+<p class="print-only small"><strong>Document confidentiel</strong> — données sensibles, à ne pas diffuser. Édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

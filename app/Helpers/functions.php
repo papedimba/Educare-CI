@@ -89,6 +89,7 @@ function chart_columns(array $labels, array $series, string $title): string
     foreach ($series as $s) {
         $max = max($max, ...($s['values'] ?: [0]));
     }
+    $max = (int) (ceil($max / 4) * 4); // graduations entières et distinctes
     $n = max(1, count($labels));
     $slot = ($w - $left) / $n;
     $barW = max(4, ($slot * 0.7) / max(1, count($series)));

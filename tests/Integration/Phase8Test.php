@@ -82,6 +82,7 @@ final class Phase8Test extends TestCase
     {
         $this->session($this->a, 'REALISEE', gmdate('Y-m') . '-05', 'PSYCHOMOTRICITE');
         $r = $this->client()->loginAs($this->dirA)->get('/direction', ['preset' => 'year']);
+        $this->assertStringContainsString('print-head', $r->body);
         $this->assertSame(200, $r->status, $r->body);
         $this->assertStringContainsString('<svg class="chart"', $r->body);
         $this->assertStringContainsString('chart-donut', $r->body);
