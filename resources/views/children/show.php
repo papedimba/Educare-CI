@@ -5,8 +5,10 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
 ?>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <a class="btn btn-link ps-0" href="/children">← Enfants</a>
-  <?php if ($v->can('children.update')): ?><a class="btn btn-outline-secondary ms-auto" href="/children/<?= e($ch['uuid']) ?>/edit">Modifier l'identité</a><?php endif; ?>
+  <button class="btn btn-outline-secondary ms-auto" type="button" data-print>Imprimer la fiche</button>
+  <?php if ($v->can('children.update')): ?><a class="btn btn-outline-secondary" href="/children/<?= e($ch['uuid']) ?>/edit">Modifier l'identité</a><?php endif; ?>
 </div>
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Fiche enfant — <?= e($antenne['name'] ?? '') ?></div></div>
 <div class="row g-3">
   <div class="col-lg-8"><div class="card"><div class="card-body">
     <div class="d-flex gap-3 align-items-start">
@@ -27,7 +29,7 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
   </div></div></div>
 
   <?php if ($v->can('children.admit')): ?>
-  <div class="col-lg-4"><div class="card"><div class="card-body">
+  <div class="col-lg-4 no-print"><div class="card"><div class="card-body">
     <h2 class="h6">Parcours d'admission</h2>
     <?php if ($transitions === []): ?><p class="text-muted small mb-2">Aucune transition manuelle possible.</p><?php endif; ?>
     <?php if ($transitions !== []): ?>
@@ -79,11 +81,11 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
         <?php if ($g['restriction_note']): ?><div class="small text-danger">Restriction : <?= e($g['restriction_note']) ?></div><?php endif; ?>
         <?php if ($canGUpdate && $g['valid_to'] === null): ?>
         <div class="d-flex flex-wrap gap-2 mt-2 no-print">
-          <a class="btn btn-sm btn-outline-secondary" href="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>">Modifier / droits</a>
+          <a class="btn btn-sm btn-outline-secondary no-print" href="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>">Modifier / droits</a>
           <?php if ($v->can('portal.invite') && empty($g['user_id']) && !empty($g['email'])): ?>
-          <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/invite" class="m-0" data-confirm="Envoyer une invitation au portail à cette adresse e-mail ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-primary" type="submit">Inviter au portail</button></form>
+          <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/invite" class="m-0 no-print" data-confirm="Envoyer une invitation au portail à cette adresse e-mail ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-primary" type="submit">Inviter au portail</button></form>
           <?php elseif (!empty($g['user_id'])): ?><span class="badge text-bg-success align-self-center">Compte portail actif</span><?php endif; ?>
-          <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/end" class="d-flex gap-2" data-confirm="Clore ce lien ?"><?= $v->csrfField() ?>
+          <form method="post" action="/children/<?= e($ch['uuid']) ?>/guardians/<?= e($g['uuid']) ?>/end" class="d-flex gap-2 no-print" data-confirm="Clore ce lien ?"><?= $v->csrfField() ?>
             <input class="form-control form-control-sm" name="reason" placeholder="Motif de clôture" required maxlength="255" aria-label="Motif de clôture"><button class="btn btn-sm btn-outline-danger" type="submit">Clore</button></form>
         </div>
         <?php endif; ?>
@@ -123,7 +125,7 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
     <ul class="list-group mb-2">
       <?php foreach ($contacts as $c): ?>
         <li class="list-group-item d-flex flex-wrap gap-2 align-items-center"><span><?= e($c['name']) ?> — <?= e($c['phone']) ?><?= $c['relationship'] ? ' (' . e($c['relationship']) . ')' : '' ?><?= $c['authorized_pickup'] ? ' · autorisé à récupérer l\'enfant' : '' ?></span>
-          <?php if ($canGUpdate): ?><form method="post" action="/children/<?= e($ch['uuid']) ?>/contacts/<?= e($c['uuid']) ?>/delete" class="ms-auto" data-confirm="Supprimer ce contact ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button></form><?php endif; ?></li>
+          <?php if ($canGUpdate): ?><form method="post" action="/children/<?= e($ch['uuid']) ?>/contacts/<?= e($c['uuid']) ?>/delete" class="ms-auto no-print" data-confirm="Supprimer ce contact ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button></form><?php endif; ?></li>
       <?php endforeach; ?>
       <?php if ($contacts === []): ?><li class="list-group-item text-muted">Aucun contact.</li><?php endif; ?>
     </ul>
@@ -147,7 +149,7 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
           <a href="/children/<?= e($ch['uuid']) ?>/documents/<?= e($d['uuid']) ?>"><?= e($d['title']) ?></a>
           <span class="badge text-bg-light"><?= e($categories[$d['category']] ?? $d['category']) ?></span>
           <span class="small text-muted"><?= e($d['original_name']) ?> · <?= e((string) round($d['size_bytes'] / 1024)) ?> Ko · <?= $dt($d['created_at']) ?></span>
-          <?php if ($v->can('children.documents.delete')): ?><form method="post" action="/children/<?= e($ch['uuid']) ?>/documents/<?= e($d['uuid']) ?>/delete" class="ms-auto" data-confirm="Supprimer ce document ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button></form><?php endif; ?>
+          <?php if ($v->can('children.documents.delete')): ?><form method="post" action="/children/<?= e($ch['uuid']) ?>/documents/<?= e($d['uuid']) ?>/delete" class="ms-auto no-print" data-confirm="Supprimer ce document ?"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button></form><?php endif; ?>
         </li>
       <?php endforeach; ?>
       <?php if ($documents === []): ?><li class="list-group-item text-muted">Aucun document.</li><?php endif; ?>
@@ -190,3 +192,4 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
     </ul>
   </div></div></div>
 </div>
+<p class="print-only small"><strong>Document confidentiel</strong> — données personnelles d'un enfant, à ne pas diffuser. Édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

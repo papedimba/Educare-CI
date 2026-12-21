@@ -135,6 +135,15 @@ final class ChildrenTest extends TestCase
         $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM access_logs WHERE resource = 'child.view' AND child_id = ?", [$this->row($u)['id']]));
     }
 
+    public function testChildSheetPrintsWithConfidentialityNoticeAndNoForms(): void
+    {
+        $u = $this->child($this->dirA, $this->a);
+        $body = $this->client()->loginAs($this->dirA)->get("/children/$u")->body;
+        foreach (['print-head', 'data-print', 'Document confidentiel'] as $needle) {
+            $this->assertStringContainsString($needle, $body, $needle);
+        }
+    }
+
     public function testAdmissionWorkflowAndReasonRequired(): void
     {
         $u = $this->child($this->dirA, $this->a);

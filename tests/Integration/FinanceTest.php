@@ -109,6 +109,24 @@ final class FinanceTest extends TestCase
         $this->assertSame([], $this->acct->verify());
     }
 
+    public function testInvoiceAndReceiptHavePrintableLayout(): void
+    {
+        $inv = $this->issued(150000);
+        $pay = $this->cashPayment(100000);
+        $this->pay->allocate($this->actor($this->caisse), $pay, $inv, '100000', $this->req);
+        $c = $this->client()->loginAs($this->compta);
+        $body = $c->get("/finance/invoices/$inv")->body;
+        foreach (['print-head', 'print-signatures', 'data-print', 'Document édité le'] as $needle) {
+            $this->assertStringContainsString($needle, $body, $needle);
+        }
+        $this->assertDoesNotMatchRegularExpression('/\d{4}-\d{2}-\d{2}/', strip_tags($body), 'dates au format français');
+        $c2 = $this->client()->loginAs($this->caisse);
+        $r = $c2->get("/finance/payments/$pay")->body;
+        foreach (['print-head', 'print-signatures', 'data-print'] as $needle) {
+            $this->assertStringContainsString($needle, $r, $needle);
+        }
+    }
+
     public function testInvoiceNumbersAreGaplessAndMoneyIsIntegerOnly(): void
     {
         $this->issued();
