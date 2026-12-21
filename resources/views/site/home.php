@@ -1,23 +1,19 @@
 <?php /** @var App\Core\View $v */
 $id = require __DIR__ . '/_identity.php';
 ?>
-<section class="site-hero">
-  <div class="container py-5">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-7">
-        <h1>Accompagner chaque enfant vers son <em>plein potentiel</em></h1>
-        <p class="lead">Un centre spécialisé dans l'éducation, le suivi psychologique, thérapeutique et l'inclusion des enfants présentant des troubles du neurodéveloppement, notamment l'autisme.</p>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-          <a class="btn btn-orange btn-pill btn-lg" href="/site/formulaires/preinscription">Demande de préinscription <?= icon('arrow', 18) ?></a>
-          <a class="btn btn-light btn-pill btn-lg" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
-        </div>
-      </div>
-      <div class="col-lg-5 text-center">
-        <img class="site-hero-photo" src="/assets/img/site/accompagnement-individuel.jpg" alt="Une professionnelle et un enfant construisent ensemble avec des briques de couleur" width="1100" height="619" fetchpriority="high">
-        <p class="quote mt-3 mb-0">« Vous n'êtes pas seuls. »</p>
+<section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
+  <div class="hero-photo" role="img" aria-label="Une professionnelle et un enfant construisent ensemble avec des briques de couleur"></div>
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <h1>Accompagner chaque enfant vers son <em>plein potentiel</em></h1>
+      <p class="lead">Un centre spécialisé dans l'éducation, le suivi psychologique, thérapeutique et l'inclusion des enfants présentant des troubles du neurodéveloppement, notamment l'autisme.</p>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-orange btn-pill btn-lg" href="/site/pages/programmes">Découvrir nos services <?= icon('arrow', 18) ?></a>
+        <a class="btn btn-light btn-pill btn-lg" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
       </div>
     </div>
   </div>
+  <div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div>
 </section>
 
 <div class="container">

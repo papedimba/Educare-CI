@@ -165,7 +165,10 @@ final class SiteTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;', $body);
         // Photos de l'accueil : fichiers statiques présents, texte alternatif renseigné, aucun style en ligne (CSP).
         preg_match_all('#<img[^>]+src="(/assets/img/site/[a-z-]+\.jpg)"[^>]*>#', $body, $imgs);
-        $this->assertCount(5, $imgs[1], 'photo d\'en-tête, façade, trois photos de la galerie');
+        $this->assertCount(4, $imgs[1], 'façade, trois photos de la galerie');
+        $this->assertStringContainsString('class="hero-photo" role="img" aria-label=', $body, 'photo d\'en-tête : fond CSS décrit pour les lecteurs d\'écran');
+        $this->assertStringContainsString('/assets/img/site/accompagnement-individuel.jpg', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'));
+        $this->assertFileExists(dirname(__DIR__, 2) . '/public/assets/img/site/accompagnement-individuel.jpg');
         foreach ($imgs[0] as $i => $tag) {
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $imgs[1][$i]);
             $this->assertMatchesRegularExpression('/alt="[^"]{5,}"/', $tag);
@@ -173,7 +176,7 @@ final class SiteTest extends TestCase
         $this->assertStringNotContainsString(' style=', $body);
         // Photos des cartes de services : fournies par la feuille de style, les fichiers doivent exister.
         preg_match_all('#url\("(/assets/img/site/[a-z-]+\.jpg)"\)#', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'), $bg);
-        $this->assertCount(7, $bg[1]);
+        $this->assertCount(8, $bg[1], '7 cartes de services + photo du bandeau d\'accueil');
         foreach ($bg[1] as $f) {
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $f);
         }

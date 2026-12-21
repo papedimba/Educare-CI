@@ -175,3 +175,7 @@ Décision de la direction : une seule personne gère le site. Migration `0038_si
 ### Phase 9 ter — Images du site
 
 Migration `0039_site_media`, `SiteMediaService` (ré-encodage JPEG, stockage hors DocumentRoot, confirmation des droits), route publique `/site/media/{uuid}`, écran `/site-admin/media`, image dans le texte (`![description](/site/media/uuid)`), bandeau au choix (bibliothèque ou image téléversée). Tests : `SiteMediaTest`. Différé : recadrage, SVG/GIF, liens externes.
+
+### Phase 9 quater — Bandeau d'accueil fidèle à la maquette
+
+Photo pleine largeur sous un dégradé vert, trait orange sous « plein potentiel », vague orange avec la citation, bouton « Découvrir nos services », en-tête sur une seule ligne. **Écarts volontaires avec la maquette** : pas de pastilles de diaporama (une seule photo), pas d'icônes de réseaux sociaux (aucun compte fourni), menu éditable (CMS) au lieu du menu figé de la maquette, polices système (la maquette est une image).

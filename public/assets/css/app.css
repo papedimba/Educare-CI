@@ -325,3 +325,32 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 .parent-app { overflow-x: clip; }
 .pa-list .title { font-size: .85rem; }
 .pa-bottom a, .pa-bottom button { font-size: .7rem; white-space: nowrap; }
+
+/* Accueil du site public : photo pleine largeur sous un dégradé vert, trait orange sous « plein potentiel », vague orange et citation (maquette) */
+.site-hero-home { min-height: 27rem; background: var(--ec-green-deep); }
+.site-hero-home::after { display: none; }
+.site-hero-home .hero-photo { position: absolute; inset: 0; background: url("/assets/img/site/accompagnement-individuel.jpg") right center / auto 100% no-repeat; }
+.site-hero-home .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ec-green-deep) 0%, var(--ec-green-deep) 33%, rgba(15, 74, 33, 0) 50%); }
+.site-hero-home .hero-inner { position: relative; z-index: 2; display: flex; align-items: center; min-height: 27rem; padding-top: 2.5rem; padding-bottom: 4rem; }
+.site-hero-home .hero-text { max-width: 31rem; }
+.site-hero-home h1 em { position: relative; display: inline-block; }
+.site-hero-home h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.15em; height: .22em; border-radius: 50%; background: var(--ec-orange); transform: rotate(-1.5deg); }
+.site-hero-home .hero-swoosh { position: absolute; z-index: 2; right: 0; bottom: 0; width: 31rem; height: 11rem; align-items: center; justify-content: center; padding: 2.5rem 1.5rem 1.2rem 5rem; background: var(--ec-orange); border-top-left-radius: 100% 100%; }
+.site-hero-home .hero-swoosh .quote { white-space: nowrap; font-size: 1.8rem; color: #fff; transform: rotate(-6deg); text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+@media (max-width: 767.98px) {
+  .site-hero-home, .site-hero-home .hero-inner { min-height: 0; }
+  .site-hero-home .hero-photo { background-size: cover; background-position: 62% bottom; }
+  .site-hero-home .hero-photo::after { background: linear-gradient(180deg, var(--ec-green-deep) 0%, var(--ec-green-deep) 52%, rgba(15, 74, 33, 0) 80%); }
+  .site-hero-home .hero-inner { padding-bottom: 14rem; }
+}
+/* En-tête : une seule ligne sur grand écran */
+@media (min-width: 992px) {
+  .site-header .container { flex-wrap: nowrap !important; }
+  .site-nav { flex-wrap: nowrap; }
+  .site-nav .nav-link { white-space: nowrap; font-size: .86rem; padding: .5rem .4rem; }
+  .site-nav .btn { white-space: nowrap; font-size: .86rem; padding: .45rem .9rem; }
+  .site-nav { min-width: 0; }
+  .site-brand { flex-shrink: 0; }
+  .site-brand small { max-width: 11.5rem; font-size: .66rem; }
+}
+@media (min-width: 1200px) { .site-header > .container { max-width: 1320px; } }
