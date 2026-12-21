@@ -66,7 +66,7 @@ final class PublicSiteController extends BaseController
 
     public function news(Request $r): Response
     {
-        return $this->page('site/news', 'Actualités', ['news' => $this->site()->liveNews(50)]);
+        return $this->page('site/news', 'Actualités', ['list' => $this->site()->liveNewsPage((int) ($r->query['page'] ?? 1))]);
     }
 
     public function newsItem(Request $r): Response

@@ -341,4 +341,26 @@ final class SiteTest extends TestCase
         $this->assertSame(1, $this->n());
         $this->assertSame(1, $this->n("SELECT COUNT(*) FROM audit_logs WHERE action = 'site.requests_purged'"));
     }
+
+    public function testNewsListIsPaginatedSoOlderArticlesStayReachable(): void
+    {
+        $this->publishPage();
+        $this->enable();
+        $by = (int) $this->dg['id'];
+        for ($i = 1; $i <= 20; $i++) {
+            $this->db->execute("INSERT INTO site_content (uuid, kind, slug, title, summary, body, status, live_key, created_by, published_by, published_at, self_published, created_at, updated_at)
+                VALUES (UUID(), 'NEWS', ?, ?, 'Résumé fictif', 'Texte fictif', 'PUBLIE', ?, ?, ?, DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? DAY), 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+                ["pagin-$i", "Article fictif numéro $i", "pagin-$i", $by, $by, $i]);
+        }
+        $p1 = $this->client()->get('/site/actualites');
+        $this->assertSame(9, substr_count($p1->body, 'class="news-card'));
+        $this->assertStringContainsString('Article fictif numéro 1<', $p1->body);
+        $this->assertStringNotContainsString('Article fictif numéro 10<', $p1->body);
+        $this->assertStringContainsString('page=2', $p1->body);
+        $p3 = $this->client()->get('/site/actualites', ['page' => '3']);
+        $this->assertSame(2, substr_count($p3->body, 'class="news-card'));
+        $this->assertStringContainsString('Article fictif numéro 20<', $p3->body);
+        $this->assertSame(2, substr_count($this->client()->get('/site/actualites', ['page' => '99'])->body, 'class="news-card'), 'page hors limites ramenée à la dernière');
+        $this->assertSame(200, $this->client()->get('/site/actualites', ['page' => 'abc'])->status);
+    }
 }

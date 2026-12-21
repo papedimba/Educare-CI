@@ -192,3 +192,5 @@ Bande d'icônes à séparateurs, « À propos » (photo, texte, encadré mission
 Accueil mobile aligné sur la maquette smartphone : bandeau (texte sur fond vert, photo dessous, deux boutons), bandeau d'icônes défilant, « À propos » photo/texte (encadré mission masqué), services en défilement horizontal (balayage), bandeau d'appel vert avec flèche, barre d'onglets fixe (Accueil, Services, Actualités, Admission, Contact — seulement si la page est dans le menu public). Écarts volontaires : pas de loupe de recherche, pas de points/flèches de carrousel, onglets « Départements/Formation AESH » remplacés (pages inexistantes). Suite complète : 331 tests OK.
 
 Bandeau mobile : photo verticale `public/assets/img/site/accompagnement-portrait.jpg` fournie par la direction (droits à confirmer, go-no-go 18 bis), utilisée seulement sur mobile ; boutons côte à côte.
+
+Actualités publiques paginées (9 par page, `?page=N`, page hors limites ramenée à la dernière) : auparavant la liste était plafonnée à 50 sans accès aux plus anciennes.

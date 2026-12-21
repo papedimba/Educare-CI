@@ -168,6 +168,17 @@ final class SiteService
         return array_map(fn (array $r): array => $this->withCover($r), $this->db->all(self::NEWS_COVER . ' ORDER BY c.published_at DESC LIMIT ' . max(1, min(100, $limit))));
     }
 
+    /** Une page d'actualités publiées (les plus récentes d'abord). @return array{items:list<array<string,mixed>>,page:int,pages:int,total:int} */
+    public function liveNewsPage(int $page, int $perPage = 9): array
+    {
+        $perPage = max(1, min(50, $perPage));
+        $total = (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE kind = 'NEWS' AND status = 'PUBLIE'");
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min($pages, $page));
+        $rows = $this->db->all(self::NEWS_COVER . ' ORDER BY c.published_at DESC, c.id DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage));
+        return ['items' => array_map(fn (array $r): array => $this->withCover($r), $rows), 'page' => $page, 'pages' => $pages, 'total' => $total];
+    }
+
     /** @return array<string,mixed>|null */
     public function liveNewsItem(string $slug): ?array
     {
