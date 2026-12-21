@@ -82,6 +82,8 @@ final class PlanningTest extends TestCase
         // organisateur d'office participant ; la note est lisible du participant, pas de la gestion extérieure
         $this->assertSame(2, (int) $this->db->value('SELECT COUNT(*) FROM appointment_participants p JOIN appointments a ON a.id = p.appointment_id WHERE a.uuid = ?', [$uuid]));
         $page = $this->as($this->ortho)->get("/planning/appointments/$uuid")->body;
+        $this->assertStringContainsString('print-head', $page);
+        $this->assertStringContainsString('print-head', $this->as($this->ortho)->get('/planning/appointments')->body);
         $this->assertStringContainsString('NOTE-RDV-FICTIVE', $page);
         $this->assertDoesNotMatchRegularExpression('/\sstyle=|\sonclick=/', $page, 'pas de style/handler inline (CSP)');
         $dir = $this->as($this->dirA)->get("/planning/appointments/$uuid");

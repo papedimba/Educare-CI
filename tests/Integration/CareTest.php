@@ -427,6 +427,10 @@ final class CareTest extends TestCase
         $this->assertSame('PRESENT', $this->db->value('SELECT status FROM attendances'));
         $this->as($this->teacher)->post('/school/attendance', ['group' => $g['uuid'], 'date' => '2099-01-01', 'status' => [$this->child['uuid'] => 'ABSENT']]);
         $this->assertSame('PRESENT', $this->db->value('SELECT status FROM attendances'), 'futur refusé');
+        $sheet = $this->as($this->teacher)->get('/school/attendance', ['group' => $g['uuid'], 'date' => $day])->body;
+        foreach (['print-head', 'print-signatures', 'data-print', 'Feuille d\'appel'] as $n) {
+            $this->assertStringContainsString($n, $sheet, $n);
+        }
         // secrétaire (manage_all) ; antenne voisine : 404
         $this->assertStringContainsString('ALPHA', $this->as($this->sec)->get('/school/attendance', ['group' => $g['uuid'], 'date' => $day])->body);
         $this->as($this->dirB)->get('/school/attendance', ['group' => $g['uuid'], 'date' => $day]);

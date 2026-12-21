@@ -227,7 +227,11 @@ final class BoardingTest extends TestCase
         $this->as($other)->post('/boarding/nights', ['date' => $today, 'status' => [$adm => 'ABSENT']]);
         $this->assertSame('PERMISSION', $this->db->value('SELECT status FROM boarding_nights'));
         $this->assertStringNotContainsString('BD-1', $this->as($other)->get('/boarding/nights', ['date' => $today])->body);
-        $this->assertStringContainsString('BD-1', $this->as($this->surv)->get('/boarding/nights', ['date' => $today])->body);
+        $nb = $this->as($this->surv)->get('/boarding/nights', ['date' => $today])->body;
+        $this->assertStringContainsString('BD-1', $nb);
+        foreach (['print-head', 'print-signatures', 'data-print'] as $n) {
+            $this->assertStringContainsString($n, $nb, $n);
+        }
         $this->assertSame(403, $this->as($this->admin)->post('/boarding/nights', ['date' => $today, 'status' => [$adm => 'ABSENT']])->status);
         $this->assertSame('PERMISSION', $this->db->value('SELECT status FROM boarding_nights'));
     }
