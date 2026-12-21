@@ -112,3 +112,13 @@ Un même dossier `public/` peut servir deux noms de domaine (ex. `cespsy.hasifa-
 2. Dans `.env` : `PUBLIC_HOST=cespsy.hasifa-ai.com`, `APP_HOST=gw.cespsy.hasifa-ai.com`, `APP_URL=https://gw.cespsy.hasifa-ai.com` (liens des e-mails et invitations).
 3. Comportement (`App\Core\HostPolicy`) : sur le domaine public, « / » affiche le site et toute adresse hors `/site…` est renvoyée vers l'application ; sur le domaine de l'application, `/site…` est renvoyé vers le domaine public. Les cookies de session sont propres à chaque domaine.
 4. Variables vides = comportement à domaine unique.
+
+## Données d'exemple (essais, formation) — jamais avec de vraies données
+
+`php bin/console demo:seed <email du super administrateur> --fictif` charge, par les services métier, 12 enfants fictifs (9 inscrits), leurs responsables, équipes de suivi, séances, factures et encaissements, et 9 comptes de personnel en `@example.test` avec mots de passe temporaires aléatoires (affichés une seule fois). Refusé si des enfants existent déjà. Il n'existe pas de commande de suppression (journaux d'audit et écritures comptables immuables) : pour repartir de zéro, recréer la base.
+
+## Tâches planifiées (cron cPanel, PHP 8.4)
+
+Commande type : `/opt/cpanel/ea-php84/root/usr/bin/php /home/<compte>/educare/bin/console <commande> >/dev/null 2>&1` (éviter le caractère `%`).
+`notifications:send` toutes les 5 min ; `backup:run` chaque nuit (02:30) ; `accounting:verify` chaque nuit (03:00) ; `site:purge` chaque semaine ; `health:check` à la demande ou toutes les heures vers un journal.
+Clé de sauvegarde : `backup:keygen` une seule fois ; la clé privée affichée est conservée hors serveur par deux personnes, jamais dans le dépôt ni le chat.

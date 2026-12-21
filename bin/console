@@ -227,6 +227,27 @@ switch ($cmd) {
         echo $cmd === 'maintenance:on' ? "Maintenance ACTIVÉE (les visiteurs reçoivent une page 503).\n" : "Maintenance désactivée.\n";
         break;
 
+    case 'demo:seed':
+        // Données d'EXEMPLE entièrement fictives (voir App\Services\Ops\DemoSeeder). Jamais avec de vraies données.
+        $email = (string) ($argv[2] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || ($argv[3] ?? '') !== '--fictif') {
+            fwrite(STDERR, "Usage : php bin/console demo:seed <email du super administrateur> --fictif\n(charge des enfants, séances et factures INVENTÉS ; refusé si des enfants existent déjà)\n");
+            exit(1);
+        }
+        try {
+            $app = $boot();
+            $r = (new \App\Services\Ops\DemoSeeder($app->c->get(Database::class), $app->c))->run($email);
+        } catch (\Throwable $e) {
+            fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        echo "[OK] Données d'exemple chargées : {$r['children']} enfants, {$r['sessions']} séances, {$r['invoices']} factures, {$r['payments']} encaissements.\n";
+        echo "Comptes du personnel (fictifs) : mot de passe temporaire à changer à la première connexion. À noter puis effacer ce fichier.\n";
+        foreach ($r['accounts'] as [$mail, $pwd, $role]) {
+            echo sprintf("  %-34s %-22s %s\n", $mail, $pwd, $role);
+        }
+        break;
+
     case 'mail:test':
         $to = (string) ($argv[2] ?? '');
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -270,5 +291,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | demo:seed <email> --fictif | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }
