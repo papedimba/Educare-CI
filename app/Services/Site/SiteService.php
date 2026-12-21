@@ -35,6 +35,24 @@ final class SiteService
         return $this->setting('site.enabled', '0') === '1';
     }
 
+    /** Réseaux sociaux : clé => [libellé, domaines autorisés]. Les liens se saisissent dans les réglages ; vides tant qu'ils ne sont pas fournis. */
+    public const SOCIAL = [
+        'facebook' => ['Facebook', ['facebook.com', 'fb.com']],
+        'youtube' => ['YouTube', ['youtube.com', 'youtu.be']],
+        'linkedin' => ['LinkedIn', ['linkedin.com']],
+        'instagram' => ['Instagram', ['instagram.com']],
+    ];
+
+    /** @return array<string,string> clé => adresse https (chaîne vide si non renseignée) */
+    public function socialLinks(): array
+    {
+        $out = [];
+        foreach (array_keys(self::SOCIAL) as $k) {
+            $out[$k] = $this->setting('site.social.' . $k, '');
+        }
+        return $out;
+    }
+
     /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
     public function fourEyes(): bool
     {
@@ -62,13 +80,13 @@ final class SiteService
     {
         $this->need($actor, 'site.manage');
         return [
-            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(),
+            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'social' => $this->socialLinks(),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
         ];
     }
 
     /** @param list<string> $listedAntennes uuid des antennes affichées publiquement */
-    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null): void
+    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null, ?array $social = null): void
     {
         $this->need($actor, 'site.manage');
         if ($retention < 1 || $retention > 60) {
@@ -77,8 +95,29 @@ final class SiteService
         if ($enabled && $this->db->one("SELECT id FROM site_content WHERE status = 'PUBLIE' LIMIT 1") === null) {
             throw new ValidationException(['enabled' => 'Publiez au moins une page avant d\'activer le site.']);
         }
+        $links = [];
+        $errors = [];
+        foreach ($social ?? [] as $k => $url) {
+            $url = trim((string) $url);
+            if (!isset(self::SOCIAL[$k])) {
+                continue;
+            }
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            $ok = $url === '' || (strlen($url) <= 200 && preg_match('#^https://[^\s<>"\']+$#', $url) === 1 && parse_url($url, PHP_URL_USER) === null
+                && array_filter(self::SOCIAL[$k][1], static fn (string $d): bool => $host === $d || str_ends_with($host, '.' . $d)) !== []);
+            if (!$ok) {
+                $errors['social_' . $k] = 'Lien ' . self::SOCIAL[$k][0] . ' invalide : adresse https du site ' . self::SOCIAL[$k][1][0] . ' attendue.';
+            }
+            $links[$k] = $url;
+        }
+        if ($errors !== []) {
+            throw new ValidationException($errors);
+        }
         $before = ['enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'four_eyes' => $this->fourEyes()];
-        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes, $fourEyes): void {
+        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes, $fourEyes, $links): void {
+            foreach ($links as $k => $url) {
+                $this->setSetting('site.social.' . $k, $url);
+            }
             if ($fourEyes !== null) {
                 $this->setSetting('site.four_eyes', $fourEyes ? '1' : '0');
             }
@@ -89,7 +128,7 @@ final class SiteService
                 $this->db->execute('UPDATE antennes SET public_listed = 1 WHERE uuid = ? AND is_active = 1', [(string) $u]);
             }
         });
-        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes), 'four_eyes' => $this->fourEyes()], null, $request);
+        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes), 'four_eyes' => $this->fourEyes(), 'social' => array_keys(array_filter($links))], null, $request);
     }
 
     // ---------- lecture publique ----------

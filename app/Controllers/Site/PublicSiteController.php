@@ -41,7 +41,7 @@ final class PublicSiteController extends BaseController
         $s = $this->site();
         $antennes = $s->publicAntennes();
         $menu = $this->c->get(SiteCmsService::class)->publicMenu($s->liveSlugs(), $antennes !== []);
-        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes], $status, 'layout_public');
+        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes, 'social' => $s->socialLinks()], $status, 'layout_public');
     }
 
     public function home(Request $r): Response

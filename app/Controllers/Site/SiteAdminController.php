@@ -202,7 +202,7 @@ final class SiteAdminController extends BaseController
     public function saveSettings(Request $r): Response
     {
         $listed = array_values(array_filter((array) ($r->post['antennes'] ?? []), 'is_string'));
-        return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, $r->str('four_eyes') === '1'), 'Réglages enregistrés.', '/site-admin/settings');
+        return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, $r->str('four_eyes') === '1', array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? []))), 'Réglages enregistrés.', '/site-admin/settings');
     }
 
     public function mediaIndex(Request $r): Response

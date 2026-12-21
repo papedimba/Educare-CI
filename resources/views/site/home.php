@@ -27,12 +27,8 @@ $id = require __DIR__ . '/_identity.php';
     <div class="col-md-6 col-lg-4"><img class="site-photo" src="/assets/img/site/batiment.jpg" alt="Façade du centre CESPSY" width="1100" height="619" loading="lazy"></div>
     <div class="col-md-6 col-lg-4">
       <h2 class="h3 fw-bold bar-title">À propos du <span class="text-orange-dark">CESPSY</span></h2>
-      <?php if ($doc): ?>
-        <h3 class="h6 text-muted"><?= e($doc['title']) ?></h3>
-        <?= rich_text((string) $doc['body']) ?>
-      <?php else: ?>
-        <p>Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.</p>
-      <?php endif; ?>
+      <?php $about = $doc ? plain_excerpt((string) $doc['body'], 270) : ''; ?>
+      <p class="about-text"><?= e($about !== '' ? $about : "Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.") ?></p>
       <a class="btn btn-outline-primary btn-pill mt-2" href="/site/pages/presentation">En savoir plus <?= icon('arrow', 16) ?></a>
     </div>
     <div class="col-lg-4"><div class="mission-box">

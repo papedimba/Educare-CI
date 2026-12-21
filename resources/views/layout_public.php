@@ -17,6 +17,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
 <body>
 <div class="site-topline d-none d-md-block"><div class="container d-flex flex-wrap justify-content-between gap-2 py-1">
   <span><?= icon('pin', 14) ?> <?= e($id['address']) ?> &nbsp; <?= icon('phone', 14) ?> <?= e($id['phone']) ?> &nbsp; <?= icon('mail', 14) ?> <?= e($id['email']) ?></span>
+  <?php require __DIR__ . '/site/_social.php'; ?>
 </div></div>
 <header class="site-header">
   <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
@@ -55,6 +56,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
       <div class="col-md-4"><div class="fw-semibold mb-2">Contact</div>
         <ul class="list-unstyled small mb-0"><li><?= e($id['address']) ?></li><li><?= e($id['phone']) ?></li><li><?= e($id['email']) ?></li></ul></div>
     </div>
+    <div class="d-md-none mt-3"><?php require __DIR__ . '/site/_social.php'; ?></div>
     <p class="small mt-3 mb-0 text-white-50">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
   </div>
 </footer>

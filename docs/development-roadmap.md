@@ -183,3 +183,7 @@ Photo pleine largeur sous un dégradé vert, trait orange sous « plein potentie
 ### Phase 9 quinquies — Accueil : sections rapprochées de la maquette
 
 Bande d'icônes à séparateurs, « À propos » (photo, texte, encadré mission), cartes de services (photo + bandeau vert), chiffres, actualités avec vignette et date (« 21 déc. 2026 »), bandeau orange d'appel à l'action. La galerie « Vie du centre » est supprimée : ses trois photos servent de couvertures d'actualités (migration `0040_site_news_cover`, `site_content.cover_photo` = clé de la bibliothèque ou `media:<uuid>`, choisie à la rédaction d'une actualité). Une image téléversée utilisée comme couverture ne peut pas être retirée.
+
+### Phase 9 sexies — « À propos » et actualités fidèles à la maquette, icônes de réseaux sociaux
+
+« À propos » affiche le premier paragraphe du texte publié (270 caractères au plus, `plain_excerpt()`), le texte complet restant sur la page Présentation ; cartes d'actualités à titre et résumé limités à deux lignes. Icônes Facebook, YouTube, LinkedIn, Instagram dans la barre du haut et le pied de page : sans lien tant que l'adresse n'est pas saisie dans *Site public → Réglages* (`site.social.*`, https uniquement, domaine du réseau vérifié, `target=_blank rel=noopener noreferrer`). Tests : `SiteSocialTest`.

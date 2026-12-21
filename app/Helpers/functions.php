@@ -226,3 +226,35 @@ function rich_text(string $text): string
     $flush();
     return '<div class="rich-text">' . $html . '</div>';
 }
+
+/** Résumé en texte brut d'un texte mis en forme (premier paragraphe, sans repères), coupé à un mot entier. */
+function plain_excerpt(string $text, int $max = 280): string
+{
+    foreach (preg_split("/\n\s*\n/", str_replace("\r\n", "\n", trim($text))) ?: [] as $block) {
+        $block = trim((string) preg_replace(['/^#{2,3} .*$/m', '/^!\[[^\]]*\]\([^)]*\)$/m', '/^(- |\d+\. )/m'], '', $block));
+        $block = trim((string) preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $block));
+        $block = trim((string) preg_replace('/\s+/u', ' ', $block));
+        if ($block === '') {
+            continue;
+        }
+        if (mb_strlen($block) <= $max) {
+            return $block;
+        }
+        $cut = mb_substr($block, 0, $max);
+        $sp = mb_strrpos($cut, ' ');
+        return rtrim($sp !== false && $sp > $max / 2 ? mb_substr($cut, 0, $sp) : $cut, " ,;:.") . '…';
+    }
+    return '';
+}
+
+/** Pastille de réseau social (SVG plein, sans script ni style en ligne). Noms : facebook, youtube, linkedin, instagram. */
+function social_icon(string $name, int $size = 18): string
+{
+    $g = [
+        'facebook' => '<path d="M14 8.5h2.6V5H14c-2.3 0-3.8 1.6-3.8 3.9V11H7.6v3.4h2.6V21h3.4v-6.6h2.7l.5-3.4h-3.2V9.2c0-.5.3-.7.4-.7z"/>',
+        'youtube' => '<path fill-rule="evenodd" d="M3.5 8.8A3.3 3.3 0 0 1 6.8 5.5h10.4a3.3 3.3 0 0 1 3.3 3.3v6.4a3.3 3.3 0 0 1-3.3 3.3H6.8a3.3 3.3 0 0 1-3.3-3.3zM10 9v6l5.2-3z"/>',
+        'linkedin' => '<rect x="5" y="10" width="3" height="9"/><circle cx="6.5" cy="6.6" r="1.8"/><path d="M11 10h2.9v1.3c.5-.9 1.6-1.5 3-1.5 2.7 0 3.1 1.8 3.1 4V19h-3v-4.4c0-1 0-2.2-1.4-2.2s-1.6 1-1.6 2.1V19h-3z"/>',
+        'instagram' => '<rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.1"/>',
+    ];
+    return '<svg class="icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' . ($g[$name] ?? '') . '</svg>';
+}
