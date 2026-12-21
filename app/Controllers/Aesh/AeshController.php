@@ -193,7 +193,7 @@ final class AeshController extends BaseController
     {
         $a = $this->actor($r);
         $s = $this->teach()->session($a, $r->params['uuid']);
-        return $this->view('aesh/session', ['title' => 'Séance du ' . $s['session_date'], 's' => $s, 'rows' => $this->teach()->sheet($a, $s), 'labels' => AeshTeachingService::ATTENDANCE, 'canTeach' => $a->can('aesh.teach'), 'canManage' => $a->can('aesh.manage')]);
+        return $this->view('aesh/session', ['title' => 'Séance du ' . fr_day($s['session_date']), 's' => $s, 'rows' => $this->teach()->sheet($a, $s), 'labels' => AeshTeachingService::ATTENDANCE, 'canTeach' => $a->can('aesh.teach'), 'canManage' => $a->can('aesh.manage')]);
     }
 
     public function recordAttendance(Request $r): Response

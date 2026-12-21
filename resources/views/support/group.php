@@ -1,4 +1,6 @@
 <?php /** @var App\Core\View $v */ ?>
+<div class="print-only print-head"><img src="/assets/img/logo.jpg" width="64" height="64" alt=""><div><strong>CESPSY</strong><br>Cellule d'Éducation et de Suivi Psychologique<br>Atelier de soutien — <?= e($g['name']) ?></div></div>
+<div class="d-flex justify-content-end mb-2 no-print"><button class="btn btn-sm btn-outline-secondary" type="button" data-print>Imprimer</button></div>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($g['name']) ?></strong> · <?= e($g['subject']) ?> · <?= e($g['antenne_name'] . ' · ' . $g['year_label']) ?> · <?= e($g['status'] === 'ACTIF' ? 'Actif' : 'Clos') ?></div>
   <div class="small text-muted">Intervenants : <?= e($staff === [] ? 'aucun' : implode(', ', array_column($staff, 'display_name'))) ?></div>
@@ -11,9 +13,9 @@
 </div></div>
 
 <h2 class="h5">Enfants</h2>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Enfant</th><th>Depuis</th><th></th></tr></thead><tbody>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Enfant</th><th>Depuis</th><th class="no-print"></th></tr></thead><tbody>
   <?php foreach ($members as $m): ?><tr><td><?= e($m['matricule'] . ' · ' . $m['last_name'] . ' ' . $m['first_name']) ?></td><td><?= e(fr_day($m['start_date'])) ?></td>
-    <td class="text-end"><?php if ($canManage): ?><form method="post" action="/support/members/<?= e($m['uuid']) ?>/end"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Sortie</button></form><?php endif; ?></td></tr><?php endforeach; ?>
+    <td class="text-end no-print"><?php if ($canManage): ?><form method="post" action="/support/members/<?= e($m['uuid']) ?>/end"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Sortie</button></form><?php endif; ?></td></tr><?php endforeach; ?>
   <?php if ($members === []): ?><tr><td colspan="3" class="text-center text-muted">Aucun enfant.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php if ($canManage): ?>
@@ -23,8 +25,8 @@
 <?php endif; ?>
 
 <h2 class="h5">Séances</h2>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Horaire</th><th>Thème</th><th>Appel</th><th></th></tr></thead><tbody>
-  <?php foreach ($sessions as $s): ?><tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e(fr_day($s['session_date'])) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['topic'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/support/sessions/<?= e($s['uuid']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Horaire</th><th>Thème</th><th>Appel</th><th class="no-print"></th></tr></thead><tbody>
+  <?php foreach ($sessions as $s): ?><tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e(fr_day($s['session_date'])) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['topic'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td><td class="text-end no-print"><a class="btn btn-sm btn-outline-secondary" href="/support/sessions/<?= e($s['uuid']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
   <?php if ($sessions === []): ?><tr><td colspan="5" class="text-center text-muted">Aucune séance.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php if ($canTeach): ?>
@@ -59,3 +61,4 @@
   <div class="col-md-6"><input class="form-control" name="text" placeholder="Objectif (fait pédagogique, aucun diagnostic)" aria-label="Objectif" minlength="3" maxlength="300" required></div>
   <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Ajouter</button></div></form>
 <?php endif; ?>
+<p class="print-only small"><strong>Document confidentiel</strong> — usage interne, à ne pas remettre aux familles. Édité le <?= e(fr_dt(gmdate('Y-m-d H:i:s'))) ?>.</p>

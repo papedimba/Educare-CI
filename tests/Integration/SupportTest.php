@@ -112,6 +112,8 @@ final class SupportTest extends TestCase
         $this->assertCount(2, $this->svc->groups($this->actor($this->dirA)));
         $this->assertCount(0, $this->svc->groups($this->actor($this->other)));
         $this->assertSame(200, $this->client()->loginAs($this->teacher)->get("/support/groups/$g")->status);
+        $gbody = $this->client()->loginAs($this->teacher)->get("/support/groups/$g")->body;
+        $this->assertStringContainsString('Document confidentiel', $gbody);
         $this->assertSame(404, $this->client()->loginAs($this->teacher)->get("/support/groups/$g2")->status, 'atelier non intervenant');
         $this->assertSame(404, $this->client()->loginAs($this->other)->get("/support/groups/$g")->status);
         $this->assertSame(404, $this->client()->loginAs($this->dirB)->get("/support/groups/$g")->status, 'autre antenne');
@@ -163,6 +165,10 @@ final class SupportTest extends TestCase
         $this->fails(fn () => $this->svc->cancelSession($t, $s, $this->req));
         $this->svc->cancelSession($t, $future, $this->req);
         $this->assertSame(200, $this->client()->loginAs($this->teacher)->get("/support/sessions/$s")->status);
+        $sb = $this->client()->loginAs($this->teacher)->get("/support/sessions/$s")->body;
+        foreach (['print-head', 'print-signatures', 'data-print'] as $n) {
+            $this->assertStringContainsString($n, $sb, $n);
+        }
         $this->assertSame(404, $this->client()->loginAs($this->other)->get("/support/sessions/$s")->status);
     }
 

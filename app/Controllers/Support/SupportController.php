@@ -102,7 +102,7 @@ final class SupportController extends BaseController
     {
         $a = $this->actor($r);
         $s = $this->svc()->session($a, $r->params['uuid']);
-        return $this->view('support/session', ['title' => 'Séance du ' . $s['session_date'], 's' => $s, 'rows' => $this->svc()->sheet($s), 'labels' => SupportService::ATTENDANCE, 'canTeach' => $a->can('support.teach') && $s['group_status'] === 'ACTIF']);
+        return $this->view('support/session', ['title' => 'Séance du ' . fr_day($s['session_date']), 's' => $s, 'rows' => $this->svc()->sheet($s), 'labels' => SupportService::ATTENDANCE, 'canTeach' => $a->can('support.teach') && $s['group_status'] === 'ACTIF']);
     }
 
     public function attendance(Request $r): Response

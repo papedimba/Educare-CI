@@ -120,7 +120,11 @@ final class SchoolTest extends TestCase
         $row = $this->db->one('SELECT * FROM school_grades');
         $this->assertSame(1450, (int) $row['score_x100']);
         $this->assertStringNotContainsString('COMMENTAIRE-FICTIF', (string) $row['comment_enc'], 'commentaire chiffré');
-        $this->assertStringContainsString('COMMENTAIRE-FICTIF', $this->as($this->teacher)->get('/school/grades', ['group' => $this->group['uuid'], 'period' => 'T1', 'subject' => 'Mathématiques'])->body);
+        $gb = $this->as($this->teacher)->get('/school/grades', ['group' => $this->group['uuid'], 'period' => 'T1', 'subject' => 'Mathématiques'])->body;
+        $this->assertStringContainsString('COMMENTAIRE-FICTIF', $gb);
+        foreach (['print-head', 'print-signatures', 'data-print', 'Feuille de notes'] as $n) {
+            $this->assertStringContainsString($n, $gb, $n);
+        }
         // mise à jour (pas de doublon)
         $this->grade($this->teacher, '15', 'Mathématiques', 'T1');
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM school_grades'));
