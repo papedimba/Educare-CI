@@ -353,6 +353,7 @@ return static function (Router $r): void {
     // CMS : pages libres (rédacteurs) et menu (site.manage)
     $r->get('/site-admin/pages', [SiteAdminController::class, 'pages'], $sa);
     $r->post('/site-admin/pages', [SiteAdminController::class, 'createPage'], ['auth', 'perm:site.edit']);
+    $r->post('/site-admin/starter', [SiteAdminController::class, 'installStarter'], ['auth', 'perm:site.manage']);
     $r->get('/site-admin/pages/{uuid}', [SiteAdminController::class, 'showPage'], $sa);
     $r->post('/site-admin/pages/{uuid}', [SiteAdminController::class, 'updatePage'], ['auth', 'perm:site.edit']);
     $r->post('/site-admin/pages/{uuid}/retire', [SiteAdminController::class, 'retirePage'], ['auth', 'perm:site.manage']);

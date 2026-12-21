@@ -404,4 +404,40 @@ final class SiteCmsService
         });
         $this->audit->log('site.menu_item_deleted', $actor->id, 'site_menu_item', $uuid, null, ['kind' => $m['kind'], 'target' => $m['target']], null, $request);
     }
+
+    /**
+     * Remplace tout le menu par la structure donnée. Les pages libres qui figuraient dans l'ancien menu et sont absentes de la nouvelle
+     * structure sont ajoutées à la fin (rien n'est perdu). @param list<array<int,mixed>> $structure @return int nombre d'entrées créées
+     */
+    public function replaceMenu(Actor $actor, array $structure, Request $request): int
+    {
+        $this->need($actor, 'site.manage');
+        $wanted = [];
+        foreach ($structure as $e) {
+            foreach ([$e, ...($e[3] ?? [])] as $x) {
+                $wanted[$x[0] . ':' . $x[1]] = true;
+            }
+        }
+        $extra = [];
+        foreach ($this->db->all("SELECT kind, target, label FROM site_menu_items WHERE kind <> 'GROUP' ORDER BY position, id") as $m) {
+            if (!isset($wanted[$m['kind'] . ':' . $m['target']])) {
+                $extra[] = [(string) $m['kind'], (string) $m['target'], (string) $m['label']];
+            }
+        }
+        $this->db->transaction(function (): void {
+            $this->db->execute('DELETE FROM site_menu_items WHERE parent_id IS NOT NULL');
+            $this->db->execute('DELETE FROM site_menu_items');
+        });
+        $n = 0;
+        foreach ([...$structure, ...$extra] as $e) {
+            $uuid = $this->addItem($actor, $e[0], $e[1], $e[2], '', $request);
+            $n++;
+            foreach ($e[3] ?? [] as $c) {
+                $this->addItem($actor, $c[0], $c[1], $c[2], $uuid, $request);
+                $n++;
+            }
+        }
+        $this->audit->log('site.menu_replaced', $actor->id, 'site', 'menu', null, ['items' => $n], null, $request);
+        return $n;
+    }
 }

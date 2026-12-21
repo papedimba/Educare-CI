@@ -18,6 +18,14 @@
     </tr>
   <?php endforeach; ?>
 </tbody></table></div>
+<?php if ($canManage): ?>
+<div class="card no-print mb-3"><div class="card-header">Pages types du cahier des charges</div><div class="card-body">
+<p class="small mb-2">Installe et publie d'un clic les pages du site (présentation, valeurs, équipe, éthique, programmes et chaque service, admission, contact), une première actualité et un menu organisé en rubriques. Les pages déjà rédigées ne sont jamais écrasées. Chaque texte reste modifiable ensuite avec l'éditeur.</p>
+<form method="post" action="/site-admin/starter" class="d-flex flex-wrap gap-3 align-items-center"><?= $v->csrfField() ?>
+  <div class="form-check"><input class="form-check-input" type="checkbox" id="replace_menu" name="replace_menu" value="1" checked><label class="form-check-label" for="replace_menu">Remplacer le menu actuel par le menu type</label></div>
+  <button class="btn btn-ec" type="submit">Installer et publier</button>
+</form></div></div>
+<?php endif; ?>
 <?php if ($canEdit): ?>
 <div class="card no-print"><div class="card-header">Nouvelle page</div><div class="card-body">
 <form method="post" action="/site-admin/pages" class="row g-3"><?= $v->csrfField() ?>
@@ -26,7 +34,8 @@
   <div class="col-md-5"><label class="form-label" for="photo">Photo du bandeau</label><select class="form-select" id="photo" name="photo"><option value="">Photo par défaut (façade)</option><optgroup label="Bibliothèque"><?php foreach ($photos as $k => $ph): ?><option value="<?= e($k) ?>"><?= e($ph[0]) ?></option><?php endforeach; ?></optgroup><?php if ($media !== []): ?><optgroup label="Images téléversées"><?php foreach ($media as $m): ?><option value="media:<?= e($m['uuid']) ?>"><?= e($m['title']) ?></option><?php endforeach; ?></optgroup><?php endif; ?></select></div>
   <div class="col-md-7"><label class="form-label" for="intro">Phrase d'introduction (facultatif)</label><input class="form-control" id="intro" name="intro" maxlength="200"></div>
   <?php if ($canManage): ?><div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="menu" name="menu" value="1" checked><label class="form-check-label" for="menu">L'ajouter au menu (elle n'y apparaîtra qu'une fois son texte publié)</label></div></div><?php endif; ?>
-  <div class="col-12"><label class="form-label" for="body">Texte de la page</label><textarea class="form-control" id="body" name="body" rows="8" maxlength="20000"></textarea><div class="form-text">Repères : <code>## Titre</code>, <code>- élément</code>. Ne mentionnez aucun nom ni photo d'enfant.</div></div>
+  <div class="col-12"><label class="form-label" for="body">Texte de la page</label><textarea data-wysiwyg aria-label="Texte" class="form-control" id="body" name="body" rows="8" maxlength="20000"></textarea><div class="form-text">Mise en forme avec la barre d'outils. Ne mentionnez aucun nom ni photo d'enfant dans un contenu public.</div></div>
   <div class="col-12 d-flex gap-2"><button class="btn btn-ec" type="submit" name="action" value="publish">Créer et publier</button><button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Enregistrer en brouillon</button></div>
 </form></div></div>
 <?php endif; ?>
+<?php $pages = array_column($rows, 'label', 'slug'); require __DIR__ . '/_editor_data.php'; ?>

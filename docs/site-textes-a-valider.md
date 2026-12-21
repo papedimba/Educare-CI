@@ -1,6 +1,6 @@
 # Textes du site public — projet à valider par la direction
 
-**Statut : projet rédigé, à relire et valider.** Rien n'est publié : les textes ci-dessous se saisissent dans `/site-admin` (une personne les rédige, **une autre les publie** en confirmant qu'ils ne contiennent aucune donnée d'enfant).
+**Statut : les pages types sont installables en un clic** (`/site-admin/pages` → « Installer et publier », texte de référence : `app/Services/Site/StarterContent.php`). Les passages marqués `[À CONFIRMER]` ci-dessous y sont reformulés sans fait inventé (pas d'adresse, de téléphone, d'année de création ni de tarif) ; la direction les complète ensuite dans l'éditeur visuel. Une seule personne habilitée peut rédiger et publier.
 
 Règles suivies pour la rédaction :
 

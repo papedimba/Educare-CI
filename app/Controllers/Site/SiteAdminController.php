@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Exceptions\ValidationException;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteCmsService;
+use App\Services\Site\SiteStarterService;
 use App\Services\Site\SiteMediaService;
 use App\Exceptions\HttpException;
 use App\Services\Site\SiteService;
@@ -144,6 +145,17 @@ final class SiteAdminController extends BaseController
             $this->flash('danger', 'Page créée, mais le texte n\'a pas été enregistré : ' . implode(' ', array_values($e->errors)));
         }
         return $this->redirect("/site-admin/pages/$uuid");
+    }
+
+    public function installStarter(Request $r): Response
+    {
+        try {
+            $d = $this->c->get(SiteStarterService::class)->install($this->actor($r), $r->str('replace_menu') === '1', $r);
+            $this->flash('success', sprintf('Pages types installées et publiées : %d page(s), %d actualité, %d entrée(s) de menu ; %d page(s) déjà rédigée(s) conservée(s).', $d['pages'], $d['news'], $d['menu'], $d['kept']));
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+        }
+        return $this->redirect('/site-admin/pages');
     }
 
     public function showPage(Request $r): Response

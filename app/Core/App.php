@@ -34,6 +34,7 @@ use App\Services\WhatsApp\WhatsAppService;
 use App\Services\WhatsApp\WhatsAppTransport;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteCmsService;
+use App\Services\Site\SiteStarterService;
 use App\Services\Site\SiteMediaService;
 use App\Services\Site\SiteService;
 use App\Services\Coaching\CoachingPortalService;
@@ -189,6 +190,7 @@ final class App
         $def(LeisurePortalService::class, static fn ($c) => new LeisurePortalService($c->get(Database::class), $c->get(LeisureService::class)));
         $def(InterventionService::class, static fn ($c) => new InterventionService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(InterventionReportService::class, static fn ($c) => new InterventionReportService($c->get(Database::class), $c->get(Crypto::class), $c->get(InterventionService::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
+        $def(SiteStarterService::class, static fn ($c) => new SiteStarterService($c->get(Database::class), $c->get(AuditLogger::class), $c->get(SiteService::class), $c->get(SiteCmsService::class)));
         $def(SiteCmsService::class, static fn ($c) => new SiteCmsService($c->get(Database::class), $c->get(AuditLogger::class)));
         $def(SiteMediaService::class, static fn ($c) => new SiteMediaService(
             $c->get(Database::class), $c->get(AuditLogger::class), $c->get(UploadVerifier::class),

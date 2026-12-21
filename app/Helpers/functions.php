@@ -201,16 +201,21 @@ function fr_month(?string $utc): string
  */
 function rich_text(string $text): string
 {
-    $inline = static function (string $s): string {
+    // mise en forme en ligne : **gras** et *italique* (appliqués au texte déjà échappé)
+    $style = static function (string $t): string {
+        $t = (string) preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/u', '<strong>$1</strong>', $t);
+        return (string) preg_replace('/(?<![*\w])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![*\w])/u', '<em>$1</em>', $t);
+    };
+    $inline = static function (string $s) use ($style): string {
         $out = '';
         $pos = 0;
         if (preg_match_all('/\[([^\]\n]{1,100})\]\((\/site(?:\/[a-z0-9_-]{1,60}){0,4})\)/', $s, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) > 0) {
             foreach ($m as $x) {
-                $out .= e(substr($s, $pos, $x[0][1] - $pos)) . '<a href="' . e($x[2][0]) . '">' . e($x[1][0]) . '</a>';
+                $out .= $style(e(substr($s, $pos, $x[0][1] - $pos))) . '<a href="' . e($x[2][0]) . '">' . $style(e($x[1][0])) . '</a>';
                 $pos = $x[0][1] + strlen($x[0][0]);
             }
         }
-        return $out . e(substr($s, $pos));
+        return $out . $style(e(substr($s, $pos)));
     };
     $html = '';
     $para = [];
@@ -267,6 +272,8 @@ function plain_excerpt(string $text, int $max = 280): string
     foreach (preg_split("/\n\s*\n/", str_replace("\r\n", "\n", trim($text))) ?: [] as $block) {
         $block = trim((string) preg_replace(['/^#{2,3} .*$/m', '/^!\[[^\]]*\]\([^)]*\)$/m', '/^(- |\d+\. )/m'], '', $block));
         $block = trim((string) preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $block));
+        $block = str_replace('**', '', $block);
+        $block = trim((string) preg_replace('/(?<![*\w])\*([^\s*][^*]*)\*(?![*\w])/u', '$1', $block));
         $block = trim((string) preg_replace('/\s+/u', ' ', $block));
         if ($block === '') {
             continue;

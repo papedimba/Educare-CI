@@ -317,4 +317,56 @@ final class SiteCmsTest extends TestCase
         $this->assertStringContainsString('<ol start="3"><li>trois</li></ol>', $html);
         $this->assertStringNotContainsString('<ol start="1"', $html);
     }
+
+    public function testStarterInstallsPublishedPagesMenuAndNews(): void
+    {
+        $starter = $this->client()->app->c->get(\App\Services\Site\SiteStarterService::class);
+        $this->fails(fn () => $starter->install($this->actor($this->teacher), true, $this->req), HttpException::class);
+        $this->fails(fn () => $starter->install($this->actor($this->assist), true, $this->req), HttpException::class); // pas site.publish/site.manage
+        $r = $starter->install($this->actor($this->dg), true, $this->req);
+        $this->assertGreaterThan(15, $r['pages']);
+        $this->assertSame(1, $r['news']);
+        $this->assertSame(0, (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE status = 'BROUILLON'"));
+        // chaque page du menu type est publiée et le menu public est organisé en rubriques
+        $menu = $this->cms->publicMenu($this->site->liveSlugs(), false);
+        $labels = array_column($menu, 'label');
+        $this->assertSame(['Accueil', 'Le CESPSY', 'Nos services', 'Admission', 'Actualités', 'Contact'], $labels);
+        $this->assertGreaterThan(8, count($menu[2]['children']));
+        $this->enable();
+        foreach (['/site', '/site/pages/presentation', '/site/pages/formation-aesh', '/site/pages/admission', '/site/pages/contact', '/site/actualites'] as $url) {
+            $this->assertSame(200, $this->client()->get($url)->status, $url);
+        }
+        // aucun repère à confirmer ni coordonnée inventée dans les textes publiés
+        $this->assertSame(0, (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE body LIKE '%CONFIRMER%'"));
+        // idempotent : rien n'est écrasé ni dupliqué
+        $again = $starter->install($this->actor($this->dg), false, $this->req);
+        $this->assertSame(0, $again['pages']);
+        $this->assertSame(0, $again['news']);
+        $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE kind = 'NEWS'"));
+    }
+
+    public function testRichTextSupportsBoldAndItalicButNeverRawHtml(): void
+    {
+        $html = rich_text("Un **gras**, un *italique* et <b>du html</b>.\n\n- point **clé**");
+        $this->assertStringContainsString('<strong>gras</strong>', $html);
+        $this->assertStringContainsString('<em>italique</em>', $html);
+        $this->assertStringContainsString('&lt;b&gt;du html&lt;/b&gt;', $html);
+        $this->assertStringContainsString('<li>point <strong>clé</strong></li>', $html);
+        $this->assertSame('Un gras et un italique.', plain_excerpt('Un **gras** et un *italique*.'));
+    }
+
+    public function testAdminScreensLoadEditorAndStarterIsRestricted(): void
+    {
+        $dg = $this->client()->loginAs($this->dg);
+        foreach (['/site-admin', '/site-admin/pages'] as $url) {
+            $res = $dg->get($url);
+            $this->assertSame(200, $res->status, $url);
+            $this->assertStringContainsString('data-wysiwyg', $res->body);
+            $this->assertStringContainsString('/assets/js/editor.js', $res->body);
+            $this->assertStringNotContainsString('<script>', $res->body, 'pas de script en ligne (CSP)');
+        }
+        $this->assertStringContainsString('/site-admin/starter', $dg->get('/site-admin/pages')->body);
+        $this->assertSame(403, $this->client()->loginAs($this->assist)->post('/site-admin/starter')->status); // site.manage requis
+        $this->assertSame(403, $this->client()->loginAs($this->teacher)->post('/site-admin/starter')->status);
+    }
 }
