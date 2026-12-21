@@ -72,6 +72,26 @@ switch ($cmd) {
         echo "Changement de mot de passe et activation de la double authentification exigés à la première connexion.\n";
         break;
 
+    case 'user:reset-password':
+        // Réinitialisation d'urgence depuis le serveur (accès console = accès administrateur) : mot de passe temporaire à changer à la connexion.
+        $email = mb_strtolower((string) ($argv[2] ?? ''));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            fwrite(STDERR, "Usage : php bin/console user:reset-password <email>\n");
+            exit(1);
+        }
+        $db = $boot()->c->get(Database::class);
+        $u = $db->one("SELECT id, uuid FROM users WHERE email = ? AND user_type = 'STAFF' AND status = 'ACTIVE'", [$email]);
+        if ($u === null) {
+            fwrite(STDERR, "Aucun compte du personnel actif avec cet e-mail.\n");
+            exit(1);
+        }
+        $temp = \App\Services\UserService::temporaryPassword();
+        $now = gmdate('Y-m-d H:i:s');
+        $db->update('users', ['password_hash' => (new PasswordHasher())->hash($temp), 'must_change_password' => 1, 'password_changed_at' => $now, 'updated_at' => $now], ['id' => $u['id']]);
+        $boot()->c->get(\App\Services\AuditLogger::class)->log('user.password_reset_by_console', null, 'user', (string) $u['uuid']);
+        echo "Mot de passe temporaire pour $email (affiché une seule fois) : $temp\nChangement exigé à la prochaine connexion.\n";
+        break;
+
     case 'crypto:rotate':
         // Après ajout d'une nouvelle clé (APP_KEY_VERSION incrémentée, anciennes clés conservées) : rechiffre le contenu clinique.
         $svc = $boot()->c->get(\App\Services\ClinicalService::class);
@@ -250,5 +270,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }
