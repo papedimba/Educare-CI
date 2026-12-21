@@ -40,7 +40,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
     </nav>
   </div>
 </header>
-<main>
+<main class="site-main">
   <?php $flashes = $v->flashes(); if ($flashes !== []): ?><div class="container pt-3"><?php foreach ($flashes as $f): ?>
     <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
   <?php endforeach; ?></div><?php endif; ?>
@@ -60,6 +60,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
     <p class="small mt-3 mb-0 text-white-50">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
   </div>
 </footer>
+<?php require __DIR__ . '/site/_tabbar.php'; ?>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/app.js"></script>
 </body>

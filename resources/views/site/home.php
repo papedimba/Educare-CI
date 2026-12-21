@@ -7,7 +7,7 @@ $id = require __DIR__ . '/_identity.php';
     <div class="hero-text">
       <h1>Accompagner chaque enfant vers son <em>plein potentiel</em></h1>
       <p class="lead">Un centre spécialisé dans l'éducation, le suivi psychologique, thérapeutique et l'inclusion des enfants présentant des troubles du neurodéveloppement, notamment l'autisme.</p>
-      <div class="d-flex flex-wrap gap-2 mt-3">
+      <div class="d-flex flex-nowrap gap-2 mt-3 hero-actions">
         <a class="btn btn-orange btn-pill btn-lg" href="/site/pages/programmes">Découvrir nos services <?= icon('arrow', 18) ?></a>
         <a class="btn btn-light btn-pill btn-lg" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
       </div>
@@ -23,15 +23,15 @@ $id = require __DIR__ . '/_identity.php';
     <?php endforeach; ?>
   </div></div>
 
-  <section class="row g-4 align-items-center mb-5">
-    <div class="col-md-6 col-lg-4"><img class="site-photo" src="/assets/img/site/batiment.jpg" alt="Façade du centre CESPSY" width="1100" height="619" loading="lazy"></div>
-    <div class="col-md-6 col-lg-4">
+  <section class="row g-3 g-lg-4 align-items-center mb-5 about-row">
+    <div class="col-5 col-lg-4"><img class="site-photo" src="/assets/img/site/batiment.jpg" alt="Façade du centre CESPSY" width="1100" height="619" loading="lazy"></div>
+    <div class="col-7 col-lg-4">
       <h2 class="h3 fw-bold bar-title">À propos du <span class="text-orange-dark">CESPSY</span></h2>
       <?php $about = $doc ? plain_excerpt((string) $doc['body'], 270) : ''; ?>
       <p class="about-text"><?= e($about !== '' ? $about : "Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.") ?></p>
       <a class="btn btn-outline-primary btn-pill mt-2" href="/site/pages/presentation">En savoir plus <?= icon('arrow', 16) ?></a>
     </div>
-    <div class="col-lg-4"><div class="mission-box">
+    <div class="col-lg-4 d-none d-md-block"><div class="mission-box">
       <div class="row-item"><span class="ico-round"><?= icon('target', 26) ?></span><div><strong>Notre mission</strong><div class="small">Accompagner, éduquer et inclure</div></div></div>
       <div class="row-item"><span class="ico-round"><?= icon('eye', 26) ?></span><div><strong>Notre vision</strong><div class="small">Un avenir plus autonome et inclusif pour chaque enfant</div></div></div>
       <div class="row-item"><span class="ico-round"><?= icon('star', 26) ?></span><div><strong>Nos valeurs</strong><div class="small">Bienveillance · Professionnalisme · Inclusion · Éthique · Collaboration</div></div></div>
@@ -40,7 +40,7 @@ $id = require __DIR__ . '/_identity.php';
 
   <section class="mb-5">
     <h2 class="section-title h3 mb-4">Nos principaux <span>services</span></h2>
-    <div class="row g-3">
+    <div class="row g-3 services-row">
       <?php foreach ($id['services'] as [$ico, $label, $photo]): ?>
       <div class="col-6 col-md-4 col-lg"><div class="service-card svc-<?= e($photo) ?>"><div class="svc-photo"></div><div class="svc-label"><?= icon($ico, 24) ?><span><?= e($label) ?></span></div></div></div>
       <?php endforeach; ?>
@@ -74,6 +74,7 @@ $id = require __DIR__ . '/_identity.php';
 
   <section class="cta-band">
     <div class="d-flex align-items-center gap-3"><?= icon('users', 48) ?><div><h2 class="h4 mb-1">Rejoignez la communauté CESPSY</h2><p class="mb-0">Familles, partenaires, professionnels… Ensemble, offrons à chaque enfant les meilleures chances d'épanouissement.</p></div></div>
-    <a class="btn btn-lg btn-pill" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
+    <a class="btn btn-lg btn-pill d-none d-md-inline-flex" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
+    <a class="cta-chevron d-md-none" href="/site/formulaires/rendez-vous" aria-label="Demander un rendez-vous"><?= icon('arrow', 20) ?></a>
   </section>
 </div>

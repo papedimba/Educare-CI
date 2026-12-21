@@ -187,3 +187,6 @@ Bande d'icônes à séparateurs, « À propos » (photo, texte, encadré mission
 ### Phase 9 sexies — « À propos » et actualités fidèles à la maquette, icônes de réseaux sociaux
 
 « À propos » affiche le premier paragraphe du texte publié (270 caractères au plus, `plain_excerpt()`), le texte complet restant sur la page Présentation ; cartes d'actualités à titre et résumé limités à deux lignes. Icônes Facebook, YouTube, LinkedIn, Instagram dans la barre du haut et le pied de page : sans lien tant que l'adresse n'est pas saisie dans *Site public → Réglages* (`site.social.*`, https uniquement, domaine du réseau vérifié, `target=_blank rel=noopener noreferrer`). Tests : `SiteSocialTest`.
+
+### Phase 9 septies — accueil mobile du site public
+Accueil mobile aligné sur la maquette smartphone : bandeau (texte sur fond vert, photo dessous, deux boutons), bandeau d'icônes défilant, « À propos » photo/texte (encadré mission masqué), services en défilement horizontal (balayage), bandeau d'appel vert avec flèche, barre d'onglets fixe (Accueil, Services, Actualités, Admission, Contact — seulement si la page est dans le menu public). Écarts volontaires : pas de loupe de recherche, pas de points/flèches de carrousel, onglets « Départements/Formation AESH » remplacés (pages inexistantes). Suite complète : 331 tests OK.
