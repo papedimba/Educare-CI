@@ -35,7 +35,7 @@ final class SiteSocialTest extends TestCase
     private function enable(): void
     {
         $d = $this->site->create($this->actor(), 'PAGE', 'accueil', 'Bienvenue', '', "Premier paragraphe d'accueil.\n\nSecond paragraphe qui ne doit pas apparaître.", $this->req);
-        $this->site->publish($this->actor(), $d, true, $this->req);
+        $this->site->publish($this->actor(), $d, $this->req);
         $this->site->saveSettings($this->actor(), true, 12, [], $this->req);
     }
 

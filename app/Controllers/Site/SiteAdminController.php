@@ -55,14 +55,15 @@ final class SiteAdminController extends BaseController
 
     public function createContent(Request $r): Response
     {
+        $publish = $r->str('action') === 'publish';
         try {
             [$kind, $slug] = array_pad(explode(':', $r->str('kind'), 2), 2, '');
-            $uuid = $this->s()->create($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'));
+            $uuid = $this->s()->createAndMaybePublish($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'), $publish);
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin');
         }
-        $this->flash('success', 'Brouillon créé.');
+        $this->flash('success', $publish ? 'Contenu publié.' : 'Brouillon enregistré.');
         return $this->redirect("/site-admin/contents/$uuid");
     }
 
@@ -72,15 +73,23 @@ final class SiteAdminController extends BaseController
         $c = $this->s()->content($a, $r->params['uuid']);
         return $this->view('site_admin/content', [
             'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(),
-            'canEdit' => $a->can('site.edit') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] === $a->id,
-            'canPublish' => $a->can('site.publish') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] !== $a->id,
-            'canArchive' => $a->can('site.publish') && $c['status'] === 'PUBLIE', 'canVersion' => $a->can('site.edit') && $c['status'] !== 'BROUILLON',
+            'canEdit' => $a->can('site.edit') && $c['status'] !== 'ARCHIVE',
+            'canPublish' => $a->can('site.publish'),
+            'canArchive' => $a->can('site.publish') && $c['status'] === 'PUBLIE', 'canVersion' => $a->can('site.edit') && $c['status'] === 'ARCHIVE',
         ]);
     }
 
     public function updateContent(Request $r): Response
     {
-        return $this->go(fn () => $this->s()->update($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover')), 'Brouillon enregistré.', '/site-admin/contents/' . $r->params['uuid']);
+        $publish = $r->str('action') === 'publish';
+        $to = '/site-admin/contents/' . $r->params['uuid'];
+        try {
+            $to = '/site-admin/contents/' . $this->s()->save($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'), $publish);
+            $this->flash('success', $publish ? 'Contenu publié.' : 'Brouillon enregistré.');
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+        }
+        return $this->redirect($to);
     }
 
     public function newVersion(Request $r): Response
@@ -97,7 +106,7 @@ final class SiteAdminController extends BaseController
 
     public function publish(Request $r): Response
     {
-        return $this->go(fn () => $this->s()->publish($this->actor($r), $r->params['uuid'], $r->str('confirm') === '1', $r), 'Contenu publié.', '/site-admin/contents/' . $r->params['uuid']);
+        return $this->go(fn () => $this->s()->publish($this->actor($r), $r->params['uuid'], $r), 'Contenu publié.', '/site-admin/contents/' . $r->params['uuid']);
     }
 
     public function archive(Request $r): Response
@@ -121,7 +130,19 @@ final class SiteAdminController extends BaseController
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin/pages');
         }
-        $this->flash('success', 'Page créée. Rédigez maintenant son texte : « Nouveau brouillon » dans la liste des contenus.');
+        $slug = (string) $this->cms()->page($this->actor($r), $uuid)['slug'];
+        $body = $r->str('body');
+        if (trim($body) === '') {
+            $this->flash('success', 'Page créée. Ajoutez son texte depuis « Contenus » pour la mettre en ligne.');
+            return $this->redirect("/site-admin/pages/$uuid");
+        }
+        try {
+            $publish = $r->str('action') === 'publish';
+            $this->s()->createAndMaybePublish($this->actor($r), 'PAGE', $slug, $r->str('label'), '', $body, $r, '', $publish);
+            $this->flash('success', $publish ? 'Page créée et publiée.' : 'Page créée, texte enregistré en brouillon.');
+        } catch (ValidationException $e) {
+            $this->flash('danger', 'Page créée, mais le texte n\'a pas été enregistré : ' . implode(' ', array_values($e->errors)));
+        }
         return $this->redirect("/site-admin/pages/$uuid");
     }
 
@@ -202,7 +223,7 @@ final class SiteAdminController extends BaseController
     public function saveSettings(Request $r): Response
     {
         $listed = array_values(array_filter((array) ($r->post['antennes'] ?? []), 'is_string'));
-        return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, $r->str('four_eyes') === '1', array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? []))), 'Réglages enregistrés.', '/site-admin/settings');
+        return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, null, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? []))), 'Réglages enregistrés.', '/site-admin/settings');
     }
 
     public function mediaIndex(Request $r): Response

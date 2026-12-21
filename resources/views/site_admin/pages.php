@@ -4,7 +4,7 @@
   <a class="btn btn-outline-secondary btn-sm" href="/site-admin/media">Images</a>
   <?php if ($canManage): ?><a class="btn btn-outline-secondary btn-sm" href="/site-admin/menu">Menu du site</a><?php endif; ?>
 </div>
-<p class="text-muted small">Une page a une adresse, un titre, une photo de bandeau et un texte. Le texte se rédige comme un brouillon (« Contenus ») puis une autre personne le publie. Le menu se règle dans « Menu du site ».</p>
+<p class="text-muted small">Une page a une adresse, un titre, une photo de bandeau et un texte. Créez la page avec son texte et publiez-la tout de suite. Le menu se règle dans « Menu du site ».</p>
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Page</th><th>Adresse</th><th>État</th><th>Menu</th><th>Photo</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $p): ?>
@@ -26,6 +26,7 @@
   <div class="col-md-5"><label class="form-label" for="photo">Photo du bandeau</label><select class="form-select" id="photo" name="photo"><option value="">Photo par défaut (façade)</option><optgroup label="Bibliothèque"><?php foreach ($photos as $k => $ph): ?><option value="<?= e($k) ?>"><?= e($ph[0]) ?></option><?php endforeach; ?></optgroup><?php if ($media !== []): ?><optgroup label="Images téléversées"><?php foreach ($media as $m): ?><option value="media:<?= e($m['uuid']) ?>"><?= e($m['title']) ?></option><?php endforeach; ?></optgroup><?php endif; ?></select></div>
   <div class="col-md-7"><label class="form-label" for="intro">Phrase d'introduction (facultatif)</label><input class="form-control" id="intro" name="intro" maxlength="200"></div>
   <?php if ($canManage): ?><div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="menu" name="menu" value="1" checked><label class="form-check-label" for="menu">L'ajouter au menu (elle n'y apparaîtra qu'une fois son texte publié)</label></div></div><?php endif; ?>
-  <div class="col-12"><button class="btn btn-ec" type="submit">Créer la page</button></div>
+  <div class="col-12"><label class="form-label" for="body">Texte de la page</label><textarea class="form-control" id="body" name="body" rows="8" maxlength="20000"></textarea><div class="form-text">Repères : <code>## Titre</code>, <code>- élément</code>. Ne mentionnez aucun nom ni photo d'enfant.</div></div>
+  <div class="col-12 d-flex gap-2"><button class="btn btn-ec" type="submit" name="action" value="publish">Créer et publier</button><button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Enregistrer en brouillon</button></div>
 </form></div></div>
 <?php endif; ?>

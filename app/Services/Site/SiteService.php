@@ -304,9 +304,6 @@ final class SiteService
         if ($c['status'] !== 'BROUILLON') {
             throw new ValidationException(['status' => 'Seul un brouillon se modifie : créez une nouvelle version.']);
         }
-        if ((int) $c['created_by'] !== $actor->id) {
-            throw HttpException::forbidden(); // le brouillon appartient à son auteur
-        }
         [$title, $summary, $body] = $this->validate((string) $c['kind'], $title, $summary, $body);
         $coverKey = $this->validateCover((string) $c['kind'], $cover);
         $this->db->update('site_content', ['title' => $title, 'summary' => $summary === '' ? null : $summary, 'cover_photo' => $coverKey, 'body' => $body, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $c['id']]);
@@ -335,8 +332,8 @@ final class SiteService
         return $new;
     }
 
-    /** Publication par une personne différente de l'auteur, avec confirmation qu'aucune donnée d'enfant n'apparaît. */
-    public function publish(Actor $actor, string $uuid, bool $confirmNoChildData, Request $request): void
+    /** Publie un brouillon immédiatement (l'auteur peut publier son propre texte). */
+    public function publish(Actor $actor, string $uuid, Request $request): void
     {
         $this->need($actor, 'site.publish');
         $c = $this->content($actor, $uuid);
@@ -344,12 +341,6 @@ final class SiteService
             throw new ValidationException(['status' => 'Seul un brouillon se publie.']);
         }
         $self = (int) $c['created_by'] === $actor->id;
-        if ($self && $this->fourEyes()) {
-            throw new ValidationException(['publish' => 'Un contenu ne se publie pas par son auteur : demandez à une autre personne habilitée.']);
-        }
-        if (!$confirmNoChildData) {
-            throw new ValidationException(['confirm' => 'Confirmez qu\'aucun nom, photo ou donnée concernant un enfant n\'apparaît dans ce contenu.']);
-        }
         $now = gmdate('Y-m-d H:i:s');
         $this->db->transaction(function () use ($c, $actor, $now, $self): void {
             if ($c['kind'] === 'PAGE') {
@@ -358,6 +349,35 @@ final class SiteService
             $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $now, 'self_published' => $self ? 1 : 0, 'updated_at' => $now], ['id' => $c['id']]);
         });
         $this->audit->log('site.content_published', $actor->id, 'site_content', $uuid, null, ['slug' => $c['slug'], 'self_published' => $self], null, $request);
+    }
+
+    /** Création en une étape : crée le contenu et, si demandé, le met en ligne. @return string uuid */
+    public function createAndMaybePublish(Actor $actor, string $kind, string $slug, string $title, string $summary, string $body, Request $request, string $cover, bool $publish): string
+    {
+        if ($publish) {
+            $this->need($actor, 'site.publish');
+        }
+        $uuid = $this->create($actor, $kind, $slug, $title, $summary, $body, $request, $cover);
+        if ($publish) {
+            $this->publish($actor, $uuid, $request);
+        }
+        return $uuid;
+    }
+
+    /** Modification en une étape, comme dans un CMS : un contenu en ligne est modifié directement (nouvelle version créée et publiée). @return string uuid du contenu résultant */
+    public function save(Actor $actor, string $uuid, string $title, string $summary, string $body, Request $request, string $cover, bool $publish): string
+    {
+        $this->need($actor, 'site.edit');
+        if ($publish) {
+            $this->need($actor, 'site.publish');
+        }
+        $c = $this->content($actor, $uuid);
+        $target = $c['status'] === 'BROUILLON' ? $uuid : $this->newVersion($actor, $uuid, $request);
+        $this->update($actor, $target, $title, $summary, $body, $request, $cover);
+        if ($publish) {
+            $this->publish($actor, $target, $request);
+        }
+        return $target;
     }
 
     public function archive(Actor $actor, string $uuid, Request $request): void

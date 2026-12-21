@@ -59,7 +59,7 @@ final class SiteCmsTest extends TestCase
         $uuid = $this->cms->createPage($this->actor($this->assist), $label, $slug, 'transport', 'Ce que coûte l\'accompagnement.', false, $this->req);
         $slug = (string) $this->db->value('SELECT slug FROM site_pages WHERE uuid = ?', [$uuid]);
         $d = $this->site->create($this->actor($this->assist), 'PAGE', $slug, $label, '', $body, $this->req);
-        $this->site->publish($this->actor($this->dg), $d, true, $this->req);
+        $this->site->publish($this->actor($this->dg), $d, $this->req);
         return $slug;
     }
 
@@ -112,7 +112,7 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM audit_logs WHERE action = 'site.page_created'"));
     }
 
-    public function testNewPageIsInvisibleUntilItsTextIsPublishedByAnotherPerson(): void
+    public function testNewPageIsInvisibleUntilItsTextIsPublished(): void
     {
         $slug = $this->livePage('Tarifs 2026');
         $this->assertSame('tarifs-2026', $slug);
@@ -124,10 +124,9 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(404, $this->client()->get('/site/pages/n-existe-pas')->status);
         // la page d'accueil n'est pas une page « /site/pages/… »
         $this->assertSame(404, $this->client()->get('/site/pages/accueil')->status);
-        // règle des quatre yeux activée : l'auteur ne publie pas son propre texte, même sur une page libre
-        $this->site->saveSettings($this->actor($this->dg), false, 12, [], $this->req, true);
-        $d = $this->site->create($this->actor($this->dg), 'PAGE', 'brouillon-seul', 'Texte', '', 'Un texte suffisamment long.', $this->req);
-        $this->fails(fn () => $this->site->publish($this->actor($this->dg), $d, true, $this->req));
+        // l'auteur publie son propre texte immédiatement, y compris sur une page libre
+        $this->site->createAndMaybePublish($this->actor($this->dg), 'PAGE', 'brouillon-seul', 'Texte', '', 'Un texte suffisamment long.', $this->req, '', true);
+        $this->assertSame(200, $this->client()->get('/site/pages/brouillon-seul')->status);
         // on ne rédige pas pour une page qui n'existe pas
         $this->fails(fn () => $this->site->create($this->actor($this->assist), 'PAGE', 'inconnue', 'Titre', '', 'Un texte suffisamment long.', $this->req));
     }

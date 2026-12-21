@@ -152,7 +152,7 @@ final class SiteMediaTest extends TestCase
         $this->fails(fn () => $this->cms->updatePage($this->actor($this->assist), $page, 'Nos partenaires', 'media:../etc/passwd', '', $this->req));
         // publication puis rendu public
         $d = $this->site->create($this->actor($this->assist), 'PAGE', 'nos-partenaires', 'Nos partenaires', '', 'Texte des partenaires du centre.', $this->req);
-        $this->site->publish($dg, $d, true, $this->req);
+        $this->site->publish($dg, $d, $this->req);
         $this->site->saveSettings($dg, true, 12, [], $this->req);
         $b = $this->client()->get('/site/pages/nos-partenaires')->body;
         $this->assertStringContainsString("/site/media/$uuid", $b);
@@ -183,7 +183,7 @@ final class SiteMediaTest extends TestCase
         // l'image citée par un texte non archivé ne se retire pas
         $this->fails(fn () => $this->media->retire($this->actor($this->dg), $uuid, $this->req));
         $dg = $this->actor($this->dg);
-        $this->site->publish($dg, $d, true, $this->req);
+        $this->site->publish($dg, $d, $this->req);
         $this->site->saveSettings($dg, true, 12, [], $this->req);
         $this->assertStringContainsString("/site/media/$uuid", $this->client()->get('/site/actualites/' . $this->db->value('SELECT slug FROM site_content WHERE uuid = ?', [$d]))->body);
         $r = $this->client()->get("/site/media/$uuid");
@@ -197,7 +197,7 @@ final class SiteMediaTest extends TestCase
         $uuid = $this->upload();
         $this->assertSame(404, $this->client()->get("/site/media/$uuid")->status, 'site désactivé');
         $d = $this->site->create($this->actor($this->assist), 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req);
-        $this->site->publish($this->actor($this->dg), $d, true, $this->req);
+        $this->site->publish($this->actor($this->dg), $d, $this->req);
         $this->site->saveSettings($this->actor($this->dg), true, 12, [], $this->req);
         $this->assertSame(200, $this->client()->get("/site/media/$uuid")->status);
         foreach (['abc', '..%2F..%2Fetc%2Fpasswd', strtoupper($uuid), '00000000-0000-4000-8000-000000000000'] as $bad) {
@@ -241,8 +241,8 @@ final class SiteMediaTest extends TestCase
         $n2 = $this->site->create($a, 'NEWS', '', 'Visite de la façade', 'Résumé de la seconde actualité.', 'Texte de la seconde actualité.', $this->req, "media:$uuid");
         $this->fails(fn () => $this->site->create($a, 'NEWS', '', 'Image inconnue', 'Résumé.', 'Texte de l\'actualité.', $this->req, 'photo-inconnue'));
         $this->fails(fn () => $this->site->create($a, 'NEWS', '', 'Image retirée', 'Résumé.', 'Texte de l\'actualité.', $this->req, 'media:00000000-0000-4000-8000-000000000000'));
-        $this->site->publish($dg, $n1, true, $this->req);
-        $this->site->publish($dg, $n2, true, $this->req);
+        $this->site->publish($dg, $n1, $this->req);
+        $this->site->publish($dg, $n2, $this->req);
         $this->site->saveSettings($dg, true, 12, [], $this->req);
         $home = $this->client()->get('/site')->body;
         $this->assertStringContainsString('src="/assets/img/site/formation-aesh.jpg"', $home);

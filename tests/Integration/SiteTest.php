@@ -63,7 +63,7 @@ final class SiteTest extends TestCase
     private function publishPage(string $slug = 'accueil', string $body = 'Bienvenue au centre fictif.'): string
     {
         $u = $this->site->create($this->actor($this->assist), 'PAGE', $slug, 'Titre ' . $slug, '', $body, $this->req);
-        $this->site->publish($this->actor($this->dg), $u, true, $this->req);
+        $this->site->publish($this->actor($this->dg), $u, $this->req);
         return $u;
     }
 
@@ -98,38 +98,38 @@ final class SiteTest extends TestCase
         $this->assertSame(0, $this->n());
     }
 
-    public function testPublicationNeedsTwoPeopleAndConfirmation(): void
+    public function testPublicationNeedsRightButNotASecondPerson(): void
     {
-        $this->site->saveSettings($this->actor($this->dg), false, 12, [], $this->req, true); // règle des quatre yeux activée
-        $author = $this->actor($this->assist);
-        $u = $this->site->create($author, 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req);
-        $this->fails(fn () => $this->site->publish($this->actor($this->assist), $u, true, $this->req), HttpException::class); // pas site.publish
-        $dgOnly = $this->site->create($this->actor($this->dg), 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req);
-        $this->fails(fn () => $this->site->publish($this->actor($this->dg), $dgOnly, true, $this->req)); // l'auteur ne publie pas
-        $this->fails(fn () => $this->site->publish($this->actor($this->dg), $u, false, $this->req)); // confirmation exigée
-        $this->fails(fn () => $this->site->publish($this->actor($this->teacher), $u, true, $this->req), HttpException::class);
-        $this->site->publish($this->actor($this->dg), $u, true, $this->req);
+        $u = $this->site->create($this->actor($this->assist), 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req);
+        $this->fails(fn () => $this->site->publish($this->actor($this->assist), $u, $this->req), HttpException::class); // pas site.publish
+        $this->fails(fn () => $this->site->publish($this->actor($this->teacher), $u, $this->req), HttpException::class);
+        $this->site->publish($this->actor($this->dg), $u, $this->req);
         $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
-        $this->fails(fn () => $this->site->publish($this->actor($this->dg), $u, true, $this->req)); // déjà publié
-        // CHECK SQL : sans marquage explicite, un contenu ne peut pas être publié par son auteur même en contournant le service
+        $this->fails(fn () => $this->site->publish($this->actor($this->dg), $u, $this->req)); // déjà publié
+        // CHECK SQL : sans marquage explicite, l'auteur ne peut pas contourner le service
+        $dgOnly = $this->site->create($this->actor($this->dg), 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req);
         $this->expectException(\PDOException::class);
         $this->db->execute("UPDATE site_content SET status = 'PUBLIE', live_key = slug, published_by = created_by, published_at = UTC_TIMESTAMP() WHERE uuid = ?", [$dgOnly]);
     }
 
-    public function testAuthorMayPublishOwnTextWhileFourEyesIsOff(): void
+    public function testAuthorPublishesOwnTextInOneStepLikeAnyCms(): void
     {
-        $this->assertFalse($this->site->fourEyes(), 'désactivée par défaut (une seule personne gère le site)');
         $dg = $this->actor($this->dg);
-        $u = $this->site->create($dg, 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req);
-        $this->fails(fn () => $this->site->publish($dg, $u, false, $this->req)); // la confirmation « aucune donnée d'enfant » reste exigée
-        $this->site->publish($dg, $u, true, $this->req);
+        $u = $this->site->createAndMaybePublish($dg, 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req, '', true);
+        $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
         $this->assertSame(1, (int) $this->db->value('SELECT self_published FROM site_content WHERE uuid = ?', [$u]));
         $this->assertStringContainsString('"self_published":true', (string) $this->db->value("SELECT after_json FROM audit_logs WHERE action = 'site.content_published' ORDER BY id DESC LIMIT 1"));
-        // réactivation : l'auteur ne peut plus publier ; le contenu déjà publié reste valide
-        $this->site->saveSettings($dg, false, 12, [], $this->req, true);
-        $v = $this->site->create($dg, 'PAGE', 'programmes', 'Programmes', '', 'Texte des programmes.', $this->req);
-        $this->fails(fn () => $this->site->publish($dg, $v, true, $this->req));
-        $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
+        // modification directe d'un contenu en ligne : nouvelle version publiée, l'ancienne archivée
+        $v = $this->site->save($dg, $u, 'Présentation', '', 'Texte mis à jour.', $this->req, '', true);
+        $this->assertNotSame($u, $v);
+        $this->assertSame('ARCHIVE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
+        $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$v]));
+        // enregistrement sans publier
+        $d = $this->site->createAndMaybePublish($dg, 'PAGE', 'programmes', 'Programmes', '', 'Brouillon.', $this->req, '', false);
+        $this->assertSame('BROUILLON', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$d]));
+        // un autre éditeur peut compléter le brouillon ; sans droit de publication, il ne peut pas publier
+        $this->site->save($this->actor($this->assist), $d, 'Programmes', '', 'Brouillon complété.', $this->req, '', false);
+        $this->fails(fn () => $this->site->save($this->actor($this->assist), $d, 'Programmes', '', 'Texte.', $this->req, '', true), HttpException::class);
     }
 
     public function testNewVersionReplacesLivePage(): void
@@ -138,10 +138,9 @@ final class SiteTest extends TestCase
         $this->fails(fn () => $this->site->update($this->actor($this->assist), $first, 'Titre valide', '', 'Corps modifié directement', $this->req)); // publié : non modifiable
         $v2 = $this->site->newVersion($this->actor($this->dirA), $first, $this->req);
         $this->fails(fn () => $this->site->newVersion($this->actor($this->assist), $first, $this->req)); // brouillon déjà là
-        $this->fails(fn () => $this->site->update($this->actor($this->assist), $v2, 'Titre', '', 'Texte pris par un autre', $this->req), HttpException::class); // brouillon d'un autre
         $this->site->update($this->actor($this->dirA), $v2, 'Nouveau titre', '', 'Nouveau texte fictif.', $this->req);
         $this->assertSame('Ancien texte fictif.', $this->site->livePage('accueil')['body'], 'le brouillon n\'est pas public');
-        $this->site->publish($this->actor($this->dg), $v2, true, $this->req);
+        $this->site->publish($this->actor($this->dg), $v2, $this->req);
         $this->assertSame('Nouveau texte fictif.', $this->site->livePage('accueil')['body']);
         $this->assertSame('ARCHIVE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$first]));
         $this->assertSame(1, $this->n("SELECT COUNT(*) FROM site_content WHERE slug = 'accueil' AND status = 'PUBLIE'"));
@@ -182,7 +181,7 @@ final class SiteTest extends TestCase
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $f);
         }
         $this->assertSame(404, $this->client()->get('/site/actualites/' . $draftSlug)->status, 'brouillon invisible');
-        $this->site->publish($this->actor($this->dg), $n, true, $this->req);
+        $this->site->publish($this->actor($this->dg), $n, $this->req);
         $this->assertSame(200, $this->client()->get('/site/actualites/' . $draftSlug)->status);
         $this->assertStringContainsString('Journée portes ouvertes', $this->client()->get('/site/actualites')->body);
         $this->assertSame(404, $this->client()->get('/site/pages/presentation')->status, 'page sans version publiée');
