@@ -1,5 +1,7 @@
 # Guide de déploiement cPanel — EDUCARE CI
 
+> Déploiement pilote (données fictives) : liste de contrôle opérationnelle dans `pilot-deployment-checklist.md`.
+
 Version 0.1 (Phase 0) — **procédure cible, non encore exécutée**. À affiner en Phase 6 après audit de l'environnement réel.
 
 > Pas de données réelles sur l'hébergement avant validation juridique (voir `security-policy.md` §6).
@@ -56,7 +58,7 @@ Préférer un **sous-domaine** (ex. `app.cespsy.org`) dont le DocumentRoot point
 2. Activer PHP 8.2+/8.4 pour le domaine (MultiPHP Manager), activer les extensions.
 3. Activer **AutoSSL** ; forcer HTTPS (`.htaccess` + HSTS une fois HTTPS validé).
 4. Déployer le code : `git clone`/pull depuis le dépôt privé (clé de déploiement lecture seule, ou « Git Version Control » de cPanel) **ou** archive construite en local (`composer install --no-dev --optimize-autoloader`) transférée en SFTP.
-5. Copier `.env.example` → `.env` ; renseigner BD, SMTP, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`.
+5. Copier `.env.example` → `.env` ; renseigner BD, SMTP (`MAIL_*`, puis `php bin/console mail:test <adresse>`), `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`.
 6. Générer les clés : `php bin/console keys:generate` → `storage/keys/` (0400) ; **sauvegarder la clé hors serveur** (sans elle les données chiffrées sont perdues).
 7. `php bin/console migrate` puis `php bin/console seed:base` (rôles, permissions, plan comptable modèle). **Jamais** les seeds de démonstration en production.
 8. `php bin/console user:create-superadmin` (mot de passe temporaire, MFA obligatoire à la première connexion).

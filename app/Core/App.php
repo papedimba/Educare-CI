@@ -134,7 +134,9 @@ final class App
         $def(RoleRepository::class, static fn ($c) => new RoleRepository($c->get(Database::class)));
         $def(AccessControl::class, static fn ($c) => new AccessControl($c->get(Database::class)));
         $def(AuditLogger::class, static fn ($c) => new AuditLogger($c->get(Database::class)));
-        $def(Mailer::class, static fn () => new LogMailer($root . '/storage/logs/mail-dev.log', Env::get('APP_ENV') === 'production'));
+        $def(Mailer::class, static fn () => (string) Env::get('MAIL_HOST', '') !== ''
+            ? new \App\Services\SmtpMailer((string) Env::get('MAIL_HOST'), (int) Env::get('MAIL_PORT', '465'), (string) Env::get('MAIL_ENCRYPTION', 'ssl'), (string) Env::get('MAIL_USER', ''), (string) Env::get('MAIL_PASS', ''), (string) Env::get('MAIL_FROM', ''), (string) Env::get('MAIL_FROM_NAME', 'CESPSY'))
+            : new LogMailer($root . '/storage/logs/mail-dev.log', Env::get('APP_ENV') === 'production'));
         $def(AuthService::class, static fn ($c) => new AuthService(
             $c->get(Database::class), $c->get(UserRepository::class), $c->get(PasswordHasher::class), $c->get(PasswordPolicy::class),
             $c->get(RateLimiter::class), $c->get(AccessControl::class), $c->get(Crypto::class), $c->get(AuditLogger::class)

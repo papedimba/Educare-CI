@@ -7,7 +7,7 @@ use RuntimeException;
 
 /**
  * Mailer de DÉVELOPPEMENT : écrit le message dans un fichier local. Le contenu peut contenir un lien secret :
- * refusé en production. Un mailer SMTP (PHPMailer) sera ajouté avant la mise en production.
+ * refusé en production. Voir SmtpMailer (MAIL_* dans .env) pour la production.
  */
 final class LogMailer implements Mailer
 {

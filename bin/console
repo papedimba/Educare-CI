@@ -123,6 +123,7 @@ switch ($cmd) {
         } catch (Throwable $e) {
             $check('connexion base de données', false, $e::class);
         }
+        $check('SMTP configuré (MAIL_HOST)', (string) \App\Core\Env::get('MAIL_HOST', '') !== '', 'mail:test <adresse> pour un envoi réel', $prod);
         // sauvegardes et tâches planifiées
         $hb = new \App\Services\Ops\Heartbeat($root . '/storage');
         $check('clé publique de sauvegarde présente', is_file($root . '/storage/keys/backup.pub'), 'backup:keygen', $prod);
@@ -206,6 +207,20 @@ switch ($cmd) {
         echo $cmd === 'maintenance:on' ? "Maintenance ACTIVÉE (les visiteurs reçoivent une page 503).\n" : "Maintenance désactivée.\n";
         break;
 
+    case 'mail:test':
+        $to = (string) ($argv[2] ?? '');
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            fwrite(STDERR, "Usage : php bin/console mail:test <adresse e-mail>\n");
+            exit(1);
+        }
+        try {
+            $boot()->c->get(\App\Services\Mailer::class)->send($to, 'EDUCARE CI : essai d\'envoi', "Ceci est un message d'essai. Aucune donnée d'enfant.\n");
+            echo "[OK] Message d'essai remis au serveur SMTP pour $to. Vérifier sa réception (et les courriers indésirables).\n";
+        } catch (\Throwable $e) {
+            fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        break;
     case 'whatsapp:send':
         $res = $boot()->c->get(\App\Services\WhatsApp\WhatsAppService::class)->processQueue(100);
         (new \App\Services\Ops\Heartbeat($root . '/storage'))->beat('whatsapp:send');
@@ -235,5 +250,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }
