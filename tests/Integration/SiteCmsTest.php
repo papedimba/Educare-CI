@@ -107,7 +107,8 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(404, $this->client()->get('/site/pages/n-existe-pas')->status);
         // la page d'accueil n'est pas une page « /site/pages/… »
         $this->assertSame(404, $this->client()->get('/site/pages/accueil')->status);
-        // l'auteur ne publie pas son propre texte, même sur une page libre
+        // règle des quatre yeux activée : l'auteur ne publie pas son propre texte, même sur une page libre
+        $this->site->saveSettings($this->actor($this->dg), false, 12, [], $this->req, true);
         $d = $this->site->create($this->actor($this->dg), 'PAGE', 'brouillon-seul', 'Texte', '', 'Un texte suffisamment long.', $this->req);
         $this->fails(fn () => $this->site->publish($this->actor($this->dg), $d, true, $this->req));
         // on ne rédige pas pour une page qui n'existe pas

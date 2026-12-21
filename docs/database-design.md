@@ -254,3 +254,5 @@ Migration `0037_site_cms` : `site_pages` (uuid, `slug` unique contraint par CHEC
 
 ## 22. État d'implémentation (Phase 7h — WhatsApp)
 Migration `0036_whatsapp` (contraintes `*_wha_*`) : `whatsapp_consents` (un consentement PENDING/ACTIVE par responsable via `active_key`, numéro chiffré + empreinte HMAC pour le STOP, code haché, expiration et essais, motif de retrait PARENT/STOP/STAFF/EXPIRE) ; `whatsapp_messages` (NOTIFICATION ou CODE ; QUEUED/SENT/DELIVERED/READ/FAILED ; CHECK : SENT, DELIVERED et READ exigent un identifiant prestataire, DELIVERED/READ exigent leur date). La table `notifications` est inchangée (canaux PORTAL et EMAIL).
+
+Migration `0038_site_self_publish` : `site_content.self_published` ; la contrainte `ck_pub_c_publish` accepte un publicateur identique à l'auteur uniquement si `self_published = 1` ; réglage `site.four_eyes` (0 par défaut : une seule personne gère le site ; à réactiver dès qu'une seconde personne est habilitée).

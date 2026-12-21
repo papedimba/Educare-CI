@@ -96,3 +96,5 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - **Parent** : bouton *WhatsApp* de l'espace parent → saisir son numéro (format international), recevoir un code par WhatsApp, le saisir. Le message reçu est une simple alerte sans information sur l'enfant. Se désabonner : *Désactiver WhatsApp* ou répondre **STOP**.
 - **Direction** : menu *WhatsApp* → messages des 30 derniers jours (acceptés, remis, lus, échecs) et liste des abonnés (numéro masqué) ; *Retirer* un abonné sur sa demande.
 - *Acceptée* veut seulement dire que WhatsApp a reçu le message ; *remise* et *lue* sont confirmées par WhatsApp.
+
+**Site public — publication par l'auteur** : tant que le réglage « quatre yeux » est désactivé (*Site public* → *Réglages*), la personne qui rédige peut aussi publier, après avoir confirmé qu'aucune donnée d'enfant n'apparaît. Activez le réglage dès qu'une seconde personne est habilitée.

@@ -45,3 +45,5 @@
 6. Décision écrite de la direction (15), puis seulement migration vers les données réelles.
 
 **Règle** : un seul ❌ parmi 1–9 et 15 suffit à maintenir le NO-GO. Les points 11 à 14 sont des prérequis du démarrage réel mais peuvent se faire pendant la phase pilote sur données fictives.
+
+| 18 ter | **Site public : règle des quatre yeux désactivée** (une seule personne gère le site). À réactiver (`site.four_eyes`, Réglages du site) dès qu'une seconde personne est habilitée, et avant toute publication de contenu sensible. | Direction | Ouvert |

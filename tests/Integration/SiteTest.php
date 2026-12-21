@@ -100,6 +100,7 @@ final class SiteTest extends TestCase
 
     public function testPublicationNeedsTwoPeopleAndConfirmation(): void
     {
+        $this->site->saveSettings($this->actor($this->dg), false, 12, [], $this->req, true); // règle des quatre yeux activée
         $author = $this->actor($this->assist);
         $u = $this->site->create($author, 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req);
         $this->fails(fn () => $this->site->publish($this->actor($this->assist), $u, true, $this->req), HttpException::class); // pas site.publish
@@ -110,9 +111,25 @@ final class SiteTest extends TestCase
         $this->site->publish($this->actor($this->dg), $u, true, $this->req);
         $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
         $this->fails(fn () => $this->site->publish($this->actor($this->dg), $u, true, $this->req)); // déjà publié
-        // CHECK SQL : un contenu ne peut pas être publié par son auteur même en contournant le service
+        // CHECK SQL : sans marquage explicite, un contenu ne peut pas être publié par son auteur même en contournant le service
         $this->expectException(\PDOException::class);
         $this->db->execute("UPDATE site_content SET status = 'PUBLIE', live_key = slug, published_by = created_by, published_at = UTC_TIMESTAMP() WHERE uuid = ?", [$dgOnly]);
+    }
+
+    public function testAuthorMayPublishOwnTextWhileFourEyesIsOff(): void
+    {
+        $this->assertFalse($this->site->fourEyes(), 'désactivée par défaut (une seule personne gère le site)');
+        $dg = $this->actor($this->dg);
+        $u = $this->site->create($dg, 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req);
+        $this->fails(fn () => $this->site->publish($dg, $u, false, $this->req)); // la confirmation « aucune donnée d'enfant » reste exigée
+        $this->site->publish($dg, $u, true, $this->req);
+        $this->assertSame(1, (int) $this->db->value('SELECT self_published FROM site_content WHERE uuid = ?', [$u]));
+        $this->assertStringContainsString('"self_published":true', (string) $this->db->value("SELECT after_json FROM audit_logs WHERE action = 'site.content_published' ORDER BY id DESC LIMIT 1"));
+        // réactivation : l'auteur ne peut plus publier ; le contenu déjà publié reste valide
+        $this->site->saveSettings($dg, false, 12, [], $this->req, true);
+        $v = $this->site->create($dg, 'PAGE', 'programmes', 'Programmes', '', 'Texte des programmes.', $this->req);
+        $this->fails(fn () => $this->site->publish($dg, $v, true, $this->req));
+        $this->assertSame('PUBLIE', $this->db->value('SELECT status FROM site_content WHERE uuid = ?', [$u]));
     }
 
     public function testNewVersionReplacesLivePage(): void

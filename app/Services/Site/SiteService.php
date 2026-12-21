@@ -35,6 +35,12 @@ final class SiteService
         return $this->setting('site.enabled', '0') === '1';
     }
 
+    /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
+    public function fourEyes(): bool
+    {
+        return $this->setting('site.four_eyes', '0') === '1';
+    }
+
     public function setting(string $key, string $default): string
     {
         $v = $this->db->value('SELECT setting_value FROM settings WHERE antenne_id IS NULL AND setting_key = ?', [$key]);
@@ -56,13 +62,13 @@ final class SiteService
     {
         $this->need($actor, 'site.manage');
         return [
-            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'),
+            'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
         ];
     }
 
     /** @param list<string> $listedAntennes uuid des antennes affichées publiquement */
-    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request): void
+    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null): void
     {
         $this->need($actor, 'site.manage');
         if ($retention < 1 || $retention > 60) {
@@ -71,8 +77,11 @@ final class SiteService
         if ($enabled && $this->db->one("SELECT id FROM site_content WHERE status = 'PUBLIE' LIMIT 1") === null) {
             throw new ValidationException(['enabled' => 'Publiez au moins une page avant d\'activer le site.']);
         }
-        $before = ['enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12')];
-        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes): void {
+        $before = ['enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'four_eyes' => $this->fourEyes()];
+        $this->db->transaction(function () use ($enabled, $retention, $listedAntennes, $fourEyes): void {
+            if ($fourEyes !== null) {
+                $this->setSetting('site.four_eyes', $fourEyes ? '1' : '0');
+            }
             $this->setSetting('site.enabled', $enabled ? '1' : '0');
             $this->setSetting('site.request_retention_months', (string) $retention);
             $this->db->execute('UPDATE antennes SET public_listed = 0');
@@ -80,7 +89,7 @@ final class SiteService
                 $this->db->execute('UPDATE antennes SET public_listed = 1 WHERE uuid = ? AND is_active = 1', [(string) $u]);
             }
         });
-        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes)], null, $request);
+        $this->audit->log('site.settings_changed', $actor->id, 'site', 'settings', $before, ['enabled' => $enabled, 'retention' => $retention, 'antennes' => count($listedAntennes), 'four_eyes' => $this->fourEyes()], null, $request);
     }
 
     // ---------- lecture publique ----------
@@ -241,20 +250,21 @@ final class SiteService
         if ($c['status'] !== 'BROUILLON') {
             throw new ValidationException(['status' => 'Seul un brouillon se publie.']);
         }
-        if ((int) $c['created_by'] === $actor->id) {
+        $self = (int) $c['created_by'] === $actor->id;
+        if ($self && $this->fourEyes()) {
             throw new ValidationException(['publish' => 'Un contenu ne se publie pas par son auteur : demandez à une autre personne habilitée.']);
         }
         if (!$confirmNoChildData) {
             throw new ValidationException(['confirm' => 'Confirmez qu\'aucun nom, photo ou donnée concernant un enfant n\'apparaît dans ce contenu.']);
         }
         $now = gmdate('Y-m-d H:i:s');
-        $this->db->transaction(function () use ($c, $actor, $now): void {
+        $this->db->transaction(function () use ($c, $actor, $now, $self): void {
             if ($c['kind'] === 'PAGE') {
                 $this->db->execute("UPDATE site_content SET status = 'ARCHIVE', live_key = NULL, updated_at = ? WHERE kind = 'PAGE' AND slug = ? AND status = 'PUBLIE'", [$now, $c['slug']]);
             }
-            $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $now, 'updated_at' => $now], ['id' => $c['id']]);
+            $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $now, 'self_published' => $self ? 1 : 0, 'updated_at' => $now], ['id' => $c['id']]);
         });
-        $this->audit->log('site.content_published', $actor->id, 'site_content', $uuid, null, ['slug' => $c['slug']], null, $request);
+        $this->audit->log('site.content_published', $actor->id, 'site_content', $uuid, null, ['slug' => $c['slug'], 'self_published' => $self], null, $request);
     }
 
     public function archive(Actor $actor, string $uuid, Request $request): void

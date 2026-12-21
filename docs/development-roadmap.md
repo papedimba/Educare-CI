@@ -167,3 +167,7 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 - `SiteCmsService` : création/retrait de pages libres, bibliothèque de photos fixe, menu éditable (rubriques déroulantes à un niveau, ordre, masquage), journalisation complète. `rich_text()` : mise en forme sobre, tout échappé, liens internes seulement.
 - Écrans `/site-admin/pages` et `/site-admin/menu`. Publication toujours à quatre yeux (inchangé).
 - Tests : `SiteCmsTest` (12 tests). Différé : téléversement d'images, liens externes, sous-rubriques, modèles de page.
+
+### Phase 9 bis — Quatre yeux du site en réglage
+
+Décision de la direction : une seule personne gère le site. Migration `0038_site_self_publish`, réglage `site.four_eyes` (désactivé), tests `SiteTest`/`SiteCmsTest` adaptés. À réactiver ultérieurement.
