@@ -20,6 +20,17 @@ if (is_file($root . '/storage/maintenance.flag')) {
 }
 
 $request = Request::fromGlobals();
+
+// Un domaine pour le site public, un autre pour l'application (PUBLIC_HOST / APP_HOST dans .env ; voir App\Core\HostPolicy).
+$hostRule = \App\Core\HostPolicy::decide((string) ($request->server['HTTP_HOST'] ?? ''), $request->path, (string) Env::get('PUBLIC_HOST', ''), (string) Env::get('APP_HOST', ''));
+if ($hostRule['action'] === 'redirect') {
+    $qs = (string) ($request->server['QUERY_STRING'] ?? '');
+    header('Location: ' . ($request->isSecure() ? 'https' : 'http') . '://' . $hostRule['host'] . $request->path . ($qs !== '' ? '?' . $qs : ''), true, 302);
+    exit;
+}
+if ($hostRule['action'] === 'rewrite') {
+    $request = $request->withPath($hostRule['path']);
+}
 $app = new App($root);
 $app->c->get(Session::class)->startNative($root . '/storage/sessions', $request->isSecure() || Env::get('APP_ENV') === 'production');
 $app->handle($request)->send();

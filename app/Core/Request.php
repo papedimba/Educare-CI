@@ -46,6 +46,12 @@ final class Request
         );
     }
 
+    /** Même requête avec une autre adresse (réécriture interne). */
+    public function withPath(string $path): self
+    {
+        return new self($this->method, $path, $this->query, $this->post, $this->server, $this->cookies, $this->files, $this->body);
+    }
+
     public function input(string $key, mixed $default = null): mixed
     {
         return $this->post[$key] ?? $this->query[$key] ?? $default;

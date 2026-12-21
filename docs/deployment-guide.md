@@ -102,3 +102,13 @@ Connexion HTTPS uniquement, redirection HTTP→HTTPS, en-têtes de sécurité, c
 ## 8. Développement local
 
 PHP ≥ 8.2, Composer, MariaDB/MySQL locale, `cp .env.example .env`, `composer install`, `php bin/console migrate`, `php -S localhost:8000 -t public`. Seeds de démonstration = **données fictives uniquement**.
+
+
+## Deux noms de domaine : site public et application
+
+Un même dossier `public/` peut servir deux noms de domaine (ex. `cespsy.hasifa-ai.com` pour le site public, `gw.cespsy.hasifa-ai.com` pour l'application).
+
+1. cPanel → Domaines : créer le sous-domaine de l'application avec la **même racine de document** (`educare/public`) ; vérifier son DNS (enregistrement A vers le même serveur) et attendre AutoSSL.
+2. Dans `.env` : `PUBLIC_HOST=cespsy.hasifa-ai.com`, `APP_HOST=gw.cespsy.hasifa-ai.com`, `APP_URL=https://gw.cespsy.hasifa-ai.com` (liens des e-mails et invitations).
+3. Comportement (`App\Core\HostPolicy`) : sur le domaine public, « / » affiche le site et toute adresse hors `/site…` est renvoyée vers l'application ; sur le domaine de l'application, `/site…` est renvoyé vers le domaine public. Les cookies de session sont propres à chaque domaine.
+4. Variables vides = comportement à domaine unique.
