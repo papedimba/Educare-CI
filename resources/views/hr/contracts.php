@@ -12,7 +12,7 @@
 </form>
 <?php endif; ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Personne</th><th>Poste</th><th>Type</th><th>Antenne</th><th>Période</th><th class="text-end">Brut mensuel</th><th>État</th><th></th></tr></thead><tbody>
-<?php foreach ($contracts as $c): ?><tr><td><?= e($c['display_name']) ?></td><td><?= e($c['position']) ?></td><td><?= e($types[$c['contract_type']] ?? $c['contract_type']) ?></td><td><?= e($c['antenne_name']) ?></td><td><?= e($c['start_date']) ?> → <?= e($c['end_date'] ?? '…') ?></td><td class="text-end"><?= e($M((int) $c['base_salary'])) ?></td><td><?= e($c['status']) ?></td>
+<?php foreach ($contracts as $c): ?><tr><td><?= e($c['display_name']) ?></td><td><?= e($c['position']) ?></td><td><?= e($types[$c['contract_type']] ?? $c['contract_type']) ?></td><td><?= e($c['antenne_name']) ?></td><td><?= e(fr_day($c['start_date'])) ?> → <?= e(fr_day($c['end_date']) ?? '…') ?></td><td class="text-end"><?= e($M((int) $c['base_salary'])) ?></td><td><?= e($c['status']) ?></td>
 <td class="text-end"><?php if ($canManage && $c['status'] === 'ACTIF'): ?><form method="post" action="/hr/contracts/<?= e($c['uuid']) ?>/end" class="d-flex gap-1" data-confirm="Terminer ce contrat ?"><?= $v->csrfField() ?><input class="form-control form-control-sm" type="date" name="end_date" value="<?= e(gmdate('Y-m-d')) ?>" aria-label="Date de fin"><button class="btn btn-sm btn-outline-danger" type="submit">Terminer</button></form><?php endif; ?></td></tr><?php endforeach; ?>
 <?php if ($contracts === []): ?><tr><td colspan="8" class="text-center text-muted">Aucun contrat.</td></tr><?php endif; ?>
 </tbody></table></div>

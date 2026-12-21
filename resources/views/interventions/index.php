@@ -3,7 +3,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Date</th><th>Mission</th><th>Établissement</th><th>Statut</th><th>Rapport</th><th></th></tr></thead><tbody>
   <?php foreach ($missions as $x): ?>
-    <tr><td><?= e($x['mission_date'] . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['partner_name']) ?></td><td><?= e($statuses[$x['status']] ?? $x['status']) ?></td><td><?= e($x['report_status'] ? ($repStatuses[$x['report_status']] ?? $x['report_status']) : '—') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/interventions/missions/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e(fr_day($x['mission_date']) . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['partner_name']) ?></td><td><?= e($statuses[$x['status']] ?? $x['status']) ?></td><td><?= e($x['report_status'] ? ($repStatuses[$x['report_status']] ?? $x['report_status']) : '—') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/interventions/missions/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($missions === []): ?><tr><td colspan="6" class="text-center text-muted">Aucune mission.</td></tr><?php endif; ?>
 </tbody></table></div>

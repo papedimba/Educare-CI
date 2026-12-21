@@ -1,6 +1,6 @@
 <?php /** @var App\Core\View $v */ ?>
 <div class="card mb-3"><div class="card-body">
-  <div><strong><?= e($w['title']) ?></strong><?= $w['theme'] ? ' · ' . e($w['theme']) : '' ?> · <?= e($w['antenne_name']) ?> · <?= e($w['workshop_date'] . ' ' . substr((string) $w['start_time'], 0, 5) . '–' . substr((string) $w['end_time'], 0, 5)) ?> · <?= e($w['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></div>
+  <div><strong><?= e($w['title']) ?></strong><?= $w['theme'] ? ' · ' . e($w['theme']) : '' ?> · <?= e($w['antenne_name']) ?> · <?= e(fr_day($w['workshop_date']) . ' ' . substr((string) $w['start_time'], 0, 5) . '–' . substr((string) $w['end_time'], 0, 5)) ?> · <?= e($w['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></div>
   <div class="small text-muted">Lieu : <?= e((string) ($w['location'] ?? '—')) ?> · Formateur : <?= e((string) ($w['trainer_name'] ?? '—')) ?> · Places : <?= e((string) $w['capacity']) ?> · Tarif : <?= e((int) $w['fee'] > 0 ? number_format((int) $w['fee'], 0, ',', ' ') . ' FCFA' : 'gratuit') ?><?php if ($w['connection_url']): ?> · <a href="<?= e($w['connection_url']) ?>" target="_blank" rel="noopener noreferrer">Lien de connexion</a><?php endif; ?></div>
   <?php if ($canManage): ?><form method="post" action="/coaching/workshops/<?= e($w['uuid']) ?>/cancel" class="mt-2 no-print"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Annuler la formation (les parents inscrits sont prévenus)</button></form><?php endif; ?>
 </div></div>

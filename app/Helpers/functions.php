@@ -146,6 +146,33 @@ function fr_date(?string $utc, bool $withTime = false): string
     return (int) $d->format('j') . ' ' . $months[(int) $d->format('n')] . ' ' . $d->format('Y') . ($withTime ? ' à ' . $d->format('H:i') : '');
 }
 
+/** Date et heure françaises (« 21 déc. 2026 à 07:13 », heure d'Abidjan) à partir d'un instant UTC ; « — » si vide. */
+function fr_dt(?string $utc): string
+{
+    return $utc === null || $utc === '' ? '—' : fr_date($utc, true);
+}
+
+/** Heure locale « 07:13 » à partir d'un instant UTC ; « — » si vide. */
+function fr_hm(?string $utc): string
+{
+    if ($utc === null || $utc === '') {
+        return '—';
+    }
+    return (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone(\App\Core\Time::ZONE))->format('H:i');
+}
+
+/** Jour français « 21 déc. 2026 » à partir d'une date « Y-m-d » (sans conversion de fuseau) ; chaîne vide si vide. */
+function fr_day(?string $ymd): string
+{
+    $raw = $ymd ?? '';
+    $ymd = substr($raw, 0, 10);
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $ymd) !== 1) {
+        return $raw;
+    }
+    $months = [1 => 'janv.', 2 => 'févr.', 3 => 'mars', 4 => 'avr.', 5 => 'mai', 6 => 'juin', 7 => 'juil.', 8 => 'août', 9 => 'sept.', 10 => 'oct.', 11 => 'nov.', 12 => 'déc.'];
+    return (int) substr($ymd, 8, 2) . ' ' . $months[(int) substr($ymd, 5, 2)] . ' ' . substr($ymd, 0, 4);
+}
+
 /** Âge en années révolues (affichage seul : la date de naissance n'est jamais montrée). */
 function age_years(?string $birth): ?int
 {

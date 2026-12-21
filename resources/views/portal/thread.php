@@ -1,7 +1,7 @@
 <div class="small text-muted mb-2"><?= e($services[$thread['service']] ?? $thread['service']) ?><?= $thread['status'] === 'CLOSED' ? ' · fil clos' : '' ?></div>
 <?php foreach ($messages as $m): ?>
 <div class="card mb-2 <?= $m['sender'] === 'GUARDIAN' ? 'ms-4 border-primary' : 'me-4' ?>"><div class="card-body py-2">
-  <div class="small text-muted"><?= $m['sender'] === 'GUARDIAN' ? 'Vous' : 'Établissement' ?> · <?= e(App\Core\Time::local($m['created_at'])) ?></div>
+  <div class="small text-muted"><?= $m['sender'] === 'GUARDIAN' ? 'Vous' : 'Établissement' ?> · <?= e(fr_dt($m['created_at'])) ?></div>
   <div class="pre-wrap"><?= e($m['body']) ?></div>
 </div></div>
 <?php endforeach; ?>

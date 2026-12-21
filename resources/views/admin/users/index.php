@@ -10,7 +10,7 @@
   <?php foreach ($rows as $u): ?>
     <tr><td><?= e($u['display_name']) ?></td><td><?= e($u['email']) ?></td>
       <td><?= $u['status'] === 'ACTIVE' ? '<span class="badge text-bg-success">Actif</span>' : '<span class="badge text-bg-secondary">Désactivé</span>' ?></td>
-      <td><?= $u['mfa_enabled'] ? 'Oui' : 'Non' ?></td><td class="small text-muted"><?= e($u['last_login_at'] ?? '—') ?></td>
+      <td><?= $u['mfa_enabled'] ? 'Oui' : 'Non' ?></td><td class="small text-muted"><?= e(fr_dt($u['last_login_at']) ?? '—') ?></td>
       <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/admin/users/<?= e($u['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($rows === []): ?><tr><td colspan="6" class="text-center text-muted">Aucun utilisateur.</td></tr><?php endif; ?>

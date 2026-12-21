@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */ ?>
-<div class="card mb-3"><div class="card-body"><a href="/aesh/cohorts/<?= e($x['cohort_uuid']) ?>"><?= e($x['cohort_name']) ?></a> · <?= e($x['title'] . ' · ' . $x['assess_date'] . ' · sur ' . $x['max_score'] . ' · coefficient ' . $x['weight']) ?></div></div>
+<div class="card mb-3"><div class="card-body"><a href="/aesh/cohorts/<?= e($x['cohort_uuid']) ?>"><?= e($x['cohort_name']) ?></a> · <?= e($x['title'] . ' · ' . fr_day($x['assess_date']) . ' · sur ' . $x['max_score'] . ' · coefficient ' . $x['weight']) ?></div></div>
 <form method="post" action="/aesh/assessments/<?= e($x['uuid']) ?>/grades"><?= $v->csrfField() ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Apprenant</th><th>Note (sur <?= e((string) $x['max_score']) ?>)</th></tr></thead><tbody>
   <?php foreach ($rows as $g): ?><tr><td><?= e($g['last_name'] . ' ' . $g['first_name']) ?></td>

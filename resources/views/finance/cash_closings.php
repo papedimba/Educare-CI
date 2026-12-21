@@ -8,6 +8,6 @@
 </form>
 <?php endif; ?>
 <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Caisse</th><th class="text-end">Théorique</th><th class="text-end">Compté</th><th class="text-end">Écart</th><th>Explication</th><th>Par</th></tr></thead><tbody>
-<?php foreach ($closings as $c): ?><tr><td><?= e($c['closing_date']) ?></td><td><?= e($c['account_name']) ?></td><td class="text-end"><?= e($M((int) $c['expected_balance'])) ?></td><td class="text-end"><?= e($M((int) $c['counted_amount'])) ?></td><td class="text-end"><?= (int) $c['difference'] === 0 ? '0' : '<strong>' . e($M((int) $c['difference'])) . '</strong>' ?></td><td><?= e($c['note'] ?? '') ?></td><td><?= e($c['closer']) ?></td></tr><?php endforeach; ?>
+<?php foreach ($closings as $c): ?><tr><td><?= e(fr_day($c['closing_date'])) ?></td><td><?= e($c['account_name']) ?></td><td class="text-end"><?= e($M((int) $c['expected_balance'])) ?></td><td class="text-end"><?= e($M((int) $c['counted_amount'])) ?></td><td class="text-end"><?= (int) $c['difference'] === 0 ? '0' : '<strong>' . e($M((int) $c['difference'])) . '</strong>' ?></td><td><?= e($c['note'] ?? '') ?></td><td><?= e($c['closer']) ?></td></tr><?php endforeach; ?>
 <?php if ($closings === []): ?><tr><td colspan="7" class="text-center text-muted">Aucune clôture.</td></tr><?php endif; ?>
 </tbody></table></div>

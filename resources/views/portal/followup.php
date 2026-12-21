@@ -1,16 +1,16 @@
 <?php $base = '/portal/children/' . $link['uuid'] . '/followups/' . $f['uuid']; $err = static fn (string $k): string => isset($errors[$k]) ? ' is-invalid' : ''; ?>
 <a class="btn btn-link ps-0" href="/portal/children/<?= e($link['uuid']) ?>/followups">← Suivis</a>
 <div class="card mb-3"><div class="card-body">
-  <div class="small text-muted"><?= e(App\Core\Time::local($f['occurred_at'])) ?></div>
+  <div class="small text-muted"><?= e(fr_dt($f['occurred_at'])) ?></div>
   <h2 class="h5"><?= e($f['title']) ?></h2>
   <?php foreach ($f['fields'] as $label => $txt): ?><h3 class="h6"><?= e($label) ?></h3><p class="pre-wrap"><?= e($txt) ?></p><?php endforeach; ?>
   <?php if ($f['text'] !== ''): ?><?= $f['fields'] ? '<h3 class="h6">Observations</h3>' : '' ?><p class="pre-wrap"><?= e($f['text']) ?></p><?php endif; ?>
 </div></div>
 <?php if ($f['read_at'] === null): ?>
 <form method="post" action="<?= e($base) ?>/read" class="mb-3"><?= $v->csrfField() ?><button class="btn btn-outline-success" type="submit">Je confirme avoir lu ce compte rendu</button></form>
-<?php else: ?><p class="small text-success">Lecture confirmée le <?= e(App\Core\Time::local($f['read_at'])) ?>.</p><?php endif; ?>
+<?php else: ?><p class="small text-success">Lecture confirmée le <?= e(fr_dt($f['read_at'])) ?>.</p><?php endif; ?>
 <?php foreach ($f['replies'] as $q): ?>
-<div class="card mb-2 ms-4 border-primary"><div class="card-body py-2"><div class="small text-muted"><?= e(['REPONSE' => 'Votre réponse', 'DOMICILE' => 'Évolution à la maison', 'SIGNALEMENT' => 'Signalement'][$q['kind']] ?? $q['kind']) ?> · <?= e(App\Core\Time::local($q['created_at'])) ?></div><div class="pre-wrap"><?= e($q['body']) ?></div></div></div>
+<div class="card mb-2 ms-4 border-primary"><div class="card-body py-2"><div class="small text-muted"><?= e(['REPONSE' => 'Votre réponse', 'DOMICILE' => 'Évolution à la maison', 'SIGNALEMENT' => 'Signalement'][$q['kind']] ?? $q['kind']) ?> · <?= e(fr_dt($q['created_at'])) ?></div><div class="pre-wrap"><?= e($q['body']) ?></div></div></div>
 <?php endforeach; ?>
 <?php if (!empty($link['perms']['portal.followups.reply'])): ?>
 <form method="post" action="<?= e($base) ?>/reply" class="card card-body mt-3"><?= $v->csrfField() ?>

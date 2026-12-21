@@ -194,3 +194,5 @@ Accueil mobile aligné sur la maquette smartphone : bandeau (texte sur fond vert
 Bandeau mobile : photo verticale `public/assets/img/site/accompagnement-portrait.jpg` fournie par la direction (droits à confirmer, go-no-go 18 bis), utilisée seulement sur mobile ; boutons côte à côte.
 
 Actualités publiques paginées (9 par page, `?page=N`, page hors limites ramenée à la dernière) : auparavant la liste était plafonnée à 50 sans accès aux plus anciennes.
+
+Dates des écrans du personnel (et du portail) au format français via `fr_day` (date), `fr_dt` (date et heure d’Abidjan) et `fr_hm` (heure) ; les champs de formulaire, les adresses et les exports gardent le format technique.

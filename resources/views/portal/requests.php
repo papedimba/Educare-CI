@@ -16,7 +16,7 @@
 <?php foreach ($rows as $q): ?>
 <div class="card mb-2"><div class="card-body">
   <div class="d-flex justify-content-between"><strong><?= e($q['subject']) ?></strong><span class="badge text-bg-secondary"><?= e($statuses[$q['status']] ?? $q['status']) ?></span></div>
-  <div class="small text-muted"><?= e(App\Services\Portal\PortalRequestService::KINDS[$q['kind']] ?? $q['kind']) ?> · <?= e(App\Core\Time::local($q['created_at'])) ?></div>
+  <div class="small text-muted"><?= e(App\Services\Portal\PortalRequestService::KINDS[$q['kind']] ?? $q['kind']) ?> · <?= e(fr_dt($q['created_at'])) ?></div>
   <?php if ($q['response'] !== ''): ?><div class="mt-2 border-top pt-2 pre-wrap"><strong>Réponse :</strong> <?= e($q['response']) ?></div><?php endif; ?>
 </div></div>
 <?php endforeach; ?>

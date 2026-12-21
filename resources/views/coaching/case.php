@@ -1,7 +1,7 @@
 <?php /** @var App\Core\View $v */ ?>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($k['matricule'] . ' · ' . $k['last_name'] . ' ' . $k['first_name']) ?></strong> · <?= e($k['antenne_name']) ?> · coach : <?= e($k['coach_name']) ?></div>
-  <div class="small text-muted">Ouvert le <?= e($k['opened_on']) ?><?= $k['closed_on'] ? ' · clos le ' . e($k['closed_on']) : '' ?></div>
+  <div class="small text-muted">Ouvert le <?= e(fr_day($k['opened_on'])) ?><?= $k['closed_on'] ? ' · clos le ' . e($k['closed_on']) : '' ?></div>
   <div class="pre-wrap mt-1"><?= e($k['goal']) ?></div>
   <?php if ($canManage): ?>
   <form method="post" action="/coaching/cases/<?= e($k['uuid']) ?>/coach" class="d-flex gap-2 mt-2 no-print"><?= $v->csrfField() ?>
@@ -16,7 +16,7 @@
 <div class="list-group mb-3">
   <?php foreach ($notes as $n): ?>
     <div class="list-group-item">
-      <div class="d-flex flex-wrap gap-2 align-items-center"><strong><?= e($n['note_date']) ?></strong><span class="badge text-bg-secondary"><?= e($kinds[$n['kind']] ?? $n['kind']) ?></span><span class="small text-muted"><?= e($n['author']) ?></span><?php if ((int) $n['parent_visible'] === 1): ?><span class="badge text-bg-info">Partagé aux parents</span><?php endif; ?></div>
+      <div class="d-flex flex-wrap gap-2 align-items-center"><strong><?= e(fr_day($n['note_date'])) ?></strong><span class="badge text-bg-secondary"><?= e($kinds[$n['kind']] ?? $n['kind']) ?></span><span class="small text-muted"><?= e($n['author']) ?></span><?php if ((int) $n['parent_visible'] === 1): ?><span class="badge text-bg-info">Partagé aux parents</span><?php endif; ?></div>
       <div class="pre-wrap mt-1"><?= e($n['content']) ?></div>
       <?php if ($canShare): ?><form method="post" action="/coaching/notes/<?= e($n['uuid']) ?>/share" class="d-flex gap-1 mt-2 no-print"><?= $v->csrfField() ?><input type="hidden" name="case" value="<?= e($k['uuid']) ?>"><input type="hidden" name="share" value="<?= (int) $n['parent_visible'] === 1 ? '0' : '1' ?>">
         <input class="form-control form-control-sm w-auto" name="reason" placeholder="Motif (obligatoire)" aria-label="Motif du partage ou du retrait" minlength="5" maxlength="255" required><button class="btn btn-sm btn-outline-primary" type="submit"><?= (int) $n['parent_visible'] === 1 ? 'Retirer aux parents' : 'Partager aux parents' ?></button></form><?php endif; ?>

@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */ ?>
-<div class="card mb-3"><div class="card-body"><a href="/support/groups/<?= e($s['group_uuid']) ?>"><?= e($s['group_name']) ?></a> · <?= e($s['session_date'] . ' ' . substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?><?= $s['topic'] ? ' · ' . e($s['topic']) : '' ?><?= $s['status'] === 'ANNULEE' ? ' · <strong>annulée</strong>' : '' ?></div></div>
+<div class="card mb-3"><div class="card-body"><a href="/support/groups/<?= e($s['group_uuid']) ?>"><?= e($s['group_name']) ?></a> · <?= e(fr_day($s['session_date']) . ' ' . substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?><?= $s['topic'] ? ' · ' . e($s['topic']) : '' ?><?= $s['status'] === 'ANNULEE' ? ' · <strong>annulée</strong>' : '' ?></div></div>
 <form method="post" action="/support/sessions/<?= e($s['uuid']) ?>/attendance"><?= $v->csrfField() ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Enfant</th><th>Présence</th></tr></thead><tbody>
   <?php foreach ($rows as $x): ?><tr><td><?= e($x['matricule'] . ' · ' . $x['last_name'] . ' ' . $x['first_name']) ?></td>

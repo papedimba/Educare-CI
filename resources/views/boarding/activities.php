@@ -3,7 +3,7 @@
 <div class="table-responsive"><table class="table align-middle">
   <thead><tr><th>Date</th><th>Horaire</th><th>Activité</th><th>Animateur</th><th>Antenne</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $t): ?>
-    <tr<?= $t['status'] === 'ANNULE' ? ' class="text-decoration-line-through text-muted"' : '' ?>><td><?= e($t['activity_date']) ?></td><td><?= e(substr((string) $t['start_time'], 0, 5) . '–' . substr((string) $t['end_time'], 0, 5)) ?></td>
+    <tr<?= $t['status'] === 'ANNULE' ? ' class="text-decoration-line-through text-muted"' : '' ?>><td><?= e(fr_day($t['activity_date'])) ?></td><td><?= e(substr((string) $t['start_time'], 0, 5) . '–' . substr((string) $t['end_time'], 0, 5)) ?></td>
       <td><?= e($t['title']) ?><?= $t['description'] ? '<div class="small text-muted pre-wrap">' . e($t['description']) . '</div>' : '' ?></td><td><?= e((string) ($t['leader'] ?? '—')) ?></td><td><?= e($t['antenne_name']) ?></td>
       <td class="text-end"><?php if ($canManage && $t['status'] === 'PLANIFIE'): ?><form method="post" action="/boarding/activities/<?= e($t['uuid']) ?>/cancel"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Annuler</button></form><?php endif; ?></td></tr>
   <?php endforeach; ?>

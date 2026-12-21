@@ -5,7 +5,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Début</th><th>Fin</th><th>Type</th><th>Salle</th><th>Enfant</th><th>État</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $a): ?>
-    <tr><td class="text-nowrap"><?= e(App\Core\Time::local($a['starts_at'])) ?></td><td><?= e(substr(App\Core\Time::local($a['ends_at']), 11)) ?></td><td><?= e($kinds[$a['kind']] ?? $a['kind']) ?></td>
+    <tr><td class="text-nowrap"><?= e(fr_dt($a['starts_at'])) ?></td><td><?= e(fr_hm($a['ends_at'])) ?></td><td><?= e($kinds[$a['kind']] ?? $a['kind']) ?></td>
       <td><?= e($a['room_name'] ?? '—') ?></td><td><?= e($a['matricule'] ?? '—') ?></td>
       <td><span class="badge text-bg-<?= ['CONFIRME' => 'primary', 'DEMANDE' => 'warning', 'REALISE' => 'success', 'ANNULE' => 'secondary'][$a['status']] ?? 'light' ?>"><?= e($a['status']) ?></span></td>
       <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/planning/appointments/<?= e($a['uuid']) ?>">Ouvrir</a></td></tr>

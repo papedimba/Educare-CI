@@ -12,7 +12,7 @@
 
 <h2 class="h5">Enfants</h2>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Enfant</th><th>Depuis</th><th></th></tr></thead><tbody>
-  <?php foreach ($members as $m): ?><tr><td><?= e($m['matricule'] . ' · ' . $m['last_name'] . ' ' . $m['first_name']) ?></td><td><?= e($m['start_date']) ?></td>
+  <?php foreach ($members as $m): ?><tr><td><?= e($m['matricule'] . ' · ' . $m['last_name'] . ' ' . $m['first_name']) ?></td><td><?= e(fr_day($m['start_date'])) ?></td>
     <td class="text-end"><?php if ($canManage): ?><form method="post" action="/support/members/<?= e($m['uuid']) ?>/end"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-danger" type="submit">Sortie</button></form><?php endif; ?></td></tr><?php endforeach; ?>
   <?php if ($members === []): ?><tr><td colspan="3" class="text-center text-muted">Aucun enfant.</td></tr><?php endif; ?>
 </tbody></table></div>
@@ -24,7 +24,7 @@
 
 <h2 class="h5">Séances</h2>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Horaire</th><th>Thème</th><th>Appel</th><th></th></tr></thead><tbody>
-  <?php foreach ($sessions as $s): ?><tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e($s['session_date']) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['topic'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/support/sessions/<?= e($s['uuid']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
+  <?php foreach ($sessions as $s): ?><tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e(fr_day($s['session_date'])) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['topic'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/support/sessions/<?= e($s['uuid']) ?>">Ouvrir</a></td></tr><?php endforeach; ?>
   <?php if ($sessions === []): ?><tr><td colspan="5" class="text-center text-muted">Aucune séance.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php if ($canTeach): ?>

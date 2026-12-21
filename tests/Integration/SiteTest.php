@@ -350,6 +350,18 @@ final class SiteTest extends TestCase
         $this->assertStringNotContainsString('2026-12-21', $detail);
     }
 
+    public function testFrenchDateHelpers(): void
+    {
+        $this->assertSame('21 déc. 2026', fr_day('2026-12-21'));
+        $this->assertSame('1 mars 2030', fr_day('2030-03-01 00:00:00'));
+        $this->assertSame('', fr_day(null));
+        $this->assertSame('pas une date', fr_day('pas une date'));
+        $this->assertSame('21 déc. 2026 à 07:13', fr_dt('2026-12-21 07:13:08'));
+        $this->assertSame('—', fr_dt(null));
+        $this->assertSame('07:13', fr_hm('2026-12-21 07:13:08'));
+        $this->assertSame('—', fr_hm(''));
+    }
+
     public function testPurgeRemovesOldRequestsOnly(): void
     {
         $this->publishPage();

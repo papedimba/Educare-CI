@@ -4,9 +4,9 @@
   <h2 class="h3 mb-4">Attestation de formation AESH</h2>
   <p class="mb-1">Il est attesté que</p>
   <p class="h4"><?= e($c['first_name'] . ' ' . $c['last_name']) ?></p>
-  <p>a suivi et validé la formation d'accompagnant d'élèves en situation de handicap (<?= e($c['cohort_name']) ?>, du <?= e($c['start_date']) ?> au <?= e($c['end_date']) ?>) avec une moyenne de <?= e(number_format((int) $c['result_average'] / 100, 2, ',', '')) ?> / 20.</p>
-  <p class="small text-muted">N° <?= e($c['number']) ?> · délivrée le <?= e($c['issued_at']) ?> (UTC)</p>
-  <?php if ($c['revoked_at'] !== null): ?><p class="text-danger fw-bold">ATTESTATION RÉVOQUÉE le <?= e($c['revoked_at']) ?> — <?= e($c['revoke_reason']) ?></p><?php endif; ?>
+  <p>a suivi et validé la formation d'accompagnant d'élèves en situation de handicap (<?= e($c['cohort_name']) ?>, du <?= e(fr_day($c['start_date'])) ?> au <?= e(fr_day($c['end_date'])) ?>) avec une moyenne de <?= e(number_format((int) $c['result_average'] / 100, 2, ',', '')) ?> / 20.</p>
+  <p class="small text-muted">N° <?= e($c['number']) ?> · délivrée le <?= e(fr_dt($c['issued_at'])) ?> (UTC)</p>
+  <?php if ($c['revoked_at'] !== null): ?><p class="text-danger fw-bold">ATTESTATION RÉVOQUÉE le <?= e(fr_dt($c['revoked_at'])) ?> — <?= e($c['revoke_reason']) ?></p><?php endif; ?>
 </div></div>
 <div class="text-center mt-3 no-print"><a class="btn btn-outline-secondary" href="/aesh/enrollments/<?= e($c['enrollment_uuid']) ?>">Retour à l'apprenant</a></div>
 <?php if ($canValidate && $c['revoked_at'] === null): ?>

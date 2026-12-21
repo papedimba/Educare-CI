@@ -3,7 +3,7 @@
 <div class="table-responsive"><table class="table align-middle">
   <thead><tr><th>Date</th><th>Poste</th><th>Agent</th><th>Antenne</th><th>Pointage</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $s): ?>
-    <tr><td><?= e($s['shift_date']) ?></td><td><?= e($types[$s['shift_type']] ?? $s['shift_type']) ?></td><td><?= e($s['display_name']) ?></td><td><?= e($s['antenne_name']) ?></td>
+    <tr><td><?= e(fr_day($s['shift_date'])) ?></td><td><?= e($types[$s['shift_type']] ?? $s['shift_type']) ?></td><td><?= e($s['display_name']) ?></td><td><?= e($s['antenne_name']) ?></td>
       <td><span class="badge text-bg-<?= $s['status'] === 'PRESENT' ? 'success' : ($s['status'] === 'ABSENT' ? 'danger' : 'secondary') ?>"><?= e($statuses[$s['status']] ?? $s['status']) ?></span></td>
       <td class="text-end"><div class="d-flex flex-wrap gap-1 justify-content-end">
         <?php if ($s['shift_date'] <= $today): foreach (['PRESENT' => 'Présent', 'ABSENT' => 'Absent'] as $k => $l): ?>

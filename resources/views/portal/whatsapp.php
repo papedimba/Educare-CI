@@ -17,6 +17,6 @@
     <button class="btn btn-ec" type="submit">Valider</button></form>
   <form method="post" action="/portal/whatsapp/stop"><?= $v->csrfField() ?><button class="btn btn-sm btn-outline-secondary" type="submit">Annuler</button></form>
 <?php else: ?>
-  <div class="alert alert-success">WhatsApp est activé sur le <?= e($consent['phone_masked']) ?> depuis le <?= e(substr((string) $consent['activated_at'], 0, 10)) ?>.</div>
+  <div class="alert alert-success">WhatsApp est activé sur le <?= e($consent['phone_masked']) ?> depuis le <?= e(substr((string) fr_dt($consent['activated_at']), 0, 10)) ?>.</div>
   <form method="post" action="/portal/whatsapp/stop"><?= $v->csrfField() ?><button class="btn btn-outline-danger" type="submit">Désactiver WhatsApp</button></form>
 <?php endif; ?>

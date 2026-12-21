@@ -16,7 +16,7 @@
   <thead><tr><th>Matricule</th><th>Nom</th><th>Naissance</th><th>Antenne</th><th>Statut</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $c): ?>
     <tr><td class="text-nowrap"><?= e($c['matricule']) ?></td><td><?= e($c['last_name'] . ' ' . $c['first_name']) ?></td>
-      <td><?= e($c['birth_date']) ?></td><td><?= e($c['antenne_name']) ?></td>
+      <td><?= e(fr_day($c['birth_date'])) ?></td><td><?= e($c['antenne_name']) ?></td>
       <td><span class="badge text-bg-secondary"><?= e($statuses[$c['status']] ?? $c['status']) ?></span></td>
       <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/children/<?= e($c['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>

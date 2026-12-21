@@ -1,7 +1,7 @@
 <?php
 $canGuardians = $v->can('children.guardians.view');
 $canGUpdate = $v->can('children.guardians.update');
-$dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(substr($s, 0, 16));
+$dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(strlen($s) === 10 ? fr_day($s) : fr_dt($s));
 ?>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <a class="btn btn-link ps-0" href="/children">← Enfants</a>
@@ -16,7 +16,7 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(sub
       <dl class="row mb-0 flex-grow-1">
         <dt class="col-sm-4">Matricule</dt><dd class="col-sm-8"><?= e($ch['matricule']) ?></dd>
         <dt class="col-sm-4">Nom</dt><dd class="col-sm-8"><?= e($ch['last_name'] . ' ' . $ch['first_name']) ?></dd>
-        <dt class="col-sm-4">Naissance</dt><dd class="col-sm-8"><?= e($ch['birth_date']) ?> (<?= e($age) ?> ans)<?= $ch['birth_place'] ? ' — ' . e($ch['birth_place']) : '' ?></dd>
+        <dt class="col-sm-4">Naissance</dt><dd class="col-sm-8"><?= e(fr_day($ch['birth_date'])) ?> (<?= e($age) ?> ans)<?= $ch['birth_place'] ? ' — ' . e($ch['birth_place']) : '' ?></dd>
         <dt class="col-sm-4">Sexe</dt><dd class="col-sm-8"><?= $ch['sex'] === 'F' ? 'Féminin' : 'Masculin' ?></dd>
         <dt class="col-sm-4">Nationalité / langues</dt><dd class="col-sm-8"><?= e(trim(($ch['nationality'] ?? '') . ' / ' . ($ch['languages'] ?? ''), ' /') ?: '—') ?></dd>
         <dt class="col-sm-4">Adresse</dt><dd class="col-sm-8"><?= e($ch['address'] ?? '—') ?></dd>

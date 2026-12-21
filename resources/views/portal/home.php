@@ -16,7 +16,7 @@
 <?php foreach ($notifications as $n): ?>
   <li class="list-group-item<?= $n['read_at'] === null ? ' fw-semibold' : '' ?>">
     <?php if ($n['link']): ?><a href="<?= e($n['link']) ?>"><?= e($n['subject']) ?></a><?php else: ?><?= e($n['subject']) ?><?php endif; ?>
-    <div class="small text-muted"><?= e($n['body']) ?> · <?= e(App\Core\Time::local($n['created_at'])) ?></div>
+    <div class="small text-muted"><?= e($n['body']) ?> · <?= e(fr_dt($n['created_at'])) ?></div>
   </li>
 <?php endforeach; ?>
 <?php if ($notifications === []): ?><li class="list-group-item text-muted">Aucune notification.</li><?php endif; ?>

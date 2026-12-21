@@ -7,7 +7,7 @@
 </form>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Numéro</th><th>Type</th><th>Payeur</th><th>État</th><th>Échéance</th><th class="text-end">Total</th><th class="text-end">Reste dû</th><th></th></tr></thead><tbody>
 <?php foreach ($invoices as $i): $late = $i['status'] === 'EMISE' && $i['kind'] === 'FACTURE' && (int) $i['balance'] > 0 && $i['due_date'] !== null && $i['due_date'] < gmdate('Y-m-d'); ?>
-<tr><td><?= e($i['number'] ?? 'Brouillon') ?></td><td><?= e($i['kind'] === 'AVOIR' ? 'Avoir' : 'Facture') ?></td><td><?= e($i['payer_name']) ?></td><td><?= e($i['status']) ?><?= $late ? ' <span class="badge text-bg-danger">En retard</span>' : '' ?></td><td><?= e($i['due_date'] ?? '') ?></td>
+<tr><td><?= e($i['number'] ?? 'Brouillon') ?></td><td><?= e($i['kind'] === 'AVOIR' ? 'Avoir' : 'Facture') ?></td><td><?= e($i['payer_name']) ?></td><td><?= e($i['status']) ?><?= $late ? ' <span class="badge text-bg-danger">En retard</span>' : '' ?></td><td><?= e(fr_day($i['due_date']) ?? '') ?></td>
 <td class="text-end"><?= e(\App\Core\Money::format((int) $i['total'])) ?></td><td class="text-end"><?= $i['kind'] === 'FACTURE' && $i['status'] === 'EMISE' ? e(\App\Core\Money::format((int) $i['balance'])) : '' ?></td>
 <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/finance/invoices/<?= e($i['uuid']) ?>">Ouvrir</a></td></tr>
 <?php endforeach; ?>

@@ -11,7 +11,7 @@
 <p class="small text-muted">« Acceptée » signifie seulement que WhatsApp a reçu le message ; « remise » et « lue » ne s'affichent que sur confirmation signée du prestataire.</p>
 <?php if ($o['failed'] !== []): ?>
 <h2 class="h5">Derniers échecs</h2>
-<ul class="small"><?php foreach ($o['failed'] as $f): ?><li><?= e($f['created_at'] . ' · ' . ($f['kind'] === 'CODE' ? 'code de vérification' : 'notification') . ' · ' . ($f['error'] ?? '—')) ?></li><?php endforeach; ?></ul>
+<ul class="small"><?php foreach ($o['failed'] as $f): ?><li><?= e(fr_dt($f['created_at']) . ' · ' . ($f['kind'] === 'CODE' ? 'code de vérification' : 'notification') . ' · ' . ($f['error'] ?? '—')) ?></li><?php endforeach; ?></ul>
 <?php endif; ?>
 <h2 class="h5">Consentements</h2>
 <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Responsable</th><th>Numéro</th><th>Statut</th><th></th></tr></thead><tbody>

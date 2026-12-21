@@ -12,7 +12,7 @@
 <div class="card mb-3"><div class="card-body">
   <div class="d-flex flex-wrap gap-2 align-items-center"><h2 class="h6 mb-0">Version <?= e($p['version']) ?></h2>
     <span class="badge text-bg-<?= ['ACTIF' => 'success', 'BROUILLON' => 'secondary', 'ARCHIVE' => 'dark'][$p['status']] ?>"><?= e($p['status']) ?></span>
-    <span class="small text-muted"><?= e($p['start_date']) ?> → revue <?= e($p['review_date']) ?> · rédigé par <?= e($p['creator']) ?><?= $p['validator'] ? ' · validé par ' . e($p['validator']) : '' ?></span></div>
+    <span class="small text-muted"><?= e(fr_day($p['start_date'])) ?> → revue <?= e(fr_day($p['review_date'])) ?> · rédigé par <?= e($p['creator']) ?><?= $p['validator'] ? ' · validé par ' . e($p['validator']) : '' ?></span></div>
   <?php if ($p['summary'] !== ''): ?><p class="pre-wrap mt-2"><?= e($p['summary']) ?></p><?php endif; ?>
   <ul class="list-group my-2">
     <?php foreach ($p['objectives'] as $o): ?>

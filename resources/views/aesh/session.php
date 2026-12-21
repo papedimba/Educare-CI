@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */ ?>
-<div class="card mb-3"><div class="card-body"><a href="/aesh/cohorts/<?= e($s['cohort_uuid']) ?>"><?= e($s['cohort_name']) ?></a> · <?= e($s['session_date'] . ' ' . substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?><?= $s['course'] ? ' · ' . e($s['course']) : '' ?><?= $s['status'] === 'ANNULEE' ? ' · <strong>annulée</strong>' : '' ?></div></div>
+<div class="card mb-3"><div class="card-body"><a href="/aesh/cohorts/<?= e($s['cohort_uuid']) ?>"><?= e($s['cohort_name']) ?></a> · <?= e(fr_day($s['session_date']) . ' ' . substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?><?= $s['course'] ? ' · ' . e($s['course']) : '' ?><?= $s['status'] === 'ANNULEE' ? ' · <strong>annulée</strong>' : '' ?></div></div>
 <form method="post" action="/aesh/sessions/<?= e($s['uuid']) ?>/attendance"><?= $v->csrfField() ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Apprenant</th><th>Présence</th></tr></thead><tbody>
   <?php foreach ($rows as $x): ?><tr><td><?= e($x['last_name'] . ' ' . $x['first_name']) ?></td>

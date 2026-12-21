@@ -12,7 +12,7 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Type</th><th>Titre</th><th>Statut</th><th>Auteur</th><th>Publié le</th><th></th></tr></thead><tbody>
   <?php foreach ($items as $x): ?>
-    <tr><td><?= e($x['kind'] === 'PAGE' ? 'Page : ' . ($pages[$x['slug']] ?? $x['slug']) : 'Actualité') ?></td><td><?= e($x['title']) ?></td><td><?= e($st[$x['status']] ?? $x['status']) ?></td><td><?= e($x['author']) ?></td><td><?= e((string) ($x['published_at'] ?? '—')) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/site-admin/contents/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e($x['kind'] === 'PAGE' ? 'Page : ' . ($pages[$x['slug']] ?? $x['slug']) : 'Actualité') ?></td><td><?= e($x['title']) ?></td><td><?= e($st[$x['status']] ?? $x['status']) ?></td><td><?= e($x['author']) ?></td><td><?= e((string) (fr_dt($x['published_at']) ?? '—')) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/site-admin/contents/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($items === []): ?><tr><td colspan="6" class="text-center text-muted">Aucun contenu.</td></tr><?php endif; ?>
 </tbody></table></div>

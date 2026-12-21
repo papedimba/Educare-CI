@@ -1,7 +1,7 @@
 <?php /** @var App\Core\View $v */ ?>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($co['name']) ?></strong> · <?= e($co['antenne_name']) ?> · <span class="badge text-bg-secondary"><?= e($cohortLabels[$co['status']] ?? $co['status']) ?></span></div>
-  <div class="small text-muted"><?= e($co['start_date'] . ' → ' . $co['end_date']) ?> · capacité <?= e((string) $co['capacity']) ?><?= $co['fee'] !== null ? ' · frais ' . e(App\Core\Money::format((int) $co['fee'])) : '' ?></div>
+  <div class="small text-muted"><?= e(fr_day($co['start_date']) . ' → ' . fr_day($co['end_date'])) ?> · capacité <?= e((string) $co['capacity']) ?><?= $co['fee'] !== null ? ' · frais ' . e(App\Core\Money::format((int) $co['fee'])) : '' ?></div>
   <?php if ($canManage && in_array($co['status'], ['PLANIFIEE', 'EN_COURS'], true)): ?>
     <form method="post" action="/aesh/cohorts/<?= e($co['uuid']) ?>/status" class="d-flex gap-2 mt-2 no-print"><?= $v->csrfField() ?>
       <?php if ($co['status'] === 'PLANIFIEE'): ?><button class="btn btn-sm btn-outline-primary" name="status" value="EN_COURS" type="submit">Démarrer</button><?php else: ?><button class="btn btn-sm btn-outline-primary" name="status" value="TERMINEE" type="submit">Terminer</button><?php endif; ?>
@@ -38,7 +38,7 @@
 <h2 class="h5">Emploi du temps et présences</h2>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Horaire</th><th>Cours</th><th>Salle</th><th>Appel</th><th></th></tr></thead><tbody>
   <?php foreach ($sessions as $s): ?>
-    <tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e($s['session_date']) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['course'] ?? '—')) ?></td><td><?= e((string) ($s['room'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td>
+    <tr<?= $s['status'] === 'ANNULEE' ? ' class="text-muted text-decoration-line-through"' : '' ?>><td><?= e(fr_day($s['session_date'])) ?></td><td><?= e(substr((string) $s['start_time'], 0, 5) . '–' . substr((string) $s['end_time'], 0, 5)) ?></td><td><?= e((string) ($s['course'] ?? '—')) ?></td><td><?= e((string) ($s['room'] ?? '—')) ?></td><td><?= e($s['recorded'] > 0 ? 'fait' : '—') ?></td>
       <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/aesh/sessions/<?= e($s['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($sessions === []): ?><tr><td colspan="6" class="text-center text-muted">Aucune séance.</td></tr><?php endif; ?>
@@ -54,7 +54,7 @@
 <?php endif; ?>
 
 <h2 class="h5">Évaluations</h2>
-<ul><?php foreach ($assessments as $a): ?><li><a href="/aesh/assessments/<?= e($a['uuid']) ?>"><?= e($a['title']) ?></a> · <?= e(($kinds[$a['kind']] ?? $a['kind']) . ' · ' . $a['assess_date'] . ' · /' . $a['max_score'] . ' · coef. ' . $a['weight'] . ' · ' . $a['graded'] . ' note(s)') ?></li><?php endforeach; ?><?= $assessments === [] ? '<li class="text-muted">Aucune évaluation.</li>' : '' ?></ul>
+<ul><?php foreach ($assessments as $a): ?><li><a href="/aesh/assessments/<?= e($a['uuid']) ?>"><?= e($a['title']) ?></a> · <?= e(($kinds[$a['kind']] ?? $a['kind']) . ' · ' . fr_day($a['assess_date']) . ' · /' . $a['max_score'] . ' · coef. ' . $a['weight'] . ' · ' . $a['graded'] . ' note(s)') ?></li><?php endforeach; ?><?= $assessments === [] ? '<li class="text-muted">Aucune évaluation.</li>' : '' ?></ul>
 <?php if ($canTeach && !in_array($co['status'], ['TERMINEE', 'ANNULEE'], true)): ?>
 <form method="post" action="/aesh/cohorts/<?= e($co['uuid']) ?>/assessments" class="row g-2 mb-4 no-print"><?= $v->csrfField() ?>
   <div class="col-md-3"><input class="form-control" name="title" placeholder="Intitulé" aria-label="Intitulé" maxlength="150" required></div>

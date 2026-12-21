@@ -39,4 +39,4 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
   </form></div></div>
 <?php endif; ?>
 <h2 class="h6 mt-3">Historique</h2>
-<ul class="small"><?php foreach ($r['log'] as $l): ?><li><?= e($l['created_at'] . ' · ' . $l['action'] . ' · ' . $l['display_name'] . ($l['reason'] ? ' — ' . $l['reason'] : '')) ?></li><?php endforeach; ?><?= $r['log'] === [] ? '<li class="text-muted">Aucun événement.</li>' : '' ?></ul>
+<ul class="small"><?php foreach ($r['log'] as $l): ?><li><?= e(fr_dt($l['created_at']) . ' · ' . $l['action'] . ' · ' . $l['display_name'] . ($l['reason'] ? ' — ' . $l['reason'] : '')) ?></li><?php endforeach; ?><?= $r['log'] === [] ? '<li class="text-muted">Aucun événement.</li>' : '' ?></ul>

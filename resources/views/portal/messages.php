@@ -14,7 +14,7 @@
 <ul class="list-group">
 <?php foreach ($threads as $t): ?>
 <li class="list-group-item d-flex justify-content-between"><a href="/portal/children/<?= e($link['uuid']) ?>/messages/<?= e($t['uuid']) ?>"><?= e($t['subject']) ?></a>
-  <span class="small text-muted"><?= e($services[$t['service']] ?? $t['service']) ?> · <?= e(App\Core\Time::local($t['last_message_at'])) ?><?= (int) $t['unread'] > 0 ? ' <span class="badge text-bg-primary">' . (int) $t['unread'] . ' nouveau(x)</span>' : '' ?><?= $t['status'] === 'CLOSED' ? ' · clos' : '' ?></span></li>
+  <span class="small text-muted"><?= e($services[$t['service']] ?? $t['service']) ?> · <?= e(fr_dt($t['last_message_at'])) ?><?= (int) $t['unread'] > 0 ? ' <span class="badge text-bg-primary">' . (int) $t['unread'] . ' nouveau(x)</span>' : '' ?><?= $t['status'] === 'CLOSED' ? ' · clos' : '' ?></span></li>
 <?php endforeach; ?>
 <?php if ($threads === []): ?><li class="list-group-item text-muted">Aucun message.</li><?php endif; ?>
 </ul>

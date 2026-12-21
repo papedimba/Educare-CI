@@ -5,7 +5,7 @@
     <span class="badge text-bg-<?= ['VALIDE' => 'success', 'SOUMIS' => 'warning'][$rec['status']] ?? 'secondary' ?>"><?= ['VALIDE' => 'Validé', 'SOUMIS' => 'En relecture'][$rec['status']] ?? 'Brouillon' ?></span>
     <span class="badge text-bg-light"><?= e(App\Services\ClinicalService::VISIBILITIES[$rec['visibility']] ?? $rec['visibility']) ?></span></div>
   <h2 class="h5"><?= e($c['title'] ?? '') ?></h2>
-  <p class="small text-muted"><?= e(App\Core\Time::local($rec['occurred_at'])) ?> — <?= e($rec['author']) ?><?= isset($c['instrument']) && $c['instrument'] !== '' ? ' — ' . e($c['instrument']) : '' ?></p>
+  <p class="small text-muted"><?= e(fr_dt($rec['occurred_at'])) ?> — <?= e($rec['author']) ?><?= isset($c['instrument']) && $c['instrument'] !== '' ? ' — ' . e($c['instrument']) : '' ?></p>
   <?php foreach ($abc as $k => $label): if (!empty($c[$k])): ?><h3 class="h6"><?= e($label) ?></h3><p class="pre-wrap"><?= e($c[$k]) ?></p><?php endif; endforeach; ?>
   <?php if ($rec['kind'] === 'ABC'): ?><p class="small">Intensité <?= e($c['intensity'] ?? '') ?>/5 · durée <?= e($c['duration_seconds'] ?? 0) ?> s<?= !empty($c['context']) ? ' · ' . e($c['context']) : '' ?></p><?php endif; ?>
   <?php if (!empty($c['template'])): ?><table class="table table-sm"><thead><tr><th>Critère</th><th>Réponse</th></tr></thead><tbody>
@@ -15,11 +15,11 @@
   <?php if (!empty($c['text'])): ?><?= $rec['kind'] === 'SEANCE' ? '<h3 class="h6">Observations</h3>' : '' ?><p class="pre-wrap"><?= e($c['text']) ?></p><?php endif; ?>
 </div></div>
 <?php if ($rec['reviews']): ?><div class="card mb-2"><div class="card-body py-2"><div class="small fw-semibold">Circuit de relecture</div><ul class="small mb-0">
-  <?php foreach ($rec['reviews'] as $l): ?><li><?= e(App\Core\Time::local($l['created_at'])) ?> — <?= e(['SUBMIT' => 'Soumis', 'VALIDATE' => 'Validé', 'RETURN' => 'Renvoyé'][$l['action']] ?? $l['action']) ?> par <?= e($l['who']) ?><?= $l['reason'] ? ' : ' . e($l['reason']) : '' ?></li><?php endforeach; ?></ul></div></div><?php endif; ?>
+  <?php foreach ($rec['reviews'] as $l): ?><li><?= e(fr_dt($l['created_at'])) ?> — <?= e(['SUBMIT' => 'Soumis', 'VALIDATE' => 'Validé', 'RETURN' => 'Renvoyé'][$l['action']] ?? $l['action']) ?> par <?= e($l['who']) ?><?= $l['reason'] ? ' : ' . e($l['reason']) : '' ?></li><?php endforeach; ?></ul></div></div><?php endif; ?>
 <?php if ($rec['visibility'] === 'PARENT'): ?><div class="card mb-2 border-success"><div class="card-body py-2"><div class="small fw-semibold">Échanges avec la famille</div>
-  <?php foreach ($rec['reads'] as $d): ?><div class="small text-success">Lu par <?= e($d['last_name'] . ' ' . $d['first_name']) ?> le <?= e(App\Core\Time::local($d['read_at'])) ?></div><?php endforeach; ?>
+  <?php foreach ($rec['reads'] as $d): ?><div class="small text-success">Lu par <?= e($d['last_name'] . ' ' . $d['first_name']) ?> le <?= e(fr_dt($d['read_at'])) ?></div><?php endforeach; ?>
   <?php if (!$rec['reads']): ?><div class="small text-muted">Lecture non encore confirmée par la famille.</div><?php endif; ?>
-  <?php foreach ($rec['replies'] as $q): ?><div class="border-top mt-2 pt-2"><div class="small text-muted"><?= e(['REPONSE' => 'Réponse', 'DOMICILE' => 'Évolution à domicile', 'SIGNALEMENT' => 'Signalement'][$q['kind']] ?? $q['kind']) ?> · <?= e($q['last_name'] . ' ' . $q['first_name']) ?> · <?= e(App\Core\Time::local($q['created_at'])) ?></div><div class="pre-wrap"><?= e($q['body']) ?></div></div><?php endforeach; ?>
+  <?php foreach ($rec['replies'] as $q): ?><div class="border-top mt-2 pt-2"><div class="small text-muted"><?= e(['REPONSE' => 'Réponse', 'DOMICILE' => 'Évolution à domicile', 'SIGNALEMENT' => 'Signalement'][$q['kind']] ?? $q['kind']) ?> · <?= e($q['last_name'] . ' ' . $q['first_name']) ?> · <?= e(fr_dt($q['created_at'])) ?></div><div class="pre-wrap"><?= e($q['body']) ?></div></div><?php endforeach; ?>
 </div></div><?php endif; ?>
 <?php if ($canReview): ?>
 <form method="post" action="<?= e($base) ?>/review" class="card card-body mt-3 no-print"><?= $v->csrfField() ?>
@@ -27,7 +27,7 @@
   <div class="d-flex gap-2"><button class="btn btn-ec" name="decision" value="approve" type="submit">Valider</button><button class="btn btn-outline-danger" name="decision" value="return" type="submit">Renvoyer à l'auteur</button></div></form>
 <?php endif; ?>
 <?php foreach ($rec['addenda'] as $a): ?>
-  <div class="card mb-2 border-info"><div class="card-body"><div class="small text-muted">Addendum du <?= e(App\Core\Time::local($a['created_at'])) ?> — <?= e($a['author']) ?></div><p class="pre-wrap mb-0"><?= e($a['content']['text'] ?? '') ?></p></div></div>
+  <div class="card mb-2 border-info"><div class="card-body"><div class="small text-muted">Addendum du <?= e(fr_dt($a['created_at'])) ?> — <?= e($a['author']) ?></div><p class="pre-wrap mb-0"><?= e($a['content']['text'] ?? '') ?></p></div></div>
 <?php endforeach; ?>
 <?php if ($mine): ?>
 <div class="d-flex flex-wrap gap-2 no-print mt-3">

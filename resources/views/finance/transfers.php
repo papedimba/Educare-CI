@@ -9,6 +9,6 @@
 </form>
 <?php endif; ?>
 <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>De</th><th>Vers</th><th>Motif</th><th class="text-end">Montant</th></tr></thead><tbody>
-<?php foreach ($transfers as $t): ?><tr><td><?= e($t['created_at']) ?></td><td><?= e($t['from_name']) ?></td><td><?= e($t['to_name']) ?></td><td><?= e($t['reason']) ?></td><td class="text-end"><?= e($M((int) $t['amount'])) ?></td></tr><?php endforeach; ?>
+<?php foreach ($transfers as $t): ?><tr><td><?= e(fr_dt($t['created_at'])) ?></td><td><?= e($t['from_name']) ?></td><td><?= e($t['to_name']) ?></td><td><?= e($t['reason']) ?></td><td class="text-end"><?= e($M((int) $t['amount'])) ?></td></tr><?php endforeach; ?>
 <?php if ($transfers === []): ?><tr><td colspan="5" class="text-center text-muted">Aucun transfert.</td></tr><?php endif; ?>
 </tbody></table></div>

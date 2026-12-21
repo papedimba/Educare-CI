@@ -5,7 +5,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Début</th><th>Fin</th><th>Spécialité</th><th>Professionnel</th><th>Salle</th><th>Enfant(s)</th><th>État</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $s): ?>
-    <tr><td class="text-nowrap"><?= e(App\Core\Time::local($s['starts_at'])) ?></td><td><?= e(substr(App\Core\Time::local($s['ends_at']), 11)) ?></td><td><?= e($specialties[$s['specialty']] ?? $s['specialty']) ?></td>
+    <tr><td class="text-nowrap"><?= e(fr_dt($s['starts_at'])) ?></td><td><?= e(fr_hm($s['ends_at'])) ?></td><td><?= e($specialties[$s['specialty']] ?? $s['specialty']) ?></td>
       <td><?= e($s['therapist']) ?></td><td><?= e($s['room_name'] ?? '—') ?></td>
       <td><?= e(implode(', ', array_map(static fn ($p) => $p['last_name'] . ' ' . $p['first_name'], $s['participants']))) ?></td>
       <td><span class="badge text-bg-<?= ['PLANIFIEE' => 'primary', 'REALISEE' => 'success', 'ANNULEE' => 'secondary'][$s['status']] ?>"><?= e($s['status']) ?></span></td>

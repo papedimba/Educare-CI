@@ -3,7 +3,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Enfant</th><th>Coach</th><th>Ouvert le</th><th>Statut</th><th></th></tr></thead><tbody>
   <?php foreach ($cases as $x): ?>
-    <tr><td><?= e($x['matricule'] . ' · ' . $x['last_name'] . ' ' . $x['first_name']) ?></td><td><?= e($x['coach_name']) ?></td><td><?= e($x['opened_on']) ?></td><td><?= e($x['status'] === 'OUVERT' ? 'Ouvert' : 'Clos le ' . $x['closed_on']) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/cases/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e($x['matricule'] . ' · ' . $x['last_name'] . ' ' . $x['first_name']) ?></td><td><?= e($x['coach_name']) ?></td><td><?= e(fr_day($x['opened_on'])) ?></td><td><?= e($x['status'] === 'OUVERT' ? 'Ouvert' : 'Clos le ' . fr_day($x['closed_on'])) ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/cases/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($cases === []): ?><tr><td colspan="5" class="text-center text-muted">Aucun accompagnement.</td></tr><?php endif; ?>
 </tbody></table></div>
@@ -21,7 +21,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Date</th><th>Formation</th><th>Antenne</th><th>Formateur</th><th>Tarif</th><th>Inscrits</th><th>Statut</th><th></th></tr></thead><tbody>
   <?php foreach ($workshops as $x): ?>
-    <tr><td><?= e($x['workshop_date'] . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((string) ($x['trainer_name'] ?? '—')) ?></td><td><?= e((int) $x['fee'] > 0 ? number_format((int) $x['fee'], 0, ',', ' ') . ' FCFA' : 'Gratuit') ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/workshops/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e(fr_day($x['workshop_date']) . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((string) ($x['trainer_name'] ?? '—')) ?></td><td><?= e((int) $x['fee'] > 0 ? number_format((int) $x['fee'], 0, ',', ' ') . ' FCFA' : 'Gratuit') ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifiée' : 'Annulée') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/coaching/workshops/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($workshops === []): ?><tr><td colspan="8" class="text-center text-muted">Aucune formation.</td></tr><?php endif; ?>
 </tbody></table></div>

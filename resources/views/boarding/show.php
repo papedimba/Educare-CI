@@ -2,7 +2,7 @@
 $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invalid-feedback d-block">' . e($errors[$k]) . '</div>' : ''; ?>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($adm['first_name'] . ' ' . $adm['last_name']) ?></strong> · <?= e($adm['matricule']) ?> · <?= e($adm['antenne_name']) ?></div>
-  <div class="small text-muted">Entrée le <?= e($adm['start_date']) ?><?= $adm['status'] === 'ENDED' ? ' · sortie le ' . e((string) $adm['end_date']) . ' (' . e((string) $adm['end_reason']) . ')' : ' · admission en cours' ?></div>
+  <div class="small text-muted">Entrée le <?= e(fr_day($adm['start_date'])) ?><?= $adm['status'] === 'ENDED' ? ' · sortie le ' . e((string) $adm['end_date']) . ' (' . e((string) $adm['end_reason']) . ')' : ' · admission en cours' ?></div>
   <?php if ($adm['notes'] !== ''): ?><div class="mt-2 pre-wrap small"><?= e($adm['notes']) ?></div><?php endif; ?>
 </div></div>
 <?php if ($v->can('boarding.report') && $adm['status'] === 'ACTIVE'): ?><p class="no-print"><a class="btn btn-sm btn-outline-secondary" href="/boarding/admissions/<?= e($adm['uuid']) ?>/reports/new">Rédiger un rapport pour la famille</a></p><?php endif; ?>
@@ -21,7 +21,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
   <div class="mt-2"><label class="form-label" for="text">Observation</label><textarea class="form-control" id="text" name="text" rows="3" maxlength="2000" required><?= e((string) ($in['text'] ?? '')) ?></textarea><?= $err('text') ?>
     <div class="form-text">Faits observés uniquement ; aucun diagnostic. Une entrée ne se modifie pas : pour corriger, ajoutez une entrée « rectificative ».</div></div>
   <div class="mt-2"><label class="form-label" for="corrects">Rectifie l'entrée (facultatif)</label><select class="form-select" id="corrects" name="corrects"><option value="">—</option>
-    <?php foreach ($entries as $e): ?><option value="<?= e($e['uuid']) ?>"><?= e($e['entry_date'] . ' · ' . ($kinds[$e['kind']] ?? $e['kind'])) ?></option><?php endforeach; ?></select><?= $err('corrects') ?></div>
+    <?php foreach ($entries as $e): ?><option value="<?= e($e['uuid']) ?>"><?= e(fr_day($e['entry_date']) . ' · ' . ($kinds[$e['kind']] ?? $e['kind'])) ?></option><?php endforeach; ?></select><?= $err('corrects') ?></div>
   <button class="btn btn-ec mt-3" type="submit">Enregistrer</button>
 </form></div></div>
 <?php endif; ?>
@@ -32,7 +32,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
     <div class="list-group-item">
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <span class="badge text-bg-<?= $e['kind'] === 'INCIDENT' ? 'danger' : ($e['kind'] === 'SANTE' ? 'warning' : 'secondary') ?>"><?= e($kinds[$e['kind']] ?? $e['kind']) ?></span>
-        <span class="small text-muted"><?= e($e['entry_date']) ?> · <?= e($e['author']) ?></span>
+        <span class="small text-muted"><?= e(fr_day($e['entry_date'])) ?> · <?= e($e['author']) ?></span>
         <?php if ($e['visibility'] === 'PARENT'): ?><span class="badge text-bg-info">Partagé aux parents</span><?php endif; ?>
         <?php if ((int) $e['corrected'] === 1): ?><span class="badge text-bg-light border">Rectifiée</span><?php endif; ?>
         <?php if ($e['corrects_uuid']): ?><span class="badge text-bg-light border">Rectificative</span><?php endif; ?>
@@ -51,7 +51,7 @@ $err = static fn (string $k): string => isset($errors[$k]) ? '<div class="invali
 </div>
 
 <h2 class="h5">Présences de nuit (30 derniers jours)</h2>
-<p><?php foreach ($nights as $n): ?><span class="badge text-bg-<?= $n['status'] === 'PRESENT' ? 'success' : 'secondary' ?> me-1"><?= e($n['night_date'] . ' ' . ($nightLabels[$n['status']] ?? $n['status'])) ?></span><?php endforeach; ?><?= $nights === [] ? '<span class="text-muted">Aucune.</span>' : '' ?></p>
+<p><?php foreach ($nights as $n): ?><span class="badge text-bg-<?= $n['status'] === 'PRESENT' ? 'success' : 'secondary' ?> me-1"><?= e(fr_day($n['night_date']) . ' ' . ($nightLabels[$n['status']] ?? $n['status'])) ?></span><?php endforeach; ?><?= $nights === [] ? '<span class="text-muted">Aucune.</span>' : '' ?></p>
 
 <?php if ($canManage): ?>
 <div class="card border-warning no-print"><div class="card-header">Clôturer l'admission</div><div class="card-body">

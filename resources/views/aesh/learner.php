@@ -26,7 +26,7 @@ $fmt = static fn (?int $h): string => $h === null ? '—' : number_format($h / 1
 <h2 class="h5">Stages, rapport et soutenance</h2>
 <?php foreach ($internships as $i): ?>
   <div class="card mb-2"><div class="card-body">
-    <div><strong><?= e($i['structure_name']) ?></strong><?= $i['tutor_name'] ? ' · tuteur : ' . e($i['tutor_name']) : '' ?> · <?= e($i['start_date'] . ' → ' . $i['end_date']) ?></div>
+    <div><strong><?= e($i['structure_name']) ?></strong><?= $i['tutor_name'] ? ' · tuteur : ' . e($i['tutor_name']) : '' ?> · <?= e(fr_day($i['start_date']) . ' → ' . fr_day($i['end_date'])) ?></div>
     <?php if ($canTeach && $e['result_validated_at'] === null): ?>
     <form method="post" action="/aesh/internships/<?= e($i['uuid']) ?>" class="row g-2 mt-1 no-print"><?= $v->csrfField() ?><input type="hidden" name="enrollment" value="<?= e($e['uuid']) ?>">
       <div class="col-md-2"><label class="form-label small" for="st<?= e($i['uuid']) ?>">Statut</label><select class="form-select form-select-sm" id="st<?= e($i['uuid']) ?>" name="status"><?php foreach ($istatuses as $k => $l): ?><option value="<?= e($k) ?>"<?= $i['status'] === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></div>

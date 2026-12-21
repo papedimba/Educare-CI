@@ -1,7 +1,7 @@
 <?php $M = static fn (int $n): string => \App\Core\Money::format($n); ?>
 <h2 class="h5"><?= e($e['description']) ?> — <?= e($statuses[$e['status']] ?? $e['status']) ?></h2>
 <dl class="row"><dt class="col-sm-3">Fournisseur</dt><dd class="col-sm-9"><?= e($e['supplier_name']) ?> · <?= e($e['antenne_name']) ?></dd>
-<dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9"><?= e($categories[$e['category']][0] ?? $e['category']) ?> · pièce <?= e($e['reference'] ?? '—') ?> · <?= e($e['expense_date']) ?></dd>
+<dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9"><?= e($categories[$e['category']][0] ?? $e['category']) ?> · pièce <?= e($e['reference'] ?? '—') ?> · <?= e(fr_day($e['expense_date'])) ?></dd>
 <dt class="col-sm-3">Montant</dt><dd class="col-sm-9"><?= e($M((int) $e['amount'])) ?> · payé <?= e($M((int) $e['paid_total'])) ?> · reste <?= e($M((int) $e['balance'])) ?></dd>
 <dt class="col-sm-3">Saisie par</dt><dd class="col-sm-9"><?= e($e['requester']) ?></dd>
 <?php if ($e['refusal_reason']): ?><dt class="col-sm-3">Motif du refus</dt><dd class="col-sm-9"><?= e($e['refusal_reason']) ?></dd><?php endif; ?></dl>

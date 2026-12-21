@@ -2,7 +2,7 @@
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Date</th><th>Événement</th><th>Type</th><th>Antenne</th><th>Tarif</th><th>Inscrits</th><th>Statut</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $x): ?>
-    <tr><td><?= e($x['event_date'] . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($kinds[$x['kind']] ?? $x['kind']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((int) $x['fee'] > 0 ? number_format((int) $x['fee'], 0, ',', ' ') . ' FCFA' : 'Gratuit') ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifié' : 'Annulé') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/leisure/events/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
+    <tr><td><?= e(fr_day($x['event_date']) . ' ' . substr((string) $x['start_time'], 0, 5)) ?></td><td><?= e($x['title']) ?></td><td><?= e($kinds[$x['kind']] ?? $x['kind']) ?></td><td><?= e($x['antenne_name']) ?></td><td><?= e((int) $x['fee'] > 0 ? number_format((int) $x['fee'], 0, ',', ' ') . ' FCFA' : 'Gratuit') ?></td><td><?= e($x['registered'] . ' / ' . $x['capacity']) ?></td><td><?= e($x['status'] === 'PLANIFIE' ? 'Planifié' : 'Annulé') ?></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/leisure/events/<?= e($x['uuid']) ?>">Ouvrir</a></td></tr>
   <?php endforeach; ?>
   <?php if ($rows === []): ?><tr><td colspan="8" class="text-center text-muted">Aucun événement.</td></tr><?php endif; ?>
 </tbody></table></div>

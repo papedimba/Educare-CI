@@ -71,7 +71,7 @@ final class SessionController extends BaseController
         $actor = $this->actor($r);
         $s = $this->c->get(TherapyService::class)->find($actor, $r->params['uuid']);
         return $this->view('care/session_show', [
-            'title' => 'Séance du ' . \App\Core\Time::local($s['starts_at']), 's' => $s, 'specialties' => TherapyService::SPECIALTIES,
+            'title' => 'Séance du ' . fr_dt($s['starts_at']), 's' => $s, 'specialties' => TherapyService::SPECIALTIES,
             'canAct' => $actor->can('sessions.manage') || (int) $s['therapist_id'] === $actor->id, 'isTherapist' => (int) $s['therapist_id'] === $actor->id,
             'now' => gmdate('Y-m-d H:i:s'),
         ]);

@@ -19,7 +19,7 @@
 </form>
 <?php endif; ?>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Enfant</th><th>Service</th><th>Payeur</th><th>Début</th><th>Fin</th><th>État</th><th></th></tr></thead><tbody>
-<?php foreach ($subs as $s): ?><tr><td><?= e($s['matricule'] . ' — ' . $s['last_name'] . ' ' . $s['first_name']) ?></td><td><?= e($s['service_label']) ?></td><td><?= e($s['payer_name']) ?></td><td><?= e($s['start_date']) ?></td><td><?= e($s['end_date'] ?? '') ?></td><td><?= e($s['status']) ?></td>
+<?php foreach ($subs as $s): ?><tr><td><?= e($s['matricule'] . ' — ' . $s['last_name'] . ' ' . $s['first_name']) ?></td><td><?= e($s['service_label']) ?></td><td><?= e($s['payer_name']) ?></td><td><?= e(fr_day($s['start_date'])) ?></td><td><?= e(fr_day($s['end_date']) ?? '') ?></td><td><?= e($s['status']) ?></td>
 <td class="text-end"><?php if ($s['status'] === 'ACTIF' && $services): ?><form method="post" action="/operations/subscriptions/<?= e($s['uuid']) ?>/end" class="d-flex gap-1" data-confirm="Terminer cet abonnement ?"><?= $v->csrfField() ?><input class="form-control form-control-sm" type="date" name="end_date" value="<?= e(gmdate('Y-m-d')) ?>" aria-label="Date de fin"><button class="btn btn-sm btn-outline-danger" type="submit">Terminer</button></form><?php endif; ?></td></tr><?php endforeach; ?>
 <?php if ($subs === []): ?><tr><td colspan="7" class="text-center text-muted">Aucun abonnement.</td></tr><?php endif; ?>
 </tbody></table></div>

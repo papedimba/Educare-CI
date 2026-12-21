@@ -184,8 +184,8 @@ final class PlanningTest extends TestCase
         $this->assertSame(404, $this->as($this->ortho2)->get("/planning/leaves/$uuid")->status);
         $this->assertSame(404, $this->as($this->dirB)->get("/planning/leaves/$uuid")->status);
         $this->assertSame(403, $this->as($this->sec)->post("/planning/leaves/$uuid/approve")->status, 'secrétaire : ne décide pas');
-        $this->assertStringContainsString('2030-07-01', $this->as($this->dirA)->get('/planning/leaves')->body);
-        $this->assertStringNotContainsString('2030-07-01', $this->as($this->dirB)->get('/planning/leaves')->body);
+        $this->assertStringContainsString('1 juil. 2030', $this->as($this->dirA)->get('/planning/leaves')->body);
+        $this->assertStringNotContainsString('1 juil. 2030', $this->as($this->dirB)->get('/planning/leaves')->body);
     }
 
     // ---------- remplacement ----------

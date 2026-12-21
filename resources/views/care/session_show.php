@@ -1,7 +1,7 @@
 <a class="btn btn-link ps-0 no-print" href="/care/sessions">← Planning</a>
 <div class="card mb-3"><div class="card-body">
   <p class="mb-1"><strong><?= e($specialties[$s['specialty']] ?? $s['specialty']) ?></strong> — <?= e($s['kind'] === 'COLLECTIVE' ? 'collective' : 'individuelle') ?> — <span class="badge text-bg-primary"><?= e($s['status']) ?></span></p>
-  <p class="mb-1"><?= e(App\Core\Time::local($s['starts_at'])) ?> → <?= e(substr(App\Core\Time::local($s['ends_at']), 11)) ?> · <?= e($s['antenne_name']) ?> · <?= e($s['room_name'] ?? 'sans salle') ?> · <?= e($s['therapist']) ?></p>
+  <p class="mb-1"><?= e(fr_dt($s['starts_at'])) ?> → <?= e(fr_hm($s['ends_at'])) ?> · <?= e($s['antenne_name']) ?> · <?= e($s['room_name'] ?? 'sans salle') ?> · <?= e($s['therapist']) ?></p>
 </div></div>
 <?php if ($s['status'] === 'PLANIFIEE' && $canAct && $s['starts_at'] <= $now): ?>
 <form method="post" action="/care/sessions/<?= e($s['uuid']) ?>/complete" class="mb-3"><?= $v->csrfField() ?>

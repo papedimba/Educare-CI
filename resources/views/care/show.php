@@ -9,8 +9,8 @@
 <div class="row g-3">
   <div class="col-lg-6"><div class="card"><div class="card-body">
     <h2 class="h6">Identité</h2>
-    <p class="mb-0"><?= e($ch['matricule']) ?> — <?= e($ch['last_name'] . ' ' . $ch['first_name']) ?> — né(e) le <?= e($ch['birth_date']) ?></p>
-    <?php if ($activePpa): ?><p class="small text-muted mb-0 mt-2">PPA v<?= e($activePpa['version']) ?> actif, revue le <?= e($activePpa['review_date']) ?></p><?php endif; ?>
+    <p class="mb-0"><?= e($ch['matricule']) ?> — <?= e($ch['last_name'] . ' ' . $ch['first_name']) ?> — né(e) le <?= e(fr_day($ch['birth_date'])) ?></p>
+    <?php if ($activePpa): ?><p class="small text-muted mb-0 mt-2">PPA v<?= e($activePpa['version']) ?> actif, revue le <?= e(fr_day($activePpa['review_date'])) ?></p><?php endif; ?>
   </div></div></div>
   <div class="col-lg-6"><div class="card"><div class="card-body">
     <h2 class="h6">Équipe de prise en charge</h2>
@@ -38,7 +38,7 @@
     <div class="table-responsive"><table class="table table-sm align-middle mb-0">
       <thead><tr><th>Date</th><th>Type</th><th>Titre</th><th>Auteur</th><th>État</th><th></th></tr></thead><tbody>
       <?php foreach ($records as $rec): ?>
-        <tr><td class="text-nowrap"><?= e(App\Core\Time::local($rec['occurred_at'])) ?></td><td><?= e($kinds[$rec['kind']] ?? $rec['kind']) ?></td><td><?= e($rec['title']) ?></td><td><?= e($rec['author']) ?></td>
+        <tr><td class="text-nowrap"><?= e(fr_dt($rec['occurred_at'])) ?></td><td><?= e($kinds[$rec['kind']] ?? $rec['kind']) ?></td><td><?= e($rec['title']) ?></td><td><?= e($rec['author']) ?></td>
           <td><span class="badge text-bg-<?= $rec['status'] === 'VALIDE' ? 'success' : 'secondary' ?>"><?= $rec['status'] === 'VALIDE' ? 'Validé' : 'Brouillon' ?></span>
             <span class="badge text-bg-light"><?= e($visibilities[$rec['visibility']] ?? $rec['visibility']) ?></span></td>
           <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="<?= e($base) ?>/records/<?= e($rec['uuid']) ?>">Ouvrir</a></td></tr>

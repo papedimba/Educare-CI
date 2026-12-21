@@ -5,6 +5,6 @@
   <div class="col-md-2"><button class="btn btn-outline-secondary" type="submit">Afficher</button></div>
 </form>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Journal</th><th>Libellé</th><th class="text-end">Débit</th><th class="text-end">Crédit</th><th class="text-end">Solde</th></tr></thead><tbody>
-<?php foreach ($l['rows'] as $r): ?><tr><td><?= e($r['entry_date']) ?></td><td><?= e($r['journal']) ?></td><td><a href="/finance/accounting/entries/<?= e($r['uuid']) ?>"><?= e($r['label']) ?></a></td><td class="text-end"><?= (int) $r['debit'] ?: '' ?></td><td class="text-end"><?= (int) $r['credit'] ?: '' ?></td><td class="text-end"><?= e(\App\Core\Money::format((int) $r['balance'])) ?></td></tr><?php endforeach; ?>
+<?php foreach ($l['rows'] as $r): ?><tr><td><?= e(fr_day($r['entry_date'])) ?></td><td><?= e($r['journal']) ?></td><td><a href="/finance/accounting/entries/<?= e($r['uuid']) ?>"><?= e($r['label']) ?></a></td><td class="text-end"><?= (int) $r['debit'] ?: '' ?></td><td class="text-end"><?= (int) $r['credit'] ?: '' ?></td><td class="text-end"><?= e(\App\Core\Money::format((int) $r['balance'])) ?></td></tr><?php endforeach; ?>
 <?php if ($l['rows'] === []): ?><tr><td colspan="6" class="text-center text-muted">Aucun mouvement.</td></tr><?php endif; ?>
 </tbody><tfoot><tr><th colspan="3">Totaux</th><th class="text-end"><?= e(\App\Core\Money::format($l['debit'])) ?></th><th class="text-end"><?= e(\App\Core\Money::format($l['credit'])) ?></th><th></th></tr></tfoot></table></div>

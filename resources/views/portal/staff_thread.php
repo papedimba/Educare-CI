@@ -1,7 +1,7 @@
 <div class="small text-muted mb-2">Enfant : <a href="/children/<?= e($thread['child_uuid']) ?>"><?= e($thread['matricule'] . ' ' . $thread['last_name'] . ' ' . $thread['first_name']) ?></a> · Parent : <?= e($thread['g_last'] . ' ' . $thread['g_first']) ?> · Service : <?= e($services[$thread['service']] ?? $thread['service']) ?></div>
 <?php foreach ($messages as $m): ?>
 <div class="card mb-2 <?= $m['sender'] === 'STAFF' ? 'ms-4 border-primary' : 'me-4' ?>"><div class="card-body py-2">
-  <div class="small text-muted"><?= $m['sender'] === 'STAFF' ? 'Établissement' : 'Parent' ?> · <?= e(App\Core\Time::local($m['created_at'])) ?></div>
+  <div class="small text-muted"><?= $m['sender'] === 'STAFF' ? 'Établissement' : 'Parent' ?> · <?= e(fr_dt($m['created_at'])) ?></div>
   <div class="pre-wrap"><?= e($m['body']) ?></div></div></div>
 <?php endforeach; ?>
 <?php if ($thread['status'] === 'OPEN'): ?>

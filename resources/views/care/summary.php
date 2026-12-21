@@ -16,7 +16,7 @@
 </div>
 <h2 class="h6">Éléments rapportés</h2>
 <?php foreach ($d['records'] as $x): ?>
-<div class="card mb-2"><div class="card-body py-2"><div class="small text-muted"><?= e(App\Core\Time::local($x['occurred_at'])) ?> · <?= e($kinds[$x['kind']] ?? $x['kind']) ?></div><strong><?= e($x['title']) ?></strong>
+<div class="card mb-2"><div class="card-body py-2"><div class="small text-muted"><?= e(fr_dt($x['occurred_at'])) ?> · <?= e($kinds[$x['kind']] ?? $x['kind']) ?></div><strong><?= e($x['title']) ?></strong>
   <?php foreach (['progress' => 'Progrès', 'difficulties' => 'Difficultés', 'recommendations' => 'Recommandations'] as $k => $l): if ($x[$k] !== ''): ?><div class="small"><span class="fw-semibold"><?= e($l) ?> :</span> <?= e($x[$k]) ?></div><?php endif; endforeach; ?></div></div>
 <?php endforeach; ?>
 <?php if (!$d['records']): ?><p class="text-muted">Aucun écrit validé sur la période.</p><?php endif; ?>

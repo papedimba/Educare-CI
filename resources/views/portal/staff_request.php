@@ -1,7 +1,7 @@
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($kinds[$req['kind']] ?? $req['kind']) ?></strong> — <?= e($req['subject']) ?></div>
-  <div class="small text-muted">Enfant : <a href="/children/<?= e($req['child_uuid']) ?>"><?= e($req['matricule'] . ' ' . $req['last_name'] . ' ' . $req['first_name']) ?></a> · Parent : <?= e($req['g_last'] . ' ' . $req['g_first']) ?> (<?= e($req['phone']) ?>) · <?= e(App\Core\Time::local($req['created_at'])) ?></div>
-  <?php if ($req['preferred_at']): ?><div class="small">Créneau souhaité : <?= e($req['preferred_at']) ?></div><?php endif; ?>
+  <div class="small text-muted">Enfant : <a href="/children/<?= e($req['child_uuid']) ?>"><?= e($req['matricule'] . ' ' . $req['last_name'] . ' ' . $req['first_name']) ?></a> · Parent : <?= e($req['g_last'] . ' ' . $req['g_first']) ?> (<?= e($req['phone']) ?>) · <?= e(fr_dt($req['created_at'])) ?></div>
+  <?php if ($req['preferred_at']): ?><div class="small">Créneau souhaité : <?= e(fr_dt($req['preferred_at'])) ?></div><?php endif; ?>
   <div class="mt-2 pre-wrap"><?= e($req['message']) ?></div>
 </div></div>
 <?php if (!in_array($req['status'], ['TRAITEE', 'REFUSEE'], true)): ?>

@@ -1,4 +1,4 @@
-<h2 class="h5">Écriture <?= e($e['journal']) ?> n°<?= (int) $e['entry_no'] ?> du <?= e($e['entry_date']) ?></h2>
+<h2 class="h5">Écriture <?= e($e['journal']) ?> n°<?= (int) $e['entry_no'] ?> du <?= e(fr_day($e['entry_date'])) ?></h2>
 <p><?= e($e['label']) ?> <span class="badge text-bg-secondary">Validée — immuable</span></p>
 <div class="table-responsive mb-3"><table class="table"><thead><tr><th>Compte</th><th>Libellé</th><th class="text-end">Débit</th><th class="text-end">Crédit</th></tr></thead><tbody>
 <?php foreach ($e['lines'] as $l): ?><tr><td><?= e($l['code']) ?> <?= e($l['account_label']) ?></td><td><?= e($l['label'] ?? '') ?></td><td class="text-end"><?= (int) $l['debit'] > 0 ? e(\App\Core\Money::format((int) $l['debit'])) : '' ?></td><td class="text-end"><?= (int) $l['credit'] > 0 ? e(\App\Core\Money::format((int) $l['credit'])) : '' ?></td></tr><?php endforeach; ?>

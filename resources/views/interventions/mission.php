@@ -1,7 +1,7 @@
 <?php /** @var App\Core\View $v */ ?>
 <div class="card mb-3"><div class="card-body">
   <div><strong><?= e($m['title']) ?></strong> · <?= e($m['partner_name']) ?><?= $m['city'] ? ' (' . e($m['city']) . ')' : '' ?> · <?= e($m['antenne_name']) ?></div>
-  <div><?= e($m['mission_date'] . ' ' . substr((string) $m['start_time'], 0, 5) . '–' . substr((string) $m['end_time'], 0, 5)) ?> · <?= e($statuses[$m['status']] ?? $m['status']) ?></div>
+  <div><?= e(fr_day($m['mission_date']) . ' ' . substr((string) $m['start_time'], 0, 5) . '–' . substr((string) $m['end_time'], 0, 5)) ?> · <?= e($statuses[$m['status']] ?? $m['status']) ?></div>
   <?php if ($m['objective']): ?><div class="small pre-wrap"><?= e($m['objective']) ?></div><?php endif; ?>
   <?php if ($m['contact_name'] || $m['contact_phone'] || $m['contact_email']): ?><div class="small text-muted">Contact : <?= e(trim(($m['contact_name'] ?? '') . ' ' . ($m['contact_phone'] ?? '') . ' ' . ($m['contact_email'] ?? ''))) ?></div><?php endif; ?>
   <div class="small text-muted">Intervenants : <?= e($staff === [] ? 'aucun' : implode(', ', array_column($staff, 'display_name'))) ?></div>

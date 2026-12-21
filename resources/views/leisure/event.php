@@ -1,6 +1,6 @@
 <?php /** @var App\Core\View $v */ ?>
 <div class="card mb-3"><div class="card-body">
-  <div><strong><?= e($ev['title']) ?></strong> · <?= e($kinds[$ev['kind']] ?? $ev['kind']) ?> · <?= e($ev['antenne_name']) ?> · <?= e($ev['event_date'] . ' ' . substr((string) $ev['start_time'], 0, 5) . '–' . substr((string) $ev['end_time'], 0, 5)) ?> · <?= e($ev['status'] === 'PLANIFIE' ? 'Planifié' : 'Annulé') ?></div>
+  <div><strong><?= e($ev['title']) ?></strong> · <?= e($kinds[$ev['kind']] ?? $ev['kind']) ?> · <?= e($ev['antenne_name']) ?> · <?= e(fr_day($ev['event_date']) . ' ' . substr((string) $ev['start_time'], 0, 5) . '–' . substr((string) $ev['end_time'], 0, 5)) ?> · <?= e($ev['status'] === 'PLANIFIE' ? 'Planifié' : 'Annulé') ?></div>
   <?php if ($ev['location']): ?><div class="small">Lieu : <?= e($ev['location']) ?></div><?php endif; ?>
   <?php if ($ev['description']): ?><div class="small pre-wrap"><?= e($ev['description']) ?></div><?php endif; ?>
   <div class="small">Tarif : <?= e((int) $ev['fee'] > 0 ? number_format((int) $ev['fee'], 0, ',', ' ') . ' FCFA' : 'gratuit') ?></div>
