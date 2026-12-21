@@ -77,13 +77,13 @@ final class TreasuryController extends BaseController
         if ($item === 'impayes') {
             $csv = FinanceReportService::csv(array_merge(['Payeur', 'Antenne'], FinanceReportService::BUCKETS, ['Total']), array_map(static fn ($x) => array_merge([$x['payer'], $x['antenne']], $x['b'], [$x['total']]), $svc->aged($actor)));
         } elseif ($item === 'encaissements') {
-            $csv = FinanceReportService::csv(['Mode', 'Nombre', 'Total'], array_map(static fn ($x) => [$x['method'], $x['n'], $x['total']], $svc->collections($actor, $from, $to)));
+            $csv = FinanceReportService::csv(['Mode', 'Nombre', 'Total'], array_map(static fn ($x) => [PaymentService::METHODS[$x['method']] ?? $x['method'], $x['n'], $x['total']], $svc->collections($actor, $from, $to)));
         } elseif ($item === 'depenses') {
-            $csv = FinanceReportService::csv(['Catégorie', 'Nombre', 'Total', 'Payé'], array_map(static fn ($x) => [$x['category'], $x['n'], $x['total'], $x['paid']], $svc->expenses($actor, $from, $to)));
+            $csv = FinanceReportService::csv(['Catégorie', 'Nombre', 'Total', 'Payé'], array_map(static fn ($x) => [\App\Services\ExpenseService::CATEGORIES[$x['category']][0] ?? $x['category'], $x['n'], $x['total'], $x['paid']], $svc->expenses($actor, $from, $to)));
         } else {
             throw HttpException::notFound();
         }
         $this->c->get(\App\Services\AuditLogger::class)->log('report.exported', $actor->id, 'finance_report', $item, null, ['from' => $from, 'to' => $to], null, $r);
-        return new Response(200, $csv, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="educare-' . $item . '.csv"', 'X-Content-Type-Options' => 'nosniff']);
+        return new Response(200, $csv, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="educare-' . $item . ($item === 'impayes' ? '-' . gmdate('Y-m-d') : '-' . $from . '_' . $to) . '.csv"', 'X-Content-Type-Options' => 'nosniff']);
     }
 }
