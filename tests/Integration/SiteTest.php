@@ -176,7 +176,7 @@ final class SiteTest extends TestCase
         $this->assertStringNotContainsString(' style=', $body);
         // Photos des cartes de services : fournies par la feuille de style, les fichiers doivent exister.
         preg_match_all('#url\("(/assets/img/site/[a-z-]+\.jpg)"\)#', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'), $bg);
-        $this->assertCount(8, $bg[1], '7 cartes de services + photo du bandeau d\'accueil');
+        $this->assertCount(9, $bg[1], '7 cartes de services + photo du bandeau d\'accueil + photo verticale mobile');
         foreach ($bg[1] as $f) {
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $f);
         }
