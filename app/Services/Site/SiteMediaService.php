@@ -69,7 +69,7 @@ final class SiteMediaService
     private function usageCount(string $uuid): int
     {
         return (int) $this->db->value('SELECT COUNT(*) FROM site_pages WHERE retired_at IS NULL AND banner_photo = ?', ['media:' . $uuid])
-            + (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE status <> 'ARCHIVE' AND body LIKE ?", ['%/site/media/' . $uuid . '%']);
+            + (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE status <> 'ARCHIVE' AND (body LIKE ? OR cover_photo = ?)", ['%/site/media/' . $uuid . '%', 'media:' . $uuid]);
     }
 
     /** @return array<string,mixed>|null */

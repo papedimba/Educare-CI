@@ -179,3 +179,7 @@ Migration `0039_site_media`, `SiteMediaService` (ré-encodage JPEG, stockage hor
 ### Phase 9 quater — Bandeau d'accueil fidèle à la maquette
 
 Photo pleine largeur sous un dégradé vert, trait orange sous « plein potentiel », vague orange avec la citation, bouton « Découvrir nos services », en-tête sur une seule ligne. **Écarts volontaires avec la maquette** : pas de pastilles de diaporama (une seule photo), pas d'icônes de réseaux sociaux (aucun compte fourni), menu éditable (CMS) au lieu du menu figé de la maquette, polices système (la maquette est une image).
+
+### Phase 9 quinquies — Accueil : sections rapprochées de la maquette
+
+Bande d'icônes à séparateurs, « À propos » (photo, texte, encadré mission), cartes de services (photo + bandeau vert), chiffres, actualités avec vignette et date (« 21 déc. 2026 »), bandeau orange d'appel à l'action. La galerie « Vie du centre » est supprimée : ses trois photos servent de couvertures d'actualités (migration `0040_site_news_cover`, `site_content.cover_photo` = clé de la bibliothèque ou `media:<uuid>`, choisie à la rédaction d'une actualité). Une image téléversée utilisée comme couverture ne peut pas être retirée.

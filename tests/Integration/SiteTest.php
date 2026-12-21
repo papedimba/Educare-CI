@@ -165,7 +165,7 @@ final class SiteTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;', $body);
         // Photos de l'accueil : fichiers statiques présents, texte alternatif renseigné, aucun style en ligne (CSP).
         preg_match_all('#<img[^>]+src="(/assets/img/site/[a-z-]+\.jpg)"[^>]*>#', $body, $imgs);
-        $this->assertCount(4, $imgs[1], 'façade, trois photos de la galerie');
+        $this->assertCount(1, $imgs[1], 'façade (la galerie « Vie du centre » est remplacée par les couvertures d\'actualités)');
         $this->assertStringContainsString('class="hero-photo" role="img" aria-label=', $body, 'photo d\'en-tête : fond CSS décrit pour les lecteurs d\'écran');
         $this->assertStringContainsString('/assets/img/site/accompagnement-individuel.jpg', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'));
         $this->assertFileExists(dirname(__DIR__, 2) . '/public/assets/img/site/accompagnement-individuel.jpg');

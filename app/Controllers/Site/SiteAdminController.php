@@ -50,14 +50,14 @@ final class SiteAdminController extends BaseController
     public function index(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/index', ['title' => 'Site public', 'items' => $this->s()->contents($a), 'pages' => $this->cms()->labels(), 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
+        return $this->view('site_admin/index', ['title' => 'Site public', 'items' => $this->s()->contents($a), 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(), 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
     }
 
     public function createContent(Request $r): Response
     {
         try {
             [$kind, $slug] = array_pad(explode(':', $r->str('kind'), 2), 2, '');
-            $uuid = $this->s()->create($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r);
+            $uuid = $this->s()->create($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'));
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin');
@@ -71,7 +71,7 @@ final class SiteAdminController extends BaseController
         $a = $this->actor($r);
         $c = $this->s()->content($a, $r->params['uuid']);
         return $this->view('site_admin/content', [
-            'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => $this->cms()->labels(),
+            'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(),
             'canEdit' => $a->can('site.edit') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] === $a->id,
             'canPublish' => $a->can('site.publish') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] !== $a->id,
             'canArchive' => $a->can('site.publish') && $c['status'] === 'PUBLIE', 'canVersion' => $a->can('site.edit') && $c['status'] !== 'BROUILLON',
@@ -80,7 +80,7 @@ final class SiteAdminController extends BaseController
 
     public function updateContent(Request $r): Response
     {
-        return $this->go(fn () => $this->s()->update($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r), 'Brouillon enregistré.', '/site-admin/contents/' . $r->params['uuid']);
+        return $this->go(fn () => $this->s()->update($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover')), 'Brouillon enregistré.', '/site-admin/contents/' . $r->params['uuid']);
     }
 
     public function newVersion(Request $r): Response

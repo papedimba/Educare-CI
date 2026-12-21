@@ -106,16 +106,50 @@ final class SiteService
         return array_map(static fn (array $r): string => (string) $r['slug'], $this->db->all("SELECT slug FROM site_content WHERE kind = 'PAGE' AND status = 'PUBLIE'"));
     }
 
+    private const NEWS_COVER = "SELECT c.slug, c.title, c.summary, c.body, c.cover_photo, c.published_at, m.alt_text AS media_alt FROM site_content c
+        LEFT JOIN site_media m ON CONCAT('media:', m.uuid) = c.cover_photo AND m.retired_at IS NULL WHERE c.kind = 'NEWS' AND c.status = 'PUBLIE'";
+
+    /** Adresse et texte alternatif de l'image de couverture (bibliothèque ou image téléversée), ou null. @param array<string,mixed> $row @return array<string,mixed> */
+    private function withCover(array $row): array
+    {
+        $key = (string) ($row['cover_photo'] ?? '');
+        $row['cover_src'] = null;
+        $row['cover_alt'] = '';
+        if (str_starts_with($key, 'media:') && (string) ($row['media_alt'] ?? '') !== '') {
+            [$row['cover_src'], $row['cover_alt']] = ['/site/media/' . substr($key, 6), (string) $row['media_alt']];
+        } elseif (isset(SiteCmsService::PHOTOS[$key])) {
+            [$row['cover_src'], $row['cover_alt']] = ['/assets/img/site/' . $key . '.jpg', SiteCmsService::PHOTOS[$key][1]];
+        }
+        return $row;
+    }
+
     /** @return list<array<string,mixed>> */
     public function liveNews(int $limit = 20): array
     {
-        return $this->db->all("SELECT slug, title, summary, published_at FROM site_content WHERE kind = 'NEWS' AND status = 'PUBLIE' ORDER BY published_at DESC LIMIT " . max(1, min(100, $limit)));
+        return array_map(fn (array $r): array => $this->withCover($r), $this->db->all(self::NEWS_COVER . ' ORDER BY c.published_at DESC LIMIT ' . max(1, min(100, $limit))));
     }
 
     /** @return array<string,mixed>|null */
     public function liveNewsItem(string $slug): ?array
     {
-        return $this->db->one("SELECT slug, title, summary, body, published_at FROM site_content WHERE kind = 'NEWS' AND status = 'PUBLIE' AND live_key = ?", [$slug]);
+        $r = $this->db->one(self::NEWS_COVER . ' AND c.live_key = ?', [$slug]);
+        return $r === null ? null : $this->withCover($r);
+    }
+
+    private function validateCover(string $kind, string $cover): ?string
+    {
+        $cover = trim($cover);
+        if ($kind !== 'NEWS' || $cover === '') {
+            return null;
+        }
+        if (str_starts_with($cover, 'media:')) {
+            if ($this->db->one('SELECT id FROM site_media WHERE uuid = ? AND retired_at IS NULL', [substr($cover, 6)]) === null) {
+                throw new ValidationException(['cover' => 'Image de couverture inconnue ou retirée.']);
+            }
+        } elseif (!isset(SiteCmsService::PHOTOS[$cover])) {
+            throw new ValidationException(['cover' => 'Image de couverture inconnue.']);
+        }
+        return $cover;
     }
 
     /** @return list<array<string,mixed>> */
@@ -188,7 +222,7 @@ final class SiteService
     }
 
     /** Nouveau brouillon (page fixe ou actualité). @return string uuid */
-    public function create(Actor $actor, string $kind, string $slug, string $title, string $summary, string $body, Request $request): string
+    public function create(Actor $actor, string $kind, string $slug, string $title, string $summary, string $body, Request $request, string $cover = ''): string
     {
         $this->need($actor, 'site.edit');
         if ($kind === 'PAGE') {
@@ -202,17 +236,18 @@ final class SiteService
             throw new ValidationException(['kind' => 'Type invalide.']);
         }
         [$title, $summary, $body] = $this->validate($kind, $title, $summary, $body);
+        $coverKey = $this->validateCover($kind, $cover);
         if ($kind === 'NEWS') {
             $slug = self::slugify($title) . '-' . bin2hex(random_bytes(3));
         }
         $uuid = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
-        $this->db->insert('site_content', ['uuid' => $uuid, 'kind' => $kind, 'slug' => $slug, 'title' => $title, 'summary' => $summary === '' ? null : $summary, 'body' => $body, 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->db->insert('site_content', ['uuid' => $uuid, 'kind' => $kind, 'slug' => $slug, 'title' => $title, 'summary' => $summary === '' ? null : $summary, 'cover_photo' => $coverKey, 'body' => $body, 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
         $this->audit->log('site.content_created', $actor->id, 'site_content', $uuid, null, ['kind' => $kind, 'slug' => $slug], null, $request);
         return $uuid;
     }
 
-    public function update(Actor $actor, string $uuid, string $title, string $summary, string $body, Request $request): void
+    public function update(Actor $actor, string $uuid, string $title, string $summary, string $body, Request $request, string $cover = ''): void
     {
         $this->need($actor, 'site.edit');
         $c = $this->content($actor, $uuid);
@@ -223,7 +258,8 @@ final class SiteService
             throw HttpException::forbidden(); // le brouillon appartient à son auteur
         }
         [$title, $summary, $body] = $this->validate((string) $c['kind'], $title, $summary, $body);
-        $this->db->update('site_content', ['title' => $title, 'summary' => $summary === '' ? null : $summary, 'body' => $body, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $c['id']]);
+        $coverKey = $this->validateCover((string) $c['kind'], $cover);
+        $this->db->update('site_content', ['title' => $title, 'summary' => $summary === '' ? null : $summary, 'cover_photo' => $coverKey, 'body' => $body, 'updated_at' => gmdate('Y-m-d H:i:s')], ['id' => $c['id']]);
         $this->audit->log('site.content_updated', $actor->id, 'site_content', $uuid, null, null, null, $request);
     }
 
@@ -244,7 +280,7 @@ final class SiteService
         $new = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
         $slug = $c['kind'] === 'NEWS' ? self::slugify((string) $c['title']) . '-' . bin2hex(random_bytes(3)) : $c['slug'];
-        $this->db->insert('site_content', ['uuid' => $new, 'kind' => $c['kind'], 'slug' => $slug, 'title' => $c['title'], 'summary' => $c['summary'], 'body' => $c['body'], 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+        $this->db->insert('site_content', ['uuid' => $new, 'kind' => $c['kind'], 'slug' => $slug, 'title' => $c['title'], 'summary' => $c['summary'], 'cover_photo' => $c['cover_photo'], 'body' => $c['body'], 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
         $this->audit->log('site.content_new_version', $actor->id, 'site_content', $new, null, ['from' => $uuid], null, $request);
         return $new;
     }

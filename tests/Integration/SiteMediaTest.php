@@ -231,4 +231,31 @@ final class SiteMediaTest extends TestCase
         // la liste des pages propose les images téléversées
         $this->assertStringContainsString('Images téléversées', $dg->get('/site-admin/pages')->body);
     }
+
+    public function testNewsCoverUsesLibraryOrUploadedImage(): void
+    {
+        $a = $this->actor($this->assist);
+        $dg = $this->actor($this->dg);
+        $uuid = $this->upload();
+        $n1 = $this->site->create($a, 'NEWS', '', 'Lancement de la formation', 'Résumé de la première actualité.', 'Texte de la première actualité.', $this->req, 'formation-aesh');
+        $n2 = $this->site->create($a, 'NEWS', '', 'Visite de la façade', 'Résumé de la seconde actualité.', 'Texte de la seconde actualité.', $this->req, "media:$uuid");
+        $this->fails(fn () => $this->site->create($a, 'NEWS', '', 'Image inconnue', 'Résumé.', 'Texte de l\'actualité.', $this->req, 'photo-inconnue'));
+        $this->fails(fn () => $this->site->create($a, 'NEWS', '', 'Image retirée', 'Résumé.', 'Texte de l\'actualité.', $this->req, 'media:00000000-0000-4000-8000-000000000000'));
+        $this->site->publish($dg, $n1, true, $this->req);
+        $this->site->publish($dg, $n2, true, $this->req);
+        $this->site->saveSettings($dg, true, 12, [], $this->req);
+        $home = $this->client()->get('/site')->body;
+        $this->assertStringContainsString('src="/assets/img/site/formation-aesh.jpg"', $home);
+        $this->assertStringContainsString("src=\"/site/media/$uuid\"", $home);
+        $this->assertStringContainsString('class="news-card"', $home);
+        // l'image utilisée comme couverture ne se retire pas ; couverture conservée dans une nouvelle version
+        $this->fails(fn () => $this->media->retire($dg, $uuid, $this->req));
+        $slug = (string) $this->db->value('SELECT slug FROM site_content WHERE uuid = ?', [$n2]);
+        $v = $this->site->newVersion($a, $n2, $this->req);
+        $this->assertSame("media:$uuid", $this->db->value('SELECT cover_photo FROM site_content WHERE uuid = ?', [$v]));
+        $this->assertStringContainsString("/site/media/$uuid", $this->client()->get("/site/actualites/$slug")->body);
+        // une page (non actualité) n'a pas de couverture
+        $p = $this->site->create($a, 'PAGE', 'presentation', 'Présentation', '', 'Texte de présentation.', $this->req, 'batiment');
+        $this->assertNull($this->db->value('SELECT cover_photo FROM site_content WHERE uuid = ?', [$p]));
+    }
 }
