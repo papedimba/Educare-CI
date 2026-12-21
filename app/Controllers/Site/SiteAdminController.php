@@ -8,6 +8,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Exceptions\ValidationException;
 use App\Services\Site\PublicRequestService;
+use App\Services\Site\SiteCmsService;
 use App\Services\Site\SiteService;
 
 /** Gestion du site public par le personnel : contenus, demandes reçues, réglages. */
@@ -16,6 +17,11 @@ final class SiteAdminController extends BaseController
     private function s(): SiteService
     {
         return $this->c->get(SiteService::class);
+    }
+
+    private function cms(): SiteCmsService
+    {
+        return $this->c->get(SiteCmsService::class);
     }
 
     private function q(): PublicRequestService
@@ -37,7 +43,7 @@ final class SiteAdminController extends BaseController
     public function index(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/index', ['title' => 'Site public', 'items' => $this->s()->contents($a), 'pages' => SiteService::PAGES, 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
+        return $this->view('site_admin/index', ['title' => 'Site public', 'items' => $this->s()->contents($a), 'pages' => $this->cms()->labels(), 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
     }
 
     public function createContent(Request $r): Response
@@ -58,7 +64,7 @@ final class SiteAdminController extends BaseController
         $a = $this->actor($r);
         $c = $this->s()->content($a, $r->params['uuid']);
         return $this->view('site_admin/content', [
-            'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => SiteService::PAGES,
+            'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => $this->cms()->labels(),
             'canEdit' => $a->can('site.edit') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] === $a->id,
             'canPublish' => $a->can('site.publish') && $c['status'] === 'BROUILLON' && (int) $c['created_by'] !== $a->id,
             'canArchive' => $a->can('site.publish') && $c['status'] === 'PUBLIE', 'canVersion' => $a->can('site.edit') && $c['status'] !== 'BROUILLON',
@@ -90,6 +96,78 @@ final class SiteAdminController extends BaseController
     public function archive(Request $r): Response
     {
         return $this->go(fn () => $this->s()->archive($this->actor($r), $r->params['uuid'], $r), 'Contenu archivé (retiré du site).', '/site-admin/contents/' . $r->params['uuid']);
+    }
+
+    // ---------- CMS : pages libres et menu ----------
+
+    public function pages(Request $r): Response
+    {
+        $a = $this->actor($r);
+        return $this->view('site_admin/pages', ['title' => 'Pages du site', 'rows' => $this->cms()->pages($a), 'photos' => SiteCmsService::PHOTOS, 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+    }
+
+    public function createPage(Request $r): Response
+    {
+        try {
+            $uuid = $this->cms()->createPage($this->actor($r), $r->str('label'), $r->str('slug'), $r->str('photo'), $r->str('intro'), $r->str('menu') === '1', $r);
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+            return $this->redirect('/site-admin/pages');
+        }
+        $this->flash('success', 'Page créée. Rédigez maintenant son texte : « Nouveau brouillon » dans la liste des contenus.');
+        return $this->redirect("/site-admin/pages/$uuid");
+    }
+
+    public function showPage(Request $r): Response
+    {
+        $a = $this->actor($r);
+        return $this->view('site_admin/page', ['title' => 'Page du site', 'p' => $this->cms()->page($a, $r->params['uuid']), 'photos' => SiteCmsService::PHOTOS, 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+    }
+
+    public function updatePage(Request $r): Response
+    {
+        $to = '/site-admin/pages/' . $r->params['uuid'];
+        return $this->go(fn () => $this->cms()->updatePage($this->actor($r), $r->params['uuid'], $r->str('label'), $r->str('photo'), $r->str('intro'), $r), 'Page enregistrée.', $to);
+    }
+
+    public function retirePage(Request $r): Response
+    {
+        try {
+            $this->cms()->retirePage($this->actor($r), $r->params['uuid'], $r);
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+            return $this->redirect('/site-admin/pages/' . $r->params['uuid']);
+        }
+        $this->flash('success', 'Page retirée du site et du menu.');
+        return $this->redirect('/site-admin/pages');
+    }
+
+    public function menu(Request $r): Response
+    {
+        $a = $this->actor($r);
+        return $this->view('site_admin/menu', ['title' => 'Menu du site', 'tree' => $this->cms()->menuTree($a), 'groups' => $this->cms()->groups($a), 'pages' => $this->cms()->labels(), 'system' => SiteCmsService::SYSTEM_ITEMS]);
+    }
+
+    public function addMenuItem(Request $r): Response
+    {
+        $kind = $r->str('kind');
+        $target = $kind === 'PAGE' ? $r->str('page') : ($kind === 'SYSTEM' ? $r->str('system') : '');
+        return $this->go(fn () => $this->cms()->addItem($this->actor($r), $kind, $target, $r->str('label'), $r->str('parent'), $r), 'Entrée ajoutée au menu.', '/site-admin/menu');
+    }
+
+    public function updateMenuItem(Request $r): Response
+    {
+        return $this->go(fn () => $this->cms()->updateItem($this->actor($r), $r->params['uuid'], $r->str('label'), $r->str('visible') === '1', $r->str('parent'), $r), 'Entrée enregistrée.', '/site-admin/menu');
+    }
+
+    public function moveMenuItem(Request $r): Response
+    {
+        return $this->go(fn () => $this->cms()->moveItem($this->actor($r), $r->params['uuid'], $r->str('direction'), $r), 'Ordre modifié.', '/site-admin/menu');
+    }
+
+    public function deleteMenuItem(Request $r): Response
+    {
+        return $this->go(fn () => $this->cms()->deleteItem($this->actor($r), $r->params['uuid'], $r), 'Entrée supprimée du menu.', '/site-admin/menu');
     }
 
     public function requests(Request $r): Response

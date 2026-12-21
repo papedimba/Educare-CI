@@ -164,3 +164,62 @@ function fr_month(?string $utc): string
     $d = (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone(\App\Core\Time::ZONE));
     return $months[(int) $d->format('n')] . ' ' . $d->format('Y');
 }
+
+/**
+ * Texte du site public → HTML. Aucun HTML n'est accepté : tout est échappé ; seuls quelques repères simples sont reconnus.
+ * « ## Titre » et « ### Sous-titre » (intertitres), « - élément » (liste), « 1. élément » (liste numérotée), ligne vide (nouveau paragraphe),
+ * « [texte](/site/pages/adresse) » (lien interne uniquement : jamais d'adresse extérieure).
+ */
+function rich_text(string $text): string
+{
+    $inline = static function (string $s): string {
+        $out = '';
+        $pos = 0;
+        if (preg_match_all('/\[([^\]\n]{1,100})\]\((\/site(?:\/[a-z0-9_-]{1,60}){0,4})\)/', $s, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($m as $x) {
+                $out .= e(substr($s, $pos, $x[0][1] - $pos)) . '<a href="' . e($x[2][0]) . '">' . e($x[1][0]) . '</a>';
+                $pos = $x[0][1] + strlen($x[0][0]);
+            }
+        }
+        return $out . e(substr($s, $pos));
+    };
+    $html = '';
+    $para = [];
+    $items = [];
+    $kind = '';
+    $flush = static function () use (&$html, &$para, &$items, &$kind, $inline): void {
+        if ($para !== []) {
+            $html .= '<p>' . implode('<br>', array_map($inline, $para)) . '</p>';
+        }
+        if ($items !== []) {
+            $tag = $kind === 'ol' ? 'ol' : 'ul';
+            $html .= "<$tag>" . implode('', array_map(static fn (string $i): string => '<li>' . $inline($i) . '</li>', $items)) . "</$tag>";
+        }
+        $para = [];
+        $items = [];
+        $kind = '';
+    };
+    foreach (explode("\n", str_replace("\r\n", "\n", $text)) as $raw) {
+        $line = rtrim($raw);
+        if ($line === '') {
+            $flush();
+        } elseif (preg_match('/^(#{2,3}) (.+)$/', $line, $h) === 1) {
+            $flush();
+            $html .= $h[1] === '##' ? '<h2 class="h4 fw-bold">' . $inline($h[2]) . '</h2>' : '<h3 class="h5 fw-semibold">' . $inline($h[2]) . '</h3>';
+        } elseif (preg_match('/^- (.+)$/', $line, $li) === 1 || preg_match('/^\d+\. (.+)$/', $line, $li) === 1) {
+            $want = str_starts_with($line, '- ') ? 'ul' : 'ol';
+            if ($kind !== $want) {
+                $flush();
+                $kind = $want;
+            }
+            $items[] = $li[1];
+        } else {
+            if ($items !== []) {
+                $flush();
+            }
+            $para[] = $line;
+        }
+    }
+    $flush();
+    return '<div class="rich-text">' . $html . '</div>';
+}

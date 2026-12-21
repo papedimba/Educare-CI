@@ -23,11 +23,18 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
     <a class="site-brand" href="/site"><img src="/assets/img/logo.jpg" alt="" width="56" height="55"><span><strong>CESPSY</strong><small>Cellule d'Éducation et de Suivi Psychologique</small></span></a>
     <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Menu"><?= icon('menu', 20) ?></button>
     <nav class="collapse d-lg-flex align-items-center gap-lg-1 site-nav" id="siteNav" aria-label="Navigation du site">
-      <a class="nav-link<?= $act('/site', true) ?>" href="/site">Accueil</a>
-      <?php foreach ($pages as $slug => $label): if ($slug !== 'accueil' && $slug !== 'contact' && in_array($slug, $liveSlugs, true)): ?><a class="nav-link<?= $act('/site/pages/' . $slug) ?>" href="/site/pages/<?= e($slug) ?>"><?= e($label) ?></a><?php endif; endforeach; ?>
-      <a class="nav-link<?= $act('/site/actualites') ?>" href="/site/actualites">Actualités</a>
-      <?php if ($antennes !== []): ?><a class="nav-link<?= $act('/site/antennes') ?>" href="/site/antennes">Antennes</a><?php endif; ?>
-      <a class="nav-link<?= $act('/site/formulaires/contact') ?>" href="/site/formulaires/contact">Contact</a>
+      <?php foreach ($menu as $m): ?>
+        <?php if ($m['children'] === []): ?>
+      <a class="nav-link<?= $act($m['url'], $m['url'] === '/site') ?>" href="<?= e($m['url']) ?>"><?= e($m['label']) ?></a>
+        <?php else: $open = false; foreach ($m['children'] as $c) { $open = $open || $act($c['url']) !== ''; } ?>
+      <div class="dropdown">
+        <a class="nav-link dropdown-toggle<?= $open ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><?= e($m['label']) ?></a>
+        <ul class="dropdown-menu">
+          <?php foreach ($m['children'] as $c): ?><li><a class="dropdown-item<?= $act($c['url']) ?>" href="<?= e($c['url']) ?>"><?= e($c['label']) ?></a></li><?php endforeach; ?>
+        </ul>
+      </div>
+        <?php endif; ?>
+      <?php endforeach; ?>
       <a class="btn btn-primary btn-pill ms-lg-2 mt-2 mt-lg-0" href="/login"><?= icon('user', 16) ?> Espace Application</a>
     </nav>
   </div>

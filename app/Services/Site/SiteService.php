@@ -12,17 +12,11 @@ use App\Services\Actor;
 use App\Services\AuditLogger;
 
 /**
- * Contenus du site public : pages fixes et actualités. Texte brut uniquement (aucun HTML, aucune image) ; une version publiée
+ * Contenus du site public : pages (socle et pages libres, voir SiteCmsService) et actualités. Texte brut uniquement (aucun HTML, aucune image téléversée) ; une version publiée
  * l'est par une personne différente de son auteur ; une seule version publiée par page. Désactivé par défaut (`site.enabled`).
  */
 final class SiteService
 {
-    /** Pages du site (slug => libellé). Leur contenu est vide tant qu'une version n'est pas publiée. */
-    public const PAGES = [
-        'accueil' => 'Accueil', 'presentation' => 'Présentation', 'programmes' => 'Programmes et services',
-        'admission' => 'Admission et préinscription', 'contact' => 'Contact',
-    ];
-
     public function __construct(private readonly Database $db, private readonly AuditLogger $audit)
     {
     }
@@ -182,7 +176,7 @@ final class SiteService
     {
         $this->need($actor, 'site.edit');
         if ($kind === 'PAGE') {
-            if (!isset(self::PAGES[$slug])) {
+            if ($this->db->one('SELECT id FROM site_pages WHERE slug = ? AND retired_at IS NULL', [$slug]) === null) {
                 throw new ValidationException(['slug' => 'Page inconnue.']);
             }
             if ($this->db->one("SELECT id FROM site_content WHERE kind = 'PAGE' AND slug = ? AND status = 'BROUILLON'", [$slug]) !== null) {
@@ -224,6 +218,9 @@ final class SiteService
         $c = $this->content($actor, $uuid);
         if ($c['status'] === 'BROUILLON') {
             throw new ValidationException(['status' => 'Déjà un brouillon.']);
+        }
+        if ($c['kind'] === 'PAGE' && $this->db->one('SELECT id FROM site_pages WHERE slug = ? AND retired_at IS NULL', [$c['slug']]) === null) {
+            throw new ValidationException(['slug' => 'Cette page a été retirée du site.']);
         }
         if ($c['kind'] === 'PAGE' && $this->db->one("SELECT id FROM site_content WHERE kind = 'PAGE' AND slug = ? AND status = 'BROUILLON'", [$c['slug']]) !== null) {
             throw new ValidationException(['slug' => 'Un brouillon existe déjà pour cette page.']);

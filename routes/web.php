@@ -349,6 +349,17 @@ return static function (Router $r): void {
     $r->post('/site-admin/contents/{uuid}/version', [SiteAdminController::class, 'newVersion'], ['auth', 'perm:site.edit']);
     $r->post('/site-admin/contents/{uuid}/publish', [SiteAdminController::class, 'publish'], ['auth', 'perm:site.publish']);
     $r->post('/site-admin/contents/{uuid}/archive', [SiteAdminController::class, 'archive'], ['auth', 'perm:site.publish']);
+    // CMS : pages libres (rédacteurs) et menu (site.manage)
+    $r->get('/site-admin/pages', [SiteAdminController::class, 'pages'], $sa);
+    $r->post('/site-admin/pages', [SiteAdminController::class, 'createPage'], ['auth', 'perm:site.edit']);
+    $r->get('/site-admin/pages/{uuid}', [SiteAdminController::class, 'showPage'], $sa);
+    $r->post('/site-admin/pages/{uuid}', [SiteAdminController::class, 'updatePage'], ['auth', 'perm:site.edit']);
+    $r->post('/site-admin/pages/{uuid}/retire', [SiteAdminController::class, 'retirePage'], ['auth', 'perm:site.manage']);
+    $r->get('/site-admin/menu', [SiteAdminController::class, 'menu'], ['auth', 'perm:site.manage']);
+    $r->post('/site-admin/menu', [SiteAdminController::class, 'addMenuItem'], ['auth', 'perm:site.manage']);
+    $r->post('/site-admin/menu/{uuid}', [SiteAdminController::class, 'updateMenuItem'], ['auth', 'perm:site.manage']);
+    $r->post('/site-admin/menu/{uuid}/move', [SiteAdminController::class, 'moveMenuItem'], ['auth', 'perm:site.manage']);
+    $r->post('/site-admin/menu/{uuid}/delete', [SiteAdminController::class, 'deleteMenuItem'], ['auth', 'perm:site.manage']);
     $r->get('/site-admin/requests', [SiteAdminController::class, 'requests'], ['auth', 'perm:site.requests']);
     $r->get('/site-admin/requests/{uuid}', [SiteAdminController::class, 'showRequest'], ['auth', 'perm:site.requests']);
     $r->post('/site-admin/requests/{uuid}/status', [SiteAdminController::class, 'handleRequest'], ['auth', 'perm:site.requests']);

@@ -34,7 +34,7 @@ $id = require __DIR__ . '/_identity.php';
       <h2 class="h3 fw-bold">À propos du <span class="text-orange-dark">CESPSY</span></h2>
       <?php if ($doc): ?>
         <h3 class="h6 text-muted"><?= e($doc['title']) ?></h3>
-        <div class="pre-wrap"><?= e($doc['body']) ?></div>
+        <?= rich_text((string) $doc['body']) ?>
       <?php else: ?>
         <p>Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.</p>
       <?php endif; ?>

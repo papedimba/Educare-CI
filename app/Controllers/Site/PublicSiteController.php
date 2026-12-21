@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Exceptions\HttpException;
 use App\Exceptions\ValidationException;
 use App\Services\Site\PublicRequestService;
+use App\Services\Site\SiteCmsService;
 use App\Services\Site\SiteService;
 
 /** Site public (anonyme). Lecture seule hormis les formulaires ; désactivé tant que `site.enabled` ≠ 1 (404). */
@@ -26,7 +27,9 @@ final class PublicSiteController extends BaseController
     private function page(string $template, string $title, array $data = [], int $status = 200): Response
     {
         $s = $this->site();
-        return $this->view($template, $data + ['title' => $title, 'pages' => SiteService::PAGES, 'liveSlugs' => $s->liveSlugs(), 'antennes' => $s->publicAntennes()], $status, 'layout_public');
+        $antennes = $s->publicAntennes();
+        $menu = $this->c->get(SiteCmsService::class)->publicMenu($s->liveSlugs(), $antennes !== []);
+        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes], $status, 'layout_public');
     }
 
     public function home(Request $r): Response
@@ -38,14 +41,15 @@ final class PublicSiteController extends BaseController
     public function show(Request $r): Response
     {
         $slug = $r->params['item'];
-        if (!isset(SiteService::PAGES[$slug]) || $slug === 'accueil') {
+        $info = $this->c->get(SiteCmsService::class)->pageInfo($slug);
+        if ($info === null || $slug === 'accueil') {
             throw HttpException::notFound();
         }
         $c = $this->site()->livePage($slug);
         if ($c === null) {
             throw HttpException::notFound();
         }
-        return $this->page('site/page', (string) $c['title'], ['doc' => $c]);
+        return $this->page('site/page', (string) $c['title'], ['doc' => $c, 'pageInfo' => $info]);
     }
 
     public function news(Request $r): Response

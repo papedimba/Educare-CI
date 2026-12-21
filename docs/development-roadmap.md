@@ -158,4 +158,12 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 
 ### Phase 8 quinquies — Photos sur toutes les pages publiques
 
+
 - Bandeau commun `resources/views/site/_banner.php` (titre, phrase d'introduction, photo) sur les pages intérieures : présentation, programmes, admission, contact, actualités (liste et détail), antennes, trois formulaires, page « Merci ». Photos et textes d'accessibilité par page dans `_identity.php` (`banners`). Photos recadrées pour retirer les textes déformés. Aucune donnée d'enfant ajoutée.
+
+### Phase 9 — CMS du site public
+
+- Migration `0037_site_cms` : `site_pages` et `site_menu_items` (le menu précédemment codé en dur devient données).
+- `SiteCmsService` : création/retrait de pages libres, bibliothèque de photos fixe, menu éditable (rubriques déroulantes à un niveau, ordre, masquage), journalisation complète. `rich_text()` : mise en forme sobre, tout échappé, liens internes seulement.
+- Écrans `/site-admin/pages` et `/site-admin/menu`. Publication toujours à quatre yeux (inchangé).
+- Tests : `SiteCmsTest` (12 tests). Différé : téléversement d'images, liens externes, sous-rubriques, modèles de page.

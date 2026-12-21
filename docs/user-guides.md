@@ -86,6 +86,8 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 
 ## Site public
 - **Rédacteur** (assistant de direction, direction d'antenne) : menu *Site public* → *Nouveau brouillon* (page ou actualité, texte brut). Seul l'auteur modifie son brouillon.
+- **Créer une page** (droit de rédaction) : *Site public* → *Pages* → titre, photo de bandeau, phrase d'introduction. Rédigez ensuite le texte comme brouillon pour cette page ; une autre personne le publie. Mise en forme : `## Titre`, `### Sous-titre`, `- liste`, `1. liste numérotée`, ligne vide = paragraphe, `[texte](/site/pages/adresse)` pour un lien interne. Aucun lien externe ni image dans le texte.
+- **Menu** (direction générale, droit *gérer le site*) : *Site public* → *Menu* : ajouter une page ou une destination, créer une rubrique déroulante, monter/descendre, masquer, supprimer. Une page non publiée n'apparaît pas dans le menu public.
 - **Publicateur** (direction générale) : ouvre le brouillon d'un autre, coche *aucune donnée d'enfant*, *Publier*. *Retirer du site* l'archive ; *Créer une nouvelle version* pour modifier un contenu publié.
 - **Direction générale** : *Réglages* — mettre le site en ligne (au moins une page publiée), choisir les antennes affichées, durée de conservation des demandes.
 - **Traitement des demandes** : *Demandes reçues* — ouvrir, recontacter la famille, passer en *En cours*, *Traitée* ou *Rejetée*. Aucun dossier enfant n'est créé automatiquement.

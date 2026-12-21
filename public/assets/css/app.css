@@ -179,6 +179,12 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 /* Divers conservés */
 .search-narrow { max-width: 18rem; }
 .child-photo { object-fit: cover; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text h2, .rich-text h3 { color: var(--ec-green-deep); margin-top: 1.4rem; }
+.rich-text h2:first-child { margin-top: 0; }
+.site-nav .dropdown-toggle { cursor: pointer; }
+.site-nav .dropdown-item.active, .site-nav .dropdown-item:active { background: var(--ec-green); color: #fff; }
 .pre-wrap { white-space: pre-wrap; }
 .cert-card { max-width: 720px; }
 @media print { .no-print { display: none !important; } body { background: #fff; } .app-content { padding: 0; } }

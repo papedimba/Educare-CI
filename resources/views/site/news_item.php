@@ -3,5 +3,5 @@
 <div class="container py-4">
 <p><a href="/site/actualites" class="small">← Actualités</a></p>
 <div class="small text-muted mb-3"><?= e(substr((string) $item['published_at'], 0, 10)) ?></div>
-<div class="pre-wrap"><?= e($item['body']) ?></div>
+<?= rich_text((string) $item['body']) ?>
 </div>
