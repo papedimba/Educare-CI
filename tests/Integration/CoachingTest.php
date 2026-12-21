@@ -275,7 +275,11 @@ final class CoachingTest extends TestCase
         $this->client()->loginAs($this->parent)->post("$url/$paid/register", []);
         $this->assertStringContainsString('visio.exemple.test', $this->client()->loginAs($this->parent)->get($url)->body);
         $this->assertStringNotContainsString('visio.exemple.test', $this->client()->loginAs($this->parent2)->get('/portal/children/' . $this->child2['uuid'] . '/coaching')->body, 'autre famille');
-        $this->assertStringContainsString('visio.exemple.test', $this->client()->loginAs($this->dirA)->get("/coaching/workshops/$paid")->body);
+        $wk = $this->client()->loginAs($this->dirA)->get("/coaching/workshops/$paid")->body;
+        $this->assertStringContainsString('visio.exemple.test', $wk);
+        foreach (['print-head', 'print-signatures', 'data-print'] as $n) {
+            $this->assertStringContainsString($n, $wk, $n);
+        }
     }
 
     public function testBillingOfPaidWorkshop(): void

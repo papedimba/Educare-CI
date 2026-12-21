@@ -105,6 +105,10 @@ final class LeisureTest extends TestCase
         $this->assertCount(1, $this->svc->events($this->actor($this->teacher)));
         $this->assertCount(2, $this->svc->events($this->actor($this->dirA)));
         $this->assertSame(200, $this->client()->loginAs($this->teacher)->get("/leisure/events/$e")->status);
+        $lv = $this->client()->loginAs($this->dirA)->get("/leisure/events/$e")->body;
+        foreach (['print-head', 'print-signatures', 'data-print'] as $n) {
+            $this->assertStringContainsString($n, $lv, $n);
+        }
         $this->assertSame(404, $this->client()->loginAs($this->teacher)->get("/leisure/events/$e2")->status);
         $this->assertSame(404, $this->client()->loginAs($this->other)->get("/leisure/events/$e")->status);
         $this->assertSame(404, $this->client()->loginAs($this->dirB)->get("/leisure/events/$e")->status, 'autre antenne');

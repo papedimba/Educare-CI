@@ -93,6 +93,9 @@ final class SchoolTest extends TestCase
         $this->assertSame(302, $c->post("/school/groups/$u2/slots", ['staff' => '', 'room' => ''] + $slot)->status);
         $this->assertSame(422, $c->post("$u/slots", ['weekday' => '9'] + $slot)->status);
         $this->assertSame(422, $c->post("$u/slots", ['start_time' => '10:00', 'end_time' => '09:00', 'subject' => 'Y'] + $slot)->status);
+        $gp = $this->as($this->teacher)->get($u)->body;
+        $this->assertStringContainsString('print-head', $gp);
+        $this->assertStringContainsString('data-print', $gp);
         // droits : l'enseignant voit son planning mais ne le modifie pas ; autre antenne / classe non affectée = 404
         $this->assertSame(200, $this->as($this->teacher)->get($u)->status);
         $this->assertSame(403, $this->as($this->teacher)->post("$u/slots", ['weekday' => '3'] + $slot)->status);
