@@ -443,3 +443,11 @@ a.soc:hover { filter: brightness(1.12); }
   .cta-band .icon:first-child { width: 2.4rem; height: 2.4rem; }
   .cta-chevron { display: grid; flex: 0 0 auto; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: #fff; color: var(--ec-green-dark); }
 }
+
+/* Chiffres du bandeau : pas de chevauchement sur mobile */
+.figures .icon { flex: 0 0 auto; }
+.figures .d-flex > div { min-width: 0; }
+@media (max-width: 767.98px) {
+  .figures .num { white-space: normal; font-size: 1.15rem; overflow-wrap: anywhere; }
+  .figures .icon { width: 1.9rem; height: 1.9rem; }
+}
