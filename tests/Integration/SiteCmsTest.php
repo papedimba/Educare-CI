@@ -73,6 +73,23 @@ final class SiteCmsTest extends TestCase
         return array_map(static fn (array $r): string => $r['kind'] . ':' . ($r['target'] ?? $r['label']), $this->db->all('SELECT kind, target, label FROM site_menu_items ORDER BY parent_id IS NOT NULL, position, id'));
     }
 
+    public function testFooterLinksToLegalPagesOnlyOnceTheyArePublished(): void
+    {
+        $this->livePage('Tarifs 2026');
+        $this->enable();
+        $c = $this->client();
+        $before = $c->get('/site')->body;
+        $this->assertStringNotContainsString('footer-legal', $before);
+        $this->assertSame('mentions-legales', $this->livePage('Mentions légales', '', 'Éditeur : à compléter.'));
+        $this->assertSame('politique-de-confidentialite', $this->livePage('Politique de confidentialité', '', 'Données collectées : à compléter.'));
+        foreach (['/site', '/site/actualites', '/site/formulaires/contact'] as $path) {
+            $body = $c->get($path)->body;
+            $this->assertStringContainsString('<a href="/site/pages/mentions-legales">Mentions légales</a>', $body, $path);
+            $this->assertStringContainsString('<a href="/site/pages/politique-de-confidentialite">Politique de confidentialité</a>', $body, $path);
+        }
+        $this->assertSame(200, $c->get('/site/pages/mentions-legales')->status);
+    }
+
     public function testMigrationSeedsTheExistingSiteStructure(): void
     {
         $this->assertSame(['accueil', 'admission', 'contact', 'presentation', 'programmes'], array_column($this->db->all('SELECT slug FROM site_pages WHERE is_system = 1 ORDER BY slug'), 'slug'));

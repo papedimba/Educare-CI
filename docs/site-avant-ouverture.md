@@ -35,7 +35,7 @@ Les formulaires collectent des données personnelles (nom, téléphone, e-mail, 
 - **Mentions légales** : éditeur, directeur de la publication, hébergeur (Likuid : raison sociale et adresse exactes), contact.
 - **Politique de confidentialité** : données collectées, finalité, durée, droits d'accès/rectification/suppression, contact du responsable de la protection des données (point 6 du go/no-go).
 - Texte de la case de consentement des formulaires : à valider (il figure dans `resources/views/site/form*.php`).
-Je peux ajouter un lien automatique dans le pied de page vers ces deux pages dès qu'elles existent : à demander.
+**Liens du pied de page : en place.** Ils apparaissent automatiquement dès que les pages sont publiées avec ces titres exacts (adresses `mentions-legales` et `politique-de-confidentialite`) ; sinon aucun lien n'est affiché.
 
 ## D. Photos (go/no-go 18 bis)
 12 photos fournies, dans `public/assets/img/site/`, déclarées libres de droits. Avant l'ouverture, **confirmer par écrit** :

@@ -57,6 +57,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
         <ul class="list-unstyled small mb-0"><li><?= e($id['address']) ?></li><li><?= e($id['phone']) ?></li><li><?= e($id['email']) ?></li></ul></div>
     </div>
     <div class="d-md-none mt-3"><?php require __DIR__ . '/site/_social.php'; ?></div>
+    <?php if (!empty($legal)): ?><ul class="list-inline small mt-3 mb-0 footer-legal"><?php foreach ($legal as $href => $label): ?><li class="list-inline-item"><a href="<?= e($href) ?>"><?= e($label) ?></a></li><?php endforeach; ?></ul><?php endif; ?>
     <p class="small mt-3 mb-0 text-white-50">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
   </div>
 </footer>
