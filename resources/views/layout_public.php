@@ -60,6 +60,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
     <p class="small mt-3 mb-0 text-white-50">Les informations transmises par ces formulaires sont lues par le personnel habilité, ne servent qu'à vous recontacter et sont supprimées après la durée de conservation de l'établissement.</p>
   </div>
 </footer>
+<button type="button" class="to-top" data-to-top hidden aria-label="Retour en haut de la page"><?= icon('arrow-up', 22) ?></button>
 <?php require __DIR__ . '/site/_tabbar.php'; ?>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/app.js"></script>

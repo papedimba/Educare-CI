@@ -485,3 +485,10 @@ a.soc:hover { filter: brightness(1.12); }
 
 /* Images dans le texte : jamais plus hautes qu'un écran, quel que soit leur format */
 .rich-figure img { max-height: min(32rem, 75vh); width: auto; max-width: 100%; object-fit: contain; }
+
+/* Bouton « Retour en haut » du site public */
+.to-top { position: fixed; right: 1rem; bottom: 1.2rem; z-index: 1020; width: 2.9rem; height: 2.9rem; border: 2px solid #fff; border-radius: 50%; display: grid; place-items: center; background: var(--ec-green); color: #fff; box-shadow: 0 4px 14px rgba(15, 74, 33, .35); cursor: pointer; }
+.to-top[hidden] { display: none; }
+.to-top:hover, .to-top:focus-visible { background: var(--ec-green-dark); }
+@media (max-width: 991.98px) { .to-top { bottom: 5.4rem; } }
+@media print { .to-top { display: none; } }

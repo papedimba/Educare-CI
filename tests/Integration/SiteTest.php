@@ -173,6 +173,7 @@ final class SiteTest extends TestCase
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $imgs[1][$i]);
             $this->assertMatchesRegularExpression('/alt="[^"]{5,}"/', $tag);
         }
+        $this->assertStringContainsString('data-to-top', $body, 'bouton Retour en haut');
         $this->assertStringNotContainsString(' style=', $body);
         // Photos des cartes de services : fournies par la feuille de style, les fichiers doivent exister.
         preg_match_all('#url\("(/assets/img/site/[a-z-]+\.jpg)"\)#', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'), $bg);
