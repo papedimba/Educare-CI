@@ -255,6 +255,8 @@ final class ExpensesTest extends TestCase
         $this->assertStringNotContainsString(';"=HYPERLINK', $csv->body);
         $this->assertSame(1, (int) $this->db->value("SELECT COUNT(*) FROM audit_logs WHERE action = 'report.exported'"));
         $this->assertMatchesRegularExpression('/filename="educare-impayes-\d{4}-\d{2}-\d{2}\.csv"/', $csv->headers['Content-Disposition']);
+        $lg = $this->client()->loginAs($this->compta)->get('/finance/accounting/ledger', ['account' => '411'])->body;
+        $this->assertMatchesRegularExpression('/90\s?000\s?FCFA/u', strip_tags($lg), 'grand livre : montants formatés');
         $rep = $this->client()->loginAs($this->dirA)->get('/finance/reports')->body;
         foreach (['print-head', 'data-print', 'Document édité le'] as $n) {
             $this->assertStringContainsString($n, $rep, $n);

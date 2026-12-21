@@ -511,6 +511,8 @@ a.soc:hover { filter: brightness(1.12); }
   .print-only { display: block; }
   .print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid var(--ec-green); padding-bottom: .6rem; margin-bottom: 1rem; }
   .print-head img { flex: 0 0 auto; }
+  td.text-end, th.text-end { white-space: nowrap; }
+  .table { font-size: .85rem; }
   .cert-card, .cert-card .card-body { border: 2px solid var(--ec-green) !important; box-shadow: none !important; }
   .cert-card .card-body { padding: 3rem 2rem !important; font-size: 1.1rem; }
   .print-signatures { display: flex !important; justify-content: space-between; gap: 2rem; margin-top: 3.5rem; flex-wrap: wrap; }
