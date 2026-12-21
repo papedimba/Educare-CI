@@ -9,6 +9,8 @@ use App\Core\Response;
 use App\Exceptions\ValidationException;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteCmsService;
+use App\Services\Site\SiteMediaService;
+use App\Exceptions\HttpException;
 use App\Services\Site\SiteService;
 
 /** Gestion du site public par le personnel : contenus, demandes reçues, réglages. */
@@ -22,6 +24,11 @@ final class SiteAdminController extends BaseController
     private function cms(): SiteCmsService
     {
         return $this->c->get(SiteCmsService::class);
+    }
+
+    private function media(): SiteMediaService
+    {
+        return $this->c->get(SiteMediaService::class);
     }
 
     private function q(): PublicRequestService
@@ -103,7 +110,7 @@ final class SiteAdminController extends BaseController
     public function pages(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/pages', ['title' => 'Pages du site', 'rows' => $this->cms()->pages($a), 'photos' => SiteCmsService::PHOTOS, 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+        return $this->view('site_admin/pages', ['title' => 'Pages du site', 'rows' => $this->cms()->pages($a), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(), 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
     }
 
     public function createPage(Request $r): Response
@@ -121,7 +128,7 @@ final class SiteAdminController extends BaseController
     public function showPage(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/page', ['title' => 'Page du site', 'p' => $this->cms()->page($a, $r->params['uuid']), 'photos' => SiteCmsService::PHOTOS, 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+        return $this->view('site_admin/page', ['title' => 'Page du site', 'p' => $this->cms()->page($a, $r->params['uuid']), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(), 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
     }
 
     public function updatePage(Request $r): Response
@@ -196,5 +203,31 @@ final class SiteAdminController extends BaseController
     {
         $listed = array_values(array_filter((array) ($r->post['antennes'] ?? []), 'is_string'));
         return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, $r->str('four_eyes') === '1'), 'Réglages enregistrés.', '/site-admin/settings');
+    }
+
+    public function mediaIndex(Request $r): Response
+    {
+        $a = $this->actor($r);
+        return $this->view('site_admin/media', ['title' => 'Images du site', 'rows' => $this->media()->list($a), 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+    }
+
+    public function mediaUpload(Request $r): Response
+    {
+        return $this->go(fn () => $this->media()->upload($this->actor($r), $r->files['file'] ?? null, $r->str('title'), $r->str('alt'), $r->str('rights') === '1', $r), 'Image ajoutée.', '/site-admin/media');
+    }
+
+    public function mediaFile(Request $r): Response
+    {
+        $a = $this->actor($r);
+        $bytes = ($a->can('site.edit') || $a->can('site.publish') || $a->can('site.manage')) ? $this->media()->bytes($r->params['uuid']) : null;
+        if ($bytes === null) {
+            throw HttpException::notFound();
+        }
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300']);
+    }
+
+    public function mediaRetire(Request $r): Response
+    {
+        return $this->go(fn () => $this->media()->retire($this->actor($r), $r->params['uuid'], $r), 'Image retirée.', '/site-admin/media');
     }
 }

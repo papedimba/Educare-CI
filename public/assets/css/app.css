@@ -179,6 +179,10 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 /* Divers conservés */
 .search-narrow { max-width: 18rem; }
 .child-photo { object-fit: cover; }
+.rich-figure { margin: 1.2rem 0; text-align: center; }
+.rich-figure img { max-width: 100%; height: auto; border-radius: .75rem; }
+.rich-figure figcaption { font-size: .85rem; color: var(--bs-secondary-color, #6c757d); margin-top: .35rem; }
+.media-thumb { width: 96px; height: 64px; object-fit: cover; border-radius: .4rem; }
 .rich-text > :first-child { margin-top: 0; }
 .rich-text > :last-child { margin-bottom: 0; }
 .rich-text h2, .rich-text h3 { color: var(--ec-green-deep); margin-top: 1.4rem; }

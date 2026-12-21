@@ -203,6 +203,9 @@ function rich_text(string $text): string
         $line = rtrim($raw);
         if ($line === '') {
             $flush();
+        } elseif (preg_match('#^!\[([^\]\n]{3,150})\]\(/site/media/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\)$#', $line, $img) === 1) {
+            $flush();
+            $html .= '<figure class="rich-figure"><img src="/site/media/' . e($img[2]) . '" alt="' . e($img[1]) . '" loading="lazy"><figcaption>' . e($img[1]) . '</figcaption></figure>';
         } elseif (preg_match('/^(#{2,3}) (.+)$/', $line, $h) === 1) {
             $flush();
             $html .= $h[1] === '##' ? '<h2 class="h4 fw-bold">' . $inline($h[2]) . '</h2>' : '<h3 class="h5 fw-semibold">' . $inline($h[2]) . '</h3>';

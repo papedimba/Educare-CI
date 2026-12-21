@@ -3,6 +3,7 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
 ?>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">
   <a class="btn btn-outline-secondary btn-sm" href="/site-admin/pages">Pages</a>
+  <a class="btn btn-outline-secondary btn-sm" href="/site-admin/media">Images</a>
   <?php if ($v->can('site.manage')): ?><a class="btn btn-outline-secondary btn-sm" href="/site-admin/menu">Menu</a><?php endif; ?>
   <?php if ($v->can('site.requests')): ?><a class="btn btn-outline-secondary btn-sm" href="/site-admin/requests">Demandes reçues</a><?php endif; ?>
   <?php if ($v->can('site.manage')): ?><a class="btn btn-outline-secondary btn-sm" href="/site-admin/settings">Réglages</a><?php endif; ?>
@@ -21,7 +22,7 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
   <div class="col-md-3"><label class="form-label" for="kind">Type</label><select class="form-select" id="kind" name="kind"><option value="NEWS">Actualité</option><?php foreach ($pages as $slug => $l): ?><option value="PAGE:<?= e($slug) ?>">Page : <?= e($l) ?></option><?php endforeach; ?></select></div>
   <div class="col-md-5"><label class="form-label" for="title">Titre</label><input class="form-control" id="title" name="title" maxlength="150" required></div>
   <div class="col-md-4"><label class="form-label" for="summary">Résumé (actualités)</label><input class="form-control" id="summary" name="summary" maxlength="300"></div>
-  <div class="col-12"><label class="form-label" for="body">Texte (sans HTML ni image)</label><textarea class="form-control" id="body" name="body" rows="8" maxlength="20000" required></textarea><div class="form-text">Repères : <code>## Titre</code> (intertitre), <code>- élément</code> (liste), <code>1. élément</code> (liste numérotée), ligne vide (nouveau paragraphe), <code>[texte](/site/pages/adresse)</code> (lien vers une page du site).</div></div>
+  <div class="col-12"><label class="form-label" for="body">Texte (sans HTML)</label><textarea class="form-control" id="body" name="body" rows="8" maxlength="20000" required></textarea><div class="form-text">Repères : <code>## Titre</code> (intertitre), <code>- élément</code> (liste), <code>1. élément</code> (liste numérotée), ligne vide (nouveau paragraphe), <code>[texte](/site/pages/adresse)</code> (lien vers une page du site), <code>![description](/site/media/…)</code> seul sur sa ligne (image : voir « Images »).</div></div>
   <div class="col-12"><button class="btn btn-ec" type="submit">Créer le brouillon</button></div>
 </form></div></div>
 <?php endif; ?>

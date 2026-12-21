@@ -34,6 +34,7 @@ use App\Services\WhatsApp\WhatsAppService;
 use App\Services\WhatsApp\WhatsAppTransport;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteCmsService;
+use App\Services\Site\SiteMediaService;
 use App\Services\Site\SiteService;
 use App\Services\Coaching\CoachingPortalService;
 use App\Services\Coaching\CoachingService;
@@ -187,6 +188,10 @@ final class App
         $def(InterventionService::class, static fn ($c) => new InterventionService($c->get(Database::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(InterventionReportService::class, static fn ($c) => new InterventionReportService($c->get(Database::class), $c->get(Crypto::class), $c->get(InterventionService::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(SiteCmsService::class, static fn ($c) => new SiteCmsService($c->get(Database::class), $c->get(AuditLogger::class)));
+        $def(SiteMediaService::class, static fn ($c) => new SiteMediaService(
+            $c->get(Database::class), $c->get(AuditLogger::class), $c->get(UploadVerifier::class),
+            Env::get('SITE_MEDIA_DIR') ?: rtrim(Env::get('DOCUMENTS_DIR') ?: $root . '/storage/documents', '/') . '/site_media', (int) Env::get('SITE_MEDIA_MAX_BYTES', '5242880')
+        ));
         $def(SiteService::class, static fn ($c) => new SiteService($c->get(Database::class), $c->get(AuditLogger::class)));
         $def(PublicRequestService::class, static fn ($c) => new PublicRequestService($c->get(Database::class), $c->get(Crypto::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(CoachingService::class, static fn ($c) => new CoachingService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));

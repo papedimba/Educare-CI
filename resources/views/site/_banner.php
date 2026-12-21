@@ -6,9 +6,16 @@
  */
 $bannerId = require __DIR__ . '/_identity.php';
 if (isset($bannerPhotoKey)) { // page libre ou page du socle : photo choisie dans la bibliothèque, phrase saisie par la direction
-    $lib = \App\Services\Site\SiteCmsService::PHOTOS[$bannerPhotoKey] ?? \App\Services\Site\SiteCmsService::PHOTOS['batiment'];
-    $bannerPhoto = isset(\App\Services\Site\SiteCmsService::PHOTOS[$bannerPhotoKey]) ? $bannerPhotoKey : 'batiment';
-    [$bannerAlt, $bannerLead] = [$lib[1], (string) ($bannerLeadOverride ?? '')];
+    $bannerSrc = null;
+    if (str_starts_with($bannerPhotoKey, 'media:') && (string) ($bannerMediaAlt ?? '') !== '') { // image téléversée
+        $bannerSrc = '/site/media/' . substr($bannerPhotoKey, 6);
+        [$bannerPhoto, $bannerAlt] = ['', (string) $bannerMediaAlt];
+    } else {
+        $lib = \App\Services\Site\SiteCmsService::PHOTOS[$bannerPhotoKey] ?? \App\Services\Site\SiteCmsService::PHOTOS['batiment'];
+        $bannerPhoto = isset(\App\Services\Site\SiteCmsService::PHOTOS[$bannerPhotoKey]) ? $bannerPhotoKey : 'batiment';
+        $bannerAlt = $lib[1];
+    }
+    $bannerLead = (string) ($bannerLeadOverride ?? '');
 } else {
     [$bannerPhoto, $bannerAlt, $bannerLead] = $bannerId['banners'][$bannerKey] ?? $bannerId['banners']['presentation'];
 }
@@ -21,7 +28,7 @@ if (isset($bannerPhotoKey)) { // page libre ou page du socle : photo choisie dan
         <?php if ($bannerLead !== ''): ?><p class="lead mb-0"><?= e($bannerLead) ?></p><?php endif; ?>
       </div>
       <div class="col-md-5 text-center text-md-end">
-        <img class="site-banner-photo" src="/assets/img/site/<?= e($bannerPhoto) ?>.jpg" alt="<?= e($bannerAlt) ?>" width="1100" height="619" loading="eager">
+        <img class="site-banner-photo" src="<?= e($bannerSrc ?? '/assets/img/site/' . $bannerPhoto . '.jpg') ?>" alt="<?= e($bannerAlt) ?>" width="1100" height="619" loading="eager">
       </div>
     </div>
   </div>

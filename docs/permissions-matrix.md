@@ -207,3 +207,5 @@ Droits : `site.edit` (rédiger des brouillons ; **modifier seulement ses propres
 Droits : `whatsapp.view` (compteurs, échecs, consentements avec numéro masqué ; aucun contenu de message) pour directeur_general et assistant_direction ; `whatsapp.manage` (retirer un consentement sur demande) pour directeur_general. Côté parent : choix personnel au niveau du **responsable** (`/portal/whatsapp`), indépendant des droits par enfant ; aucun droit par enfant n'est nécessaire car le message ne contient rien sur l'enfant. Le webhook `/webhooks/whatsapp` est public mais authentifié : secret de vérification (GET) et signature HMAC-SHA256 du corps (POST) ; non configuré = 404.
 
 **Phase 9 bis** : `site.publish` ne s'applique à son propre texte que si le réglage `site.four_eyes` est désactivé (état actuel). Réactivation par `site.manage` dans `/site-admin/settings` ; les contenus déjà publiés restent valides.
+
+**Phase 9 ter (images)** : téléverser et choisir une image = `site.edit` ; retirer = `site.manage` ; aperçu dans l'administration = tout droit `site.*` ; diffusion publique `/site/media/{uuid}` anonyme mais soumise au réglage `site.enabled`.

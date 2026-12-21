@@ -67,6 +67,7 @@ return static function (Router $r): void {
     // Site public (Phase 7g) : anonyme, désactivé par défaut (404 tant que le réglage `site.enabled` n'est pas actif)
     $r->get('/site', [PublicSiteController::class, 'home']);
     $r->get('/site/pages/{item}', [PublicSiteController::class, 'show']);
+    $r->get('/site/media/{item}', [PublicSiteController::class, 'media']);
     $r->get('/site/actualites', [PublicSiteController::class, 'news']);
     $r->get('/site/actualites/{item}', [PublicSiteController::class, 'newsItem']);
     $r->get('/site/antennes', [PublicSiteController::class, 'antennes']);
@@ -355,6 +356,10 @@ return static function (Router $r): void {
     $r->get('/site-admin/pages/{uuid}', [SiteAdminController::class, 'showPage'], $sa);
     $r->post('/site-admin/pages/{uuid}', [SiteAdminController::class, 'updatePage'], ['auth', 'perm:site.edit']);
     $r->post('/site-admin/pages/{uuid}/retire', [SiteAdminController::class, 'retirePage'], ['auth', 'perm:site.manage']);
+    $r->get('/site-admin/media', [SiteAdminController::class, 'mediaIndex'], $sa);
+    $r->post('/site-admin/media', [SiteAdminController::class, 'mediaUpload'], ['auth', 'perm:site.edit']);
+    $r->get('/site-admin/media/{uuid}/file', [SiteAdminController::class, 'mediaFile'], $sa);
+    $r->post('/site-admin/media/{uuid}/retire', [SiteAdminController::class, 'mediaRetire'], ['auth', 'perm:site.manage']);
     $r->get('/site-admin/menu', [SiteAdminController::class, 'menu'], ['auth', 'perm:site.manage']);
     $r->post('/site-admin/menu', [SiteAdminController::class, 'addMenuItem'], ['auth', 'perm:site.manage']);
     $r->post('/site-admin/menu/{uuid}', [SiteAdminController::class, 'updateMenuItem'], ['auth', 'perm:site.manage']);

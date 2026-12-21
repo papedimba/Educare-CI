@@ -98,3 +98,5 @@ Voir `operations-runbook.md` (crons, sauvegardes, restauration, mises à jour) e
 - *Acceptée* veut seulement dire que WhatsApp a reçu le message ; *remise* et *lue* sont confirmées par WhatsApp.
 
 **Site public — publication par l'auteur** : tant que le réglage « quatre yeux » est désactivé (*Site public* → *Réglages*), la personne qui rédige peut aussi publier, après avoir confirmé qu'aucune donnée d'enfant n'apparaît. Activez le réglage dès qu'une seconde personne est habilitée.
+
+**Images** : *Site public* → *Images* → choisir le fichier (JPEG, PNG ou WebP), donner un nom et une description, cocher la confirmation des droits. Elle sert ensuite de photo de bandeau (liste « Images téléversées » dans la page) ou d'illustration : copiez la ligne `![description](/site/media/…)` indiquée et collez-la **seule sur sa ligne** dans le texte. Une image utilisée ne peut pas être retirée. N'importez jamais une photo où un enfant est identifiable sans autorisation écrite de ses responsables légaux.

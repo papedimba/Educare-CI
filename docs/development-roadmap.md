@@ -171,3 +171,7 @@ Notifications du portail doublées sur WhatsApp pour les responsables abonnés (
 ### Phase 9 bis — Quatre yeux du site en réglage
 
 Décision de la direction : une seule personne gère le site. Migration `0038_site_self_publish`, réglage `site.four_eyes` (désactivé), tests `SiteTest`/`SiteCmsTest` adaptés. À réactiver ultérieurement.
+
+### Phase 9 ter — Images du site
+
+Migration `0039_site_media`, `SiteMediaService` (ré-encodage JPEG, stockage hors DocumentRoot, confirmation des droits), route publique `/site/media/{uuid}`, écran `/site-admin/media`, image dans le texte (`![description](/site/media/uuid)`), bandeau au choix (bibliothèque ou image téléversée). Tests : `SiteMediaTest`. Différé : recadrage, SVG/GIF, liens externes.

@@ -171,6 +171,13 @@ final class SiteService
         if (mb_strlen($body) < 10 || mb_strlen($body) > 20000) {
             $e['body'] = 'Texte de 10 à 20 000 caractères (texte brut, sans HTML).';
         }
+        $cited = SiteMediaService::referenced($body);
+        if ($cited !== []) {
+            $in = implode(',', array_fill(0, count($cited), '?'));
+            if ((int) $this->db->value("SELECT COUNT(*) FROM site_media WHERE retired_at IS NULL AND uuid IN ($in)", $cited) !== count($cited)) {
+                $e['body'] = 'Une image citée dans le texte n\'existe pas ou a été retirée.';
+            }
+        }
         if ($kind === 'NEWS' && $summary === '') {
             $e['summary'] = 'Un résumé est requis pour une actualité.';
         }

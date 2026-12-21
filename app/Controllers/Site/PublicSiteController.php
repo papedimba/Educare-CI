@@ -10,6 +10,7 @@ use App\Exceptions\HttpException;
 use App\Exceptions\ValidationException;
 use App\Services\Site\PublicRequestService;
 use App\Services\Site\SiteCmsService;
+use App\Services\Site\SiteMediaService;
 use App\Services\Site\SiteService;
 
 /** Site public (anonyme). Lecture seule hormis les formulaires ; désactivé tant que `site.enabled` ≠ 1 (404). */
@@ -22,6 +23,17 @@ final class PublicSiteController extends BaseController
             throw HttpException::notFound();
         }
         return $s;
+    }
+
+    /** Image téléversée (diffusée par l'application ; 404 tant que le site est désactivé ou si l'image est retirée). */
+    public function media(Request $r): Response
+    {
+        $this->site();
+        $bytes = $this->c->get(SiteMediaService::class)->bytes($r->params['item'] ?? '');
+        if ($bytes === null) {
+            throw HttpException::notFound();
+        }
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=86400']);
     }
 
     private function page(string $template, string $title, array $data = [], int $status = 200): Response

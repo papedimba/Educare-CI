@@ -14,7 +14,7 @@ use App\Services\AuditLogger;
 /**
  * CMS du site public : pages libres (adresse, libellé, photo de bandeau) et menu éditable (ordre, rubriques, visibilité).
  * Le texte des pages reste dans `site_content` (brouillon → publication par une autre personne) : ce service ne porte que la structure.
- * Aucune image téléversée : la photo d'une page se choisit dans une bibliothèque fixe, fournie avec l'application.
+ * La photo d'une page se choisit dans la bibliothèque fournie avec l'application ou parmi les images téléversées (`SiteMediaService`).
  */
 final class SiteCmsService
 {
@@ -83,11 +83,11 @@ final class SiteCmsService
     public function pages(Actor $actor): array
     {
         $this->needAny($actor);
-        return $this->db->all("SELECT p.uuid, p.slug, p.label, p.banner_photo, p.banner_intro, p.is_system,
+        return $this->db->all("SELECT p.uuid, p.slug, p.label, p.banner_photo, p.banner_intro, p.is_system, m.title AS media_title,
                 EXISTS (SELECT 1 FROM site_content c WHERE c.kind = 'PAGE' AND c.slug = p.slug AND c.status = 'PUBLIE') AS is_live,
                 EXISTS (SELECT 1 FROM site_content c WHERE c.kind = 'PAGE' AND c.slug = p.slug AND c.status = 'BROUILLON') AS has_draft,
                 (SELECT COUNT(*) FROM site_menu_items m WHERE m.kind = 'PAGE' AND m.target = p.slug) AS in_menu
-            FROM site_pages p WHERE p.retired_at IS NULL ORDER BY p.is_system DESC, p.id");
+            FROM site_pages p LEFT JOIN site_media m ON CONCAT('media:', m.uuid) = p.banner_photo AND m.retired_at IS NULL WHERE p.retired_at IS NULL ORDER BY p.is_system DESC, p.id");
     }
 
     /** @return array<string,string> slug => libellé des pages non retirées (liste déroulante des contenus) */
@@ -103,7 +103,13 @@ final class SiteCmsService
     /** @return array<string,mixed>|null page non retirée (lecture publique) */
     public function pageInfo(string $slug): ?array
     {
-        return $this->db->one('SELECT uuid, slug, label, banner_photo, banner_intro, is_system FROM site_pages WHERE slug = ? AND retired_at IS NULL', [$slug]);
+        return $this->db->one("SELECT p.uuid, p.slug, p.label, p.banner_photo, p.banner_intro, p.is_system, m.alt_text AS media_alt FROM site_pages p LEFT JOIN site_media m ON CONCAT('media:', m.uuid) = p.banner_photo AND m.retired_at IS NULL WHERE p.slug = ? AND p.retired_at IS NULL", [$slug]);
+    }
+
+    /** @return list<array<string,mixed>> images téléversées proposées pour les bandeaux */
+    public function mediaChoices(): array
+    {
+        return $this->db->all('SELECT uuid, title FROM site_media WHERE retired_at IS NULL ORDER BY title LIMIT 300');
     }
 
     /** @return array<string,mixed> */
@@ -123,8 +129,12 @@ final class SiteCmsService
         $photo = trim($photo);
         $intro = self::clean($intro);
         $e = [];
-        if ($photo !== '' && !isset(self::PHOTOS[$photo])) {
-            $e['photo'] = 'Photo inconnue : choisissez-la dans la bibliothèque.';
+        if (str_starts_with($photo, 'media:')) {
+            if ($this->db->one('SELECT id FROM site_media WHERE uuid = ? AND retired_at IS NULL', [substr($photo, 6)]) === null) {
+                $e['photo'] = 'Image inconnue ou retirée : choisissez-en une autre.';
+            }
+        } elseif ($photo !== '' && !isset(self::PHOTOS[$photo])) {
+            $e['photo'] = 'Photo inconnue : choisissez-la dans la liste.';
         }
         if (mb_strlen($intro) > 200) {
             $e['intro'] = 'Phrase d\'introduction : 200 caractères maximum.';
