@@ -179,6 +179,23 @@ final class AuthFlowTest extends TestCase
         $this->assertSame(1, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$u['id']]));
     }
 
+    public function testAdminChangesStaffRolesButNeverGivesStaffRoleToAParent(): void
+    {
+        $admin = $this->makeUser('boss@test.local', ['super_admin'], ['ALL'], ['mfa_enabled' => 1, 'mfa_secret' => 'x']);
+        $u = $this->makeUser('emp@test.local', ['secretaire'], ['SIEGE']);
+        $role = $this->db->one("SELECT id, uuid FROM roles WHERE code = 'comptable'");
+        $antenne = $this->db->value('SELECT uuid FROM antennes LIMIT 1');
+        $c = $this->client()->loginAs($admin);
+        $this->assertStringContainsString('Modifier (rôles)', $c->get('/admin/users')->body);
+        $this->assertSame(302, $c->post('/admin/users/' . $u['uuid'], ['display_name' => 'Employé', 'roles' => [$role['uuid']], 'antennes' => [$antenne]])->status);
+        $this->assertSame([(int) $role['id']], array_map('intval', array_column($this->db->all('SELECT role_id FROM user_roles WHERE user_id = ? AND valid_to IS NULL', [$u['id']]), 'role_id')));
+
+        $parent = $this->makeUser('papa@test.local', ['parent'], [], ['user_type' => 'GUARDIAN']);
+        $before = $this->db->all('SELECT role_id FROM user_roles WHERE user_id = ?', [$parent['id']]);
+        $this->assertSame(302, $c->post('/admin/users/' . $parent['uuid'], ['display_name' => 'Papa', 'roles' => [$role['uuid']], 'antennes' => [$antenne]])->status);
+        $this->assertSame($before, $this->db->all('SELECT role_id FROM user_roles WHERE user_id = ?', [$parent['id']]));
+    }
+
     public function testRoleRequiringMfaIsForcedToSetItUp(): void
     {
         $u = $this->makeUser('must@test.local', ['comptable'], ['SIEGE']);

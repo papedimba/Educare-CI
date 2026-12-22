@@ -96,7 +96,8 @@ final class UserService
         }
         $roleIds = null;
         $antenneIds = null;
-        if (!$isSelf) { // pas d'auto-attribution de rôles/antennes
+        // pas d'auto-attribution ; un compte parent ne reçoit jamais de rôle ni d'antenne du personnel
+        if (!$isSelf && $target['user_type'] === 'STAFF') {
             $roleIds = $this->resolveRoles($actor, (array) ($in['roles'] ?? []), $errors);
             $newAntennes = $this->resolveAntennes($actor, (array) ($in['antennes'] ?? []), $errors);
             // Conserver les antennes du compte hors du périmètre de l'acteur (non visibles par lui)

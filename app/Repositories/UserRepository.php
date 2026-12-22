@@ -64,7 +64,10 @@ final class UserRepository
         $w = implode(' AND ', $where);
         $total = (int) $this->db->value("SELECT COUNT(*) FROM users u WHERE $w", $params);
         $rows = $this->db->all(
-            "SELECT u.uuid, u.email, u.display_name, u.status, u.mfa_enabled, u.last_login_at FROM users u WHERE $w ORDER BY u.display_name LIMIT $limit OFFSET $offset",
+            "SELECT u.uuid, u.email, u.display_name, u.status, u.mfa_enabled, u.last_login_at, u.user_type,
+             (SELECT GROUP_CONCAT(r.label ORDER BY r.label SEPARATOR ', ') FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+              WHERE ur.user_id = u.id AND (ur.valid_to IS NULL OR ur.valid_to > UTC_TIMESTAMP())) AS role_labels
+             FROM users u WHERE $w ORDER BY u.display_name LIMIT $limit OFFSET $offset",
             $params
         );
         return ['rows' => $rows, 'total' => $total];

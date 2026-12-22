@@ -1,4 +1,4 @@
-<?php $isNew = empty($u['uuid']); ?>
+<?php $isNew = empty($u['uuid']); $guardian = ($u['user_type'] ?? '') === 'GUARDIAN'; ?>
 <form method="post" action="<?= e($action) ?>" class="col-lg-8">
   <?= $v->csrfField() ?>
   <?php if ($errors): ?><div class="alert alert-danger">Le formulaire contient des erreurs.</div><?php endif; ?>
@@ -8,7 +8,8 @@
   <div class="mb-3"><label class="form-label" for="display_name">Nom affiché</label>
     <input class="form-control<?= isset($errors['display_name']) ? ' is-invalid' : '' ?>" id="display_name" name="display_name" value="<?= e($u['display_name'] ?? '') ?>" required maxlength="190">
     <div class="invalid-feedback"><?= e($errors['display_name'] ?? '') ?></div></div>
-  <?php if (!$self): ?>
+  <?php if ($guardian): ?><p class="text-muted">Compte parent : ses droits se règlent sur la fiche de l'enfant, pas avec des rôles.</p>
+  <?php elseif (!$self): ?>
   <fieldset class="mb-3"><legend class="form-label fs-6">Rôles</legend>
     <?php foreach ($roleOptions as $r): ?>
       <div class="form-check"><input class="form-check-input<?= isset($errors['roles']) ? ' is-invalid' : '' ?>" type="checkbox" name="roles[]" id="r_<?= e($r['uuid']) ?>" value="<?= e($r['uuid']) ?>" <?= in_array($r['uuid'], $selRoles, true) ? 'checked' : '' ?>>
