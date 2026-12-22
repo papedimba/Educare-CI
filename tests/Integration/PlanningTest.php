@@ -109,6 +109,8 @@ final class PlanningTest extends TestCase
         $r = $c->post('/planning/appointments', $this->apt(['participants' => [$this->ortho['uuid']], 'ends_at' => '2030-05-06T09:30']));
         $this->assertSame(422, $r->status);
         $this->assertStringContainsString('séance', $r->body);
+        $this->assertMatchesRegularExpression('#a déjà une séance le \d{2}/05/2030 de \d{2}:\d{2} à \d{2}:\d{2}#u', $r->body, 'qui et quand');
+        $this->assertStringContainsString(htmlspecialchars((string) $this->db->value('SELECT display_name FROM users WHERE id = ?', [$this->ortho['id']]), ENT_QUOTES), $r->body);
         // la salle est prise
         $this->assertSame(422, $c->post('/planning/appointments', $this->apt(['room' => $room['uuid']]))->status);
         // rendez-vous puis séance sur la même salle : la garde partagée refuse côté séance aussi

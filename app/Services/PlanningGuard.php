@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Database;
+use App\Core\Time;
 use App\Exceptions\ValidationException;
 
 /**
@@ -31,14 +32,16 @@ final class PlanningGuard
         $endDate = substr($end, 0, 10);
 
         foreach ($userIds as $uid) {
-            if ((int) $this->db->value("SELECT COUNT(*) FROM therapy_sessions s WHERE s.therapist_id = ? AND $sOverlap", [$uid, $end, $start, $exS]) > 0) {
-                throw new ValidationException(['starts_at' => 'Conflit : le professionnel a déjà une séance sur ce créneau.']);
+            $busy = $this->db->one("SELECT s.starts_at, s.ends_at FROM therapy_sessions s WHERE s.therapist_id = ? AND $sOverlap ORDER BY s.starts_at LIMIT 1", [$uid, $end, $start, $exS]);
+            if ($busy !== null) {
+                throw new ValidationException(['starts_at' => 'Conflit : ' . $this->name($uid) . ' a déjà une séance ' . $this->slot($busy) . '.']);
             }
-            if ((int) $this->db->value("SELECT COUNT(*) FROM appointments a JOIN appointment_participants p ON p.appointment_id = a.id WHERE p.user_id = ? AND $aOverlap", [$uid, $end, $start, $exA]) > 0) {
-                throw new ValidationException(['starts_at' => 'Conflit : le professionnel a déjà un rendez-vous sur ce créneau.']);
+            $busy = $this->db->one("SELECT a.starts_at, a.ends_at FROM appointments a JOIN appointment_participants p ON p.appointment_id = a.id WHERE p.user_id = ? AND $aOverlap ORDER BY a.starts_at LIMIT 1", [$uid, $end, $start, $exA]);
+            if ($busy !== null) {
+                throw new ValidationException(['starts_at' => 'Conflit : ' . $this->name($uid) . ' a déjà un rendez-vous ' . $this->slot($busy) . '.']);
             }
             if ((int) $this->db->value("SELECT COUNT(*) FROM staff_leaves WHERE user_id = ? AND status = 'APPROUVE' AND from_date <= ? AND to_date >= ?", [$uid, $endDate, $startDate]) > 0) {
-                throw new ValidationException(['starts_at' => 'Conflit : le professionnel est en congé ou absent sur ce créneau.']);
+                throw new ValidationException(['starts_at' => 'Conflit : ' . $this->name($uid) . ' est en congé ou absent sur ce créneau.']);
             }
         }
         if ($roomId !== null) {
@@ -62,5 +65,18 @@ final class PlanningGuard
                 throw new ValidationException(['children' => 'Conflit : l\'un des enfants a déjà un rendez-vous sur ce créneau.']);
             }
         }
+    }
+
+    private function name(int $userId): string
+    {
+        return (string) $this->db->value('SELECT display_name FROM users WHERE id = ?', [$userId]);
+    }
+
+    /** Créneau occupé, en heure d'Abidjan. @param array<string,mixed> $row */
+    private function slot(array $row): string
+    {
+        $from = new \DateTimeImmutable(Time::local((string) $row['starts_at']));
+        $to = new \DateTimeImmutable(Time::local((string) $row['ends_at']));
+        return 'le ' . $from->format('d/m/Y') . ' de ' . $from->format('H:i') . ' à ' . $to->format('H:i');
     }
 }
