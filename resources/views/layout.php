@@ -28,6 +28,7 @@
       <div class="fw-semibold text-white text-truncate"><?= e($v->user['display_name']) ?></div>
       <div class="d-flex gap-2 mt-2">
         <a class="btn btn-sm btn-outline-light flex-fill" href="/password/change">Mot de passe</a>
+        <a class="btn btn-sm btn-outline-light flex-fill" href="/security/2fa">2FA</a>
         <form method="post" action="/logout" class="m-0 flex-fill"><?= $v->csrfField() ?><button class="btn btn-sm btn-light w-100" type="submit">Déconnexion</button></form>
       </div>
     </div>

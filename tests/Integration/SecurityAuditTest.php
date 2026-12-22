@@ -17,7 +17,7 @@ final class SecurityAuditTest extends TestCase
     /** Routes réservées à tout compte authentifié (libre-service) : aucune donnée d'enfant. */
     private const SELF_SERVICE = [
         'GET /', 'GET /notifications', 'POST /notifications/read', 'POST /notifications/preferences',
-        'GET /mfa/setup', 'POST /mfa/setup', 'GET /password/change', 'POST /password/change',
+        'GET /mfa/setup', 'POST /mfa/setup', 'GET /security/2fa', 'POST /security/2fa', 'GET /password/change', 'POST /password/change',
     ];
 
     /** @return list<array{method:string,regex:string,middleware:list<string>,path:string,key:string}> */

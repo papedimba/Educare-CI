@@ -86,6 +86,8 @@ return static function (Router $r): void {
     $r->get('/notifications', [NotificationController::class, 'index'], ['auth']);
     $r->post('/notifications/read', [NotificationController::class, 'read'], ['auth']);
     $r->post('/notifications/preferences', [NotificationController::class, 'preferences'], ['auth']);
+    $r->get('/security/2fa', [AuthController::class, 'security'], ['auth']);
+    $r->post('/security/2fa', [AuthController::class, 'securityAction'], ['auth']);
     $r->get('/mfa/setup', [AuthController::class, 'showMfaSetup'], ['auth']);
     $r->post('/mfa/setup', [AuthController::class, 'confirmMfaSetup'], ['auth']);
     $r->get('/password/change', [AuthController::class, 'showChangePassword'], ['auth']);

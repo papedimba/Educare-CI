@@ -148,6 +148,37 @@ final class AuthFlowTest extends TestCase
         $this->assertNull($c4->session->get('uid'));
     }
 
+    public function testSelfServiceMfaNeedsPasswordAndRespectsRoleRequirement(): void
+    {
+        $u = $this->makeUser('self@test.local', ['secretaire'], ['SIEGE']);
+        $c = $this->client()->loginAs($u);
+        $c->get('/mfa/setup');
+        $secret = $c->session->get('mfa_setup_secret');
+        $this->assertSame(200, $c->post('/mfa/setup', ['code' => Totp::code($secret, time())])->status);
+
+        // une fois active, impossible de la remplacer sans re-saisir le mot de passe
+        $this->assertSame('/security/2fa', $c->get('/mfa/setup')->headers['Location']);
+        $this->assertSame('/security/2fa', $c->post('/mfa/setup', ['code' => '000000'])->headers['Location']);
+        $this->assertSame(200, $c->get('/security/2fa')->status);
+        $c->post('/security/2fa', ['action' => 'disable', 'password' => 'faux']);
+        $this->assertSame(1, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$u['id']]));
+
+        $this->assertStringContainsString('secours', $c->post('/security/2fa', ['action' => 'codes', 'password' => self::PASSWORD])->body);
+        $this->assertSame('/mfa/setup', $c->post('/security/2fa', ['action' => 'renew', 'password' => self::PASSWORD])->headers['Location']);
+        $this->assertSame(200, $c->get('/mfa/setup')->status);
+        $this->assertNotSame($secret, $c->session->get('mfa_setup_secret'));
+
+        $c->post('/security/2fa', ['action' => 'disable', 'password' => self::PASSWORD]);
+        $this->assertSame(0, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$u['id']]));
+        $this->assertSame(0, (int) $this->db->value('SELECT COUNT(*) FROM mfa_backup_codes WHERE user_id = ?', [$u['id']]));
+
+        // rôle qui l'exige : désactivation refusée
+        $this->db->update('roles', ['requires_mfa' => 1], ['code' => 'secretaire']);
+        $this->db->update('users', ['mfa_enabled' => 1, 'mfa_secret' => 'x'], ['id' => $u['id']]);
+        $c->post('/security/2fa', ['action' => 'disable', 'password' => self::PASSWORD]);
+        $this->assertSame(1, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$u['id']]));
+    }
+
     public function testRoleRequiringMfaIsForcedToSetItUp(): void
     {
         $u = $this->makeUser('must@test.local', ['comptable'], ['SIEGE']);

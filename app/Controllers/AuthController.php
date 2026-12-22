@@ -79,20 +79,76 @@ final class AuthController extends BaseController
         return $this->redirect('/login');
     }
 
+    private function selfLayout(Request $r): string
+    {
+        return ($this->user($r)['user_type'] ?? '') === 'GUARDIAN' ? 'layout_portal' : 'layout';
+    }
+
+    /** Une 2FA déjà active ne se remplace qu'après re-saisie du mot de passe (10 minutes pour terminer). */
+    private function mayEnrol(Request $r): bool
+    {
+        return (int) $this->user($r)['mfa_enabled'] === 0 || time() - (int) $this->session()->get('mfa_renew_at', 0) < 600;
+    }
+
+    public function security(Request $r): Response
+    {
+        $user = $this->user($r);
+        $auth = $this->c->get(AuthService::class);
+        return $this->view('auth/security', [
+            'title' => 'Double authentification', 'enabled' => (int) $user['mfa_enabled'] === 1,
+            'required' => $auth->mfaRequired((int) $user['id']), 'remaining' => $auth->remainingBackupCodes((int) $user['id']),
+        ], 200, $this->selfLayout($r));
+    }
+
+    public function securityAction(Request $r): Response
+    {
+        $user = $this->user($r);
+        $auth = $this->c->get(AuthService::class);
+        $action = $r->str('action');
+        if ((int) $user['mfa_enabled'] !== 1 || !in_array($action, ['renew', 'codes', 'disable'], true)) {
+            return $this->redirect('/security/2fa');
+        }
+        if (!$auth->confirmPassword($user, (string) $r->input('password', ''), $r)) {
+            $this->flash('danger', 'Mot de passe incorrect (ou trop d\'essais : patientez).');
+            return $this->redirect('/security/2fa');
+        }
+        if ($action === 'renew') {
+            $this->session()->forget('mfa_setup_secret');
+            $this->session()->set('mfa_renew_at', time());
+            return $this->redirect('/mfa/setup');
+        }
+        if ($action === 'codes') {
+            return $this->view('auth/mfa_codes', ['title' => 'Codes de secours', 'codes' => $auth->regenerateBackupCodes($user, $r)], 200, $this->selfLayout($r));
+        }
+        if (!$auth->disableMfa($user, $r)) {
+            $this->flash('danger', 'Votre rôle exige la double authentification : elle ne peut pas être désactivée.');
+        } else {
+            $this->flash('success', 'Double authentification désactivée.');
+        }
+        return $this->redirect('/security/2fa');
+    }
+
     public function showMfaSetup(Request $r): Response
     {
+        if (!$this->mayEnrol($r)) {
+            return $this->redirect('/security/2fa');
+        }
         $setup = $this->c->get(AuthService::class)->beginMfaSetup($this->session(), $this->user($r));
-        return $this->view('auth/mfa_setup', ['title' => 'Activer la vérification en deux étapes'] + $setup);
+        return $this->view('auth/mfa_setup', ['title' => 'Activer la vérification en deux étapes'] + $setup, 200, $this->selfLayout($r));
     }
 
     public function confirmMfaSetup(Request $r): Response
     {
+        if (!$this->mayEnrol($r)) {
+            return $this->redirect('/security/2fa');
+        }
         $codes = $this->c->get(AuthService::class)->confirmMfaSetup($this->session(), $this->user($r), $r->str('code'), $r);
         if ($codes === null) {
             $this->flash('danger', 'Code invalide. Vérifiez l\'heure de votre téléphone et réessayez.');
             return $this->redirect('/mfa/setup');
         }
-        return $this->view('auth/mfa_codes', ['title' => 'Codes de secours', 'codes' => $codes]);
+        $this->session()->forget('mfa_renew_at');
+        return $this->view('auth/mfa_codes', ['title' => 'Codes de secours', 'codes' => $codes], 200, $this->selfLayout($r));
     }
 
     public function showChangePassword(Request $r): Response

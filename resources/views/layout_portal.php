@@ -96,6 +96,7 @@ $tabs = $cur ? [
     <ul class="list-unstyled mb-3">
       <li><a class="pa-menu-link" href="/notifications"><?= icon('bell', 18) ?> Notifications<?= $v->unread > 0 ? ' (' . (int) $v->unread . ')' : '' ?></a></li>
       <li><a class="pa-menu-link" href="/portal/whatsapp"><?= icon('phone', 18) ?> WhatsApp</a></li>
+      <li><a class="pa-menu-link" href="/security/2fa"><?= icon('shield', 18) ?> Double authentification</a></li>
       <li><a class="pa-menu-link" href="/password/change"><?= icon('lock', 18) ?> Mot de passe</a></li>
     </ul>
     <form method="post" action="/logout" class="m-0"><?= $v->csrfField() ?><button class="btn btn-outline-primary w-100" type="submit"><?= icon('logout', 18) ?> Déconnexion</button></form>

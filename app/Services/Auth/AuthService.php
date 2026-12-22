@@ -141,16 +141,68 @@ final class AuthService
                 'mfa_enabled' => 1,
                 'mfa_last_step' => $step,
             ], ['id' => $user['id']]);
-            $this->db->execute('DELETE FROM mfa_backup_codes WHERE user_id = ?', [$user['id']]);
-            for ($i = 0; $i < 10; $i++) {
-                $raw = bin2hex(random_bytes(4));
-                $codes[] = substr($raw, 0, 4) . '-' . substr($raw, 4);
-                $this->db->insert('mfa_backup_codes', ['user_id' => $user['id'], 'code_hash' => hash('sha256', $raw)]);
-            }
+            $codes = $this->newBackupCodes((int) $user['id']);
         });
         $session->forget('mfa_setup_secret');
         $this->audit->log('auth.mfa_enabled', (int) $user['id'], 'user', $user['id'], null, null, null, $request);
         return $codes;
+    }
+
+    /** Remplace tous les codes de secours. À appeler dans une transaction. @return list<string> codes en clair */
+    private function newBackupCodes(int $userId): array
+    {
+        $this->db->execute('DELETE FROM mfa_backup_codes WHERE user_id = ?', [$userId]);
+        $codes = [];
+        for ($i = 0; $i < 10; $i++) {
+            $raw = bin2hex(random_bytes(4));
+            $codes[] = substr($raw, 0, 4) . '-' . substr($raw, 4);
+            $this->db->insert('mfa_backup_codes', ['user_id' => $userId, 'code_hash' => hash('sha256', $raw)]);
+        }
+        return $codes;
+    }
+
+    /** Re-saisie du mot de passe avant de toucher à la double authentification (limitée comme la connexion). */
+    public function confirmPassword(array $user, string $password, Request $request): bool
+    {
+        $email = (string) $user['email'];
+        if ($this->limiter->isLocked($email, $request->ip())) {
+            return false;
+        }
+        $ok = $this->hasher->verify($password, (string) $user['password_hash']);
+        $this->limiter->record($email, $request->ip(), $ok);
+        return $ok;
+    }
+
+    public function mfaRequired(int $userId): bool
+    {
+        return $this->access->requiresMfa($userId);
+    }
+
+    public function remainingBackupCodes(int $userId): int
+    {
+        return (int) $this->db->value('SELECT COUNT(*) FROM mfa_backup_codes WHERE user_id = ? AND used_at IS NULL', [$userId]);
+    }
+
+    /** @return list<string> */
+    public function regenerateBackupCodes(array $user, Request $request): array
+    {
+        $codes = $this->db->transaction(fn (): array => $this->newBackupCodes((int) $user['id']));
+        $this->audit->log('auth.mfa_codes_renewed', (int) $user['id'], 'user', $user['id'], null, null, null, $request);
+        return $codes;
+    }
+
+    /** Désactivation par la personne elle-même ; refusée si l'un de ses rôles l'exige. */
+    public function disableMfa(array $user, Request $request): bool
+    {
+        if ($this->access->requiresMfa((int) $user['id'])) {
+            return false;
+        }
+        $this->db->transaction(function () use ($user): void {
+            $this->db->update('users', ['mfa_enabled' => 0, 'mfa_secret' => null, 'mfa_last_step' => 0], ['id' => $user['id']]);
+            $this->db->execute('DELETE FROM mfa_backup_codes WHERE user_id = ?', [$user['id']]);
+        });
+        $this->audit->log('auth.mfa_disabled', (int) $user['id'], 'user', $user['id'], null, null, null, $request);
+        return true;
     }
 
     /** @return list<string> erreurs */
