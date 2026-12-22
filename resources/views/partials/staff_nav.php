@@ -12,6 +12,7 @@ $groups = [
         [$v->can('clinical.review'), '/care/review', '/care/review', 'À relire', 'check'],
         [$v->can('assessment.templates.manage'), '/care/templates', '/care/templates', 'Modèles', 'folder'],
         [$v->can('appointments.view') || $v->can('appointments.manage'), '/planning/appointments', '/planning/appointments', 'Rendez-vous', 'calendar'],
+        [$v->can('appointments.manage'), '/planning/meetings', '/planning/meetings', 'Réunions parents', 'users'],
         [$v->can('clinical.breakglass.review'), '/care/breakglass', '/care/breakglass', 'Accès exceptionnels', 'shield'],
     ],
     'Scolarité' => [

@@ -75,6 +75,7 @@ use App\Services\AssessmentTemplateService;
 use App\Services\LeaveService;
 use App\Services\AppointmentService;
 use App\Services\AttendanceService;
+use App\Services\ParentMeetingService;
 use App\Services\BreakGlassService;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
@@ -226,6 +227,7 @@ final class App
         $def(PortalRequestService::class, static fn ($c) => new PortalRequestService($c->get(Database::class), $c->get(Crypto::class), $c->get(NotificationService::class), $c->get(AuditLogger::class)));
         $def(LeaveService::class, static fn ($c) => new LeaveService($c->get(Database::class), $c->get(UserRepository::class), $c->get(AuditLogger::class)));
         $def(AppointmentService::class, static fn ($c) => new AppointmentService($c->get(Database::class), $c->get(Crypto::class), $c->get(AccessControl::class), $c->get(PlanningGuard::class), $c->get(AuditLogger::class)));
+        $def(ParentMeetingService::class, static fn ($c) => new ParentMeetingService($c->get(Database::class), $c->get(AuditLogger::class), $c->get(NotificationService::class)));
         $def(AttendanceService::class, static fn ($c) => new AttendanceService($c->get(Database::class), $c->get(AuditLogger::class)));
         $def(BreakGlassService::class, static fn ($c) => new BreakGlassService($c->get(Database::class), $c->get(ChildRepository::class), $c->get(ClinicalAccess::class), $c->get(AuditLogger::class)));
         $def(AuthMiddleware::class, static fn ($c) => new AuthMiddleware($c->get(Session::class), $c->get(UserRepository::class), $c->get(AccessControl::class)));

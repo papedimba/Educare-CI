@@ -7,6 +7,7 @@ use App\Controllers\BaseController;
 use App\Core\Request;
 use App\Core\Response;
 use App\Exceptions\ValidationException;
+use App\Services\ParentMeetingService;
 use App\Services\Portal\FollowupReplyService;
 use App\Services\Portal\MessagingService;
 use App\Services\Portal\NotificationService;
@@ -76,7 +77,21 @@ final class PortalController extends BaseController
     public function appointments(Request $r): Response
     {
         $link = $this->link($r, 'portal.appointments.view');
-        return $this->page('appointments', 'Rendez-vous', $link, ['rows' => $this->c->get(PortalService::class)->appointments($link)]);
+        return $this->page('appointments', 'Rendez-vous', $link, [
+            'rows' => $this->c->get(PortalService::class)->appointments($link), 'meetings' => $this->c->get(ParentMeetingService::class)->upcomingFor($link),
+        ]);
+    }
+
+    public function respondMeeting(Request $r): Response
+    {
+        $link = $this->link($r, 'portal.appointments.view');
+        try {
+            $this->c->get(ParentMeetingService::class)->respond($link, $this->uid($r), $r->params['item'], $r->str('response'), $r);
+            $this->flash('success', 'Votre réponse est enregistrée.');
+        } catch (ValidationException $e) {
+            $this->flash('danger', implode(' ', array_values($e->errors)));
+        }
+        return $this->redirect('/portal/children/' . $link['uuid'] . '/appointments');
     }
 
     public function followups(Request $r): Response

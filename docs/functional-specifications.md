@@ -153,3 +153,7 @@ Paie et déclarations sociales, télémédecine, application mobile native, impo
 - Disponibilité : sauvegarde quotidienne, restauration testée.
 - Accessibilité : contrastes AA, navigation clavier, libellés explicites.
 - Compatibilité : navigateurs évolutifs des 3 dernières années, Android bas de gamme inclus.
+
+## Réunion collective des parents
+
+Une personne ayant `appointments.manage` planifie une réunion pour toute une antenne ou une classe (`/planning/meetings`). Les responsables avec un lien actif et le droit « rendez-vous » la voient dans leur Espace Parents et répondent ; ceux qui ont un compte et le droit « notifications » sont prévenus (création, annulation). Le personnel voit les réponses par responsable et le nombre de responsables sans compte. Le lieu est un texte libre : aucun contrôle d'occupation de salle.

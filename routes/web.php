@@ -35,6 +35,7 @@ use App\Controllers\NotificationController;
 use App\Controllers\School\GradeController;
 use App\Controllers\School\GroupController;
 use App\Controllers\Planning\AppointmentController;
+use App\Controllers\Planning\ParentMeetingController;
 use App\Controllers\Planning\LeaveController;
 use App\Controllers\Finance\BillingController;
 use App\Controllers\Finance\PaymentController;
@@ -163,6 +164,10 @@ return static function (Router $r): void {
     $r->post('/planning/appointments', [AppointmentController::class, 'store'], ['auth', 'perm:appointments.manage']);
     $r->get('/planning/appointments/{uuid}', [AppointmentController::class, 'show'], ['auth', 'perm:appointments.view|appointments.manage']);
     $r->post('/planning/appointments/{uuid}/cancel', [AppointmentController::class, 'cancel'], ['auth', 'perm:appointments.view|appointments.manage']);
+    $r->get('/planning/meetings', [ParentMeetingController::class, 'index'], ['auth', 'perm:appointments.manage']);
+    $r->post('/planning/meetings', [ParentMeetingController::class, 'store'], ['auth', 'perm:appointments.manage']);
+    $r->get('/planning/meetings/{uuid}', [ParentMeetingController::class, 'show'], ['auth', 'perm:appointments.manage']);
+    $r->post('/planning/meetings/{uuid}/cancel', [ParentMeetingController::class, 'cancel'], ['auth', 'perm:appointments.manage']);
     $r->get('/planning/leaves', [LeaveController::class, 'index'], ['auth', 'perm:leaves.request|leaves.manage']);
     $r->post('/planning/leaves', [LeaveController::class, 'store'], ['auth', 'perm:leaves.request']);
     $r->get('/planning/leaves/{uuid}', [LeaveController::class, 'show'], ['auth', 'perm:leaves.request|leaves.manage']);
@@ -445,6 +450,7 @@ return static function (Router $r): void {
     $r->get('/portal/children/{uuid}', [PortalController::class, 'child'], $p);
     $r->get('/portal/children/{uuid}/attendance', [PortalController::class, 'attendance'], $p);
     $r->get('/portal/children/{uuid}/appointments', [PortalController::class, 'appointments'], $p);
+    $r->post('/portal/children/{uuid}/meetings/{item}', [PortalController::class, 'respondMeeting'], $p);
     $r->get('/portal/children/{uuid}/followups', [PortalController::class, 'followups'], $p);
     $r->get('/portal/children/{uuid}/followups/{item}', [PortalController::class, 'followup'], $p);
     $r->post('/portal/children/{uuid}/followups/{item}/read', [PortalController::class, 'confirmRead'], $p);
