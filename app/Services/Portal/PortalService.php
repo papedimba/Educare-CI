@@ -5,6 +5,7 @@ namespace App\Services\Portal;
 
 use App\Core\Crypto;
 use App\Core\Database;
+use App\Services\SchoolService;
 use App\Core\Request;
 use App\Exceptions\HttpException;
 use App\Services\DocumentService;
@@ -65,14 +66,26 @@ final class PortalService
     public function reportCards(array $link, int $userId, Request $request): array
     {
         $rows = $this->db->all(
-            "SELECT rc.uuid, rc.period, rc.published_at, rc.appreciation_enc, sy.label AS year_label
+            "SELECT rc.uuid, rc.period, rc.published_at, rc.appreciation_enc, rc.class_group_id, sy.label AS year_label
              FROM report_cards rc JOIN school_years sy ON sy.id = rc.school_year_id
              WHERE rc.child_id = ? AND rc.status = 'VALIDE' AND rc.published_at IS NOT NULL ORDER BY rc.published_at DESC LIMIT 30",
             [$link['child_id']]
         );
         foreach ($rows as &$r) {
             $r['appreciation'] = $r['appreciation_enc'] === null ? '' : (string) ($this->decryptText((string) $r['appreciation_enc'], 'school'));
-            unset($r['appreciation_enc']);
+            // Notes de CET enfant seulement, pour la classe et la période du bulletin publié (verrouillées depuis sa validation).
+            $grades = $this->db->all(
+                'SELECT subject, score_x100, max_x100, comment_enc FROM school_grades WHERE child_id = ? AND class_group_id = ? AND period = ? ORDER BY subject',
+                [$link['child_id'], $r['class_group_id'], $r['period']]
+            );
+            $r['grades'] = array_map(fn (array $g): array => [
+                'subject' => (string) $g['subject'],
+                'score' => SchoolService::formatScore($g['score_x100'] === null ? null : (int) $g['score_x100']),
+                'comment' => $g['comment_enc'] === null ? '' : (string) $this->decryptText((string) $g['comment_enc'], 'school'),
+            ], $grades);
+            $r['average'] = SchoolService::formatScore(SchoolService::average($grades));
+            $r['period_label'] = SchoolService::PERIODS[$r['period']] ?? $r['period'];
+            unset($r['appreciation_enc'], $r['class_group_id']);
         }
         $this->log($userId, (int) $link['child_id'], 'portal.reportcards', $request);
         return $rows;

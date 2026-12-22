@@ -64,6 +64,17 @@ final class DemoSeederTest extends TestCase
         $this->assertSame(302, $this->client()->loginAs($parent)->get('/portal')->status, 'changement de mot de passe exigé à la première connexion');
         $this->db->update('users', ['must_change_password' => 0], ['id' => $parent['id']]);
         $this->assertSame(200, $this->client()->loginAs($parent)->get('/portal')->status);
+        // bulletin publié : le parent voit les notes par matière et la moyenne de SON enfant
+        $pub = $this->db->one('SELECT c.uuid, g.user_id FROM report_cards rc JOIN children c ON c.id = rc.child_id JOIN child_guardians cg ON cg.child_id = c.id JOIN guardians g ON g.id = cg.guardian_id JOIN users u ON u.id = g.user_id WHERE rc.published_at IS NOT NULL LIMIT 1');
+        $this->assertNotNull($pub);
+        $this->db->update('users', ['must_change_password' => 0], ['id' => $pub['user_id']]);
+        $body = $this->client()->loginAs($this->db->one('SELECT * FROM users WHERE id = ?', [$pub['user_id']]))->get('/portal/children/' . $pub['uuid'] . '/reportcards')->body;
+        $this->assertStringContainsString('Mathématiques', $body);
+        $this->assertStringContainsString('Moyenne :', $body);
+        $line = static fn (?int $s, int $m = 2000): array => ['score_x100' => $s, 'max_x100' => $m];
+        $this->assertSame(1333, \App\Services\SchoolService::average([$line(1200), $line(1400), $line(1400), $line(null)]));
+        $this->assertSame(1500, \App\Services\SchoolService::average([$line(750, 1000)]));
+        $this->assertNull(\App\Services\SchoolService::average([$line(null)]));
         $this->assertGreaterThan(0, $r['notes']);
         $this->assertGreaterThan(0, $r['écrits cliniques']);
         $this->expectException(\RuntimeException::class);

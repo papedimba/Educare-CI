@@ -35,6 +35,23 @@ final class SchoolService
         return (int) $m[1] * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
     }
 
+    /**
+     * Moyenne sur 20 en centièmes, sans coefficient (les matières sans note sont ignorées). Entiers uniquement, arrondi au plus proche.
+     * @param list<array<string,mixed>> $grades lignes avec score_x100 et max_x100
+     */
+    public static function average(array $grades): ?int
+    {
+        $sum = 0;
+        $n = 0;
+        foreach ($grades as $g) {
+            if ($g['score_x100'] !== null) {
+                $sum += intdiv((int) $g['score_x100'] * self::DEFAULT_MAX_X100 * 2 + (int) $g['max_x100'], 2 * (int) $g['max_x100']);
+                $n++;
+            }
+        }
+        return $n === 0 ? null : intdiv(2 * $sum + $n, 2 * $n);
+    }
+
     public static function formatScore(?int $x100): string
     {
         if ($x100 === null) {
@@ -228,7 +245,7 @@ final class SchoolService
             unset($gr['comment_enc']);
         }
         return [
-            'group' => $g, 'child' => $p, 'period' => $period, 'grades' => $grades, 'canGrade' => $this->canGrade($actor, $g),
+            'group' => $g, 'child' => $p, 'period' => $period, 'grades' => $grades, 'average' => self::formatScore(self::average($grades)), 'canGrade' => $this->canGrade($actor, $g),
             'status' => $rc['status'] ?? null, 'published_at' => $rc['published_at'] ?? null,
             'appreciation' => $rc === null || $rc['appreciation_enc'] === null ? '' : $this->crypto->decrypt($rc['appreciation_enc'], self::PURPOSE),
         ];

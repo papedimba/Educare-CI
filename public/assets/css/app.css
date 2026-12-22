@@ -520,6 +520,7 @@ a.soc:hover { filter: brightness(1.12); }
   .print-signatures span { font-size: .8rem; color: #555; }
   .print-signatures p { flex-basis: 100%; margin: 1rem 0 0; border: 0; }
   tr, .card { break-inside: avoid; }
+  .pa-hero { display: none !important; }
 }
 
 .footer-legal a { color: #fff; text-decoration: underline; }

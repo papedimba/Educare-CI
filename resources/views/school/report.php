@@ -6,6 +6,8 @@
 <div class="table-responsive"><table class="table"><thead><tr><th>Matière</th><th>Note /20</th><th>Appréciation</th></tr></thead><tbody>
 <?php foreach ($rep['grades'] as $gr): ?><tr><td><?= e($gr['subject']) ?></td><td><?= e($gr['score'] === '' ? '—' : $gr['score']) ?></td><td><?= e($gr['comment']) ?></td></tr><?php endforeach; ?>
 <?php if ($rep['grades'] === []): ?><tr><td colspan="3" class="text-center text-muted">Aucune note pour cette période.</td></tr><?php endif; ?></tbody></table></div>
+<?php if ($rep['average'] !== ''): ?><p><strong>Moyenne : <?= e($rep['average']) ?> / 20</strong> <span class="small text-muted">(sans coefficient)</span></p><?php endif; ?>
+<p class="small text-muted no-print">À la publication, les parents voient les notes, les commentaires par matière, la moyenne et l'appréciation générale.</p>
 <div class="print-only mb-3"><h2 class="h6">Appréciation générale</h2><p class="pre-wrap"><?= e($rep['appreciation'] !== '' ? $rep['appreciation'] : '—') ?></p></div>
 <form method="post" action="<?= e($u) ?>" class="mb-3 no-print"><?= $v->csrfField() ?><input type="hidden" name="period" value="<?= e($rep['period']) ?>">
   <label class="form-label" for="appreciation">Appréciation générale</label><textarea class="form-control" id="appreciation" name="appreciation" rows="4" maxlength="3000"<?= $locked || !$rep['canGrade'] ? ' disabled' : '' ?>><?= e($rep['appreciation']) ?></textarea>

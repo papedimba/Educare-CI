@@ -7,6 +7,7 @@
   <div class="col-md-2 d-flex align-items-end"><button class="btn btn-outline-secondary" type="submit">Afficher</button></div>
 </form>
 <?php if ($sheet): ?>
+<p class="small text-muted no-print">Les commentaires saisis ici sont lus par les parents dès que le bulletin est publié.</p>
 <form method="post" action="/school/grades"><?= $v->csrfField() ?>
   <input type="hidden" name="group" value="<?= e($sel) ?>"><input type="hidden" name="period" value="<?= e($period) ?>"><input type="hidden" name="subject" value="<?= e($subject) ?>">
   <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Élève</th><th>Note /20</th><th>Appréciation</th></tr></thead><tbody>
