@@ -39,7 +39,7 @@
       <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Ouvrir le menu"><?= icon('menu', 24) ?></button>
       <div class="topbar-title"><?= e($title ?? '') ?></div>
       <?php if ($v->user): ?>
-      <a class="btn btn-icon position-relative" href="/notifications" aria-label="Notifications<?= $v->unread > 0 ? ' (' . (int) $v->unread . ' non lues)' : '' ?>"><?= icon('bell', 22) ?><?php if ($v->unread > 0): ?><span class="badge-dot"><?= (int) $v->unread ?></span><?php endif; ?></a>
+      <?php $size = 22; require __DIR__ . '/partials/bell.php'; ?>
       <span class="topbar-user d-none d-md-inline"><?= e($v->user['display_name']) ?></span>
       <?php endif; ?>
     </header>

@@ -43,7 +43,7 @@ $tabs = $cur ? [
 <header class="pa-bar no-print">
   <button class="btn btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#parentMenu" aria-controls="parentMenu" aria-label="Ouvrir le menu"><?= icon('menu', 28) ?></button>
   <a class="pa-brand" href="/portal"><img src="/assets/img/logo.jpg" alt="" width="46" height="45"><span><strong>CESPSY</strong><small>Cellule d'Éducation et de Suivi Psychologique</small></span></a>
-  <a class="btn btn-icon position-relative" href="/notifications" aria-label="Notifications<?= $v->unread > 0 ? ' (' . (int) $v->unread . ' non lues)' : '' ?>"><?= icon('bell', 26) ?><?php if ($v->unread > 0): ?><span class="badge-dot"><?= (int) $v->unread ?></span><?php endif; ?></a>
+  <?php $size = 26; require __DIR__ . '/partials/bell.php'; ?>
   <span class="pa-avatar" aria-hidden="true"><?= e($initials) ?></span>
 </header>
 

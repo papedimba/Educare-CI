@@ -504,6 +504,20 @@ a.soc:hover { filter: brightness(1.12); }
   .stack-mobile td[colspan] { display: block; text-align: center; }
 }
 
+/* Fenêtre des notifications (cloche) */
+.bell-panel { width: 22rem; max-width: calc(100vw - 1rem); padding: 0; right: 0; left: auto; border-radius: .8rem; box-shadow: 0 .6rem 1.6rem rgba(0,0,0,.16); overflow: hidden; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem .85rem; border-bottom: 1px solid #e3eae5; }
+.bell-list { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+.bell-item a { display: block; padding: .55rem .85rem; border-bottom: 1px solid #eef2ef; color: inherit; text-decoration: none; }
+.bell-item a:hover, .bell-item a:focus { background: var(--ec-green-soft); }
+.bell-item.is-unread a { border-left: 3px solid var(--ec-green); }
+.bell-item.is-unread .bell-subject { font-weight: 700; }
+.bell-subject, .bell-body, .bell-date { display: block; }
+.bell-body, .bell-date { font-size: .8rem; color: #5a6a60; }
+.bell-empty { padding: 1rem .85rem; color: #5a6a60; }
+.bell-all { display: block; text-align: center; padding: .6rem; font-weight: 600; }
+@media (max-width: 575.98px) { .bell-panel.dropdown-menu { position: fixed; top: 4.25rem; left: .5rem; right: .5rem; width: auto; } }
+
 /* Documents imprimables (bulletins, attestations) */
 .print-only { display: none; }
 @media print {

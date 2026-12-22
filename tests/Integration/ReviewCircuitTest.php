@@ -259,6 +259,10 @@ final class ReviewCircuitTest extends TestCase
         $this->as($this->pA)->post("$base/reply", ['kind' => 'REPONSE', 'body' => 'Merci encore']);
         $this->assertSame($before + 1, (int) $this->db->value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND channel = 'EMAIL'", [$this->ortho['id']]));
         $page = $this->as($this->ortho)->get('/notifications');
+        // la fenêtre de la cloche est présente sur les pages, avec le lien vers la liste complète
+        $home = $this->as($this->ortho)->get('/')->body;
+        $this->assertStringContainsString('bell-panel', $home);
+        $this->assertStringContainsString('Voir toutes les notifications', $home);
         $this->assertSame(200, $page->status);
         $this->assertStringContainsString('Réponse', $page->body);
         // le parent ne voit pas les notifications d'un autre

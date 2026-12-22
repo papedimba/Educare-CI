@@ -277,6 +277,7 @@ final class App
                 $view->actor = $request->attr('actor');
                 $view->user = $request->attr('user');
                 $view->unread = $this->c->get(NotificationService::class)->unreadCount((int) $request->attr('user')['id']);
+                $view->recent = $this->c->get(NotificationService::class)->inbox((int) $request->attr('user')['id'], 6);
                 if (($request->attr('user')['user_type'] ?? '') === 'GUARDIAN') {
                     $view->portalChildren = $this->c->get(PortalAccess::class)->children((int) $request->attr('user')['id']);
                 }

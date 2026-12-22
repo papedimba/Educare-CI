@@ -13,6 +13,8 @@ final class View
     public ?array $user = null;
     public string $currentPath = '/';
     public int $unread = 0;
+    /** Dernières notifications de l'utilisateur connecté (fenêtre de la cloche). @var list<array<string,mixed>> */
+    public array $recent = [];
     /** Enfants rattachés au compte parent connecté (gabarit du portail : navigation, sélecteur). @var list<array<string,mixed>> */
     public array $portalChildren = [];
 
