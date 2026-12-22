@@ -237,13 +237,43 @@ switch ($cmd) {
         try {
             $app = $boot();
             $r = (new \App\Services\Ops\DemoSeeder($app->c->get(Database::class), $app->c))->run($email);
+            $mods = new \App\Services\Ops\DemoSeederModules($app->c->get(Database::class), $app->c);
+            $r['modules'] = $mods->run($email);
+            $r['accounts'] = array_merge($r['accounts'], $mods->accounts);
         } catch (\Throwable $e) {
             fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
             exit(1);
         }
         echo "[OK] Données d'exemple chargées : {$r['children']} enfants, {$r['sessions']} séances, {$r['invoices']} factures, {$r['payments']} encaissements.\n";
+        foreach ($r['modules'] ?? [] as $label => $count) {
+            echo sprintf("  + %-24s %d\n", $label, $count);
+        }
         echo "Comptes du personnel (fictifs) : mot de passe temporaire à changer à la première connexion. À noter puis effacer ce fichier.\n";
         foreach ($r['accounts'] as [$mail, $pwd, $role]) {
+            echo sprintf("  %-34s %-22s %s\n", $mail, $pwd, $role);
+        }
+        break;
+
+    case 'demo:complete':
+        // Ajoute les modules d'EXEMPLE (classes, notes, loisirs, soutien, coaching, écoles, AESH, internat, transport, paie…) à des données de base déjà chargées.
+        $email = (string) ($argv[2] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || ($argv[3] ?? '') !== '--fictif') {
+            fwrite(STDERR, "Usage : php bin/console demo:complete <email du super administrateur> --fictif\n");
+            exit(1);
+        }
+        try {
+            $app = $boot();
+            $mods = new \App\Services\Ops\DemoSeederModules($app->c->get(Database::class), $app->c);
+            $res = $mods->run($email);
+        } catch (\Throwable $e) {
+            fwrite(STDERR, '[KO] ' . $e->getMessage() . "\n");
+            exit(1);
+        }
+        echo "[OK] Modules d'exemple chargés :\n";
+        foreach ($res as $label => $count) {
+            echo sprintf("  + %-24s %d\n", $label, $count);
+        }
+        foreach ($mods->accounts as [$mail, $pwd, $role]) {
             echo sprintf("  %-34s %-22s %s\n", $mail, $pwd, $role);
         }
         break;
@@ -316,5 +346,5 @@ switch ($cmd) {
         exit($errors === [] ? 0 : 1);
 
     default:
-        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | demo:seed <email> --fictif | demo:parents <email> --fictif | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
+        echo "Commandes : migrate | seed:base | keys:generate | user:create-superadmin <email> [nom] | user:reset-password <email> | crypto:rotate | accounting:verify | notifications:send | mail:test <adresse> | demo:seed <email> --fictif | demo:parents <email> --fictif | demo:complete <email> --fictif | health:check | backup:keygen | backup:run | backup:verify | backup:restore | maintenance:on | maintenance:off\n";
 }

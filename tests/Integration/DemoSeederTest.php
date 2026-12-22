@@ -39,4 +39,34 @@ final class DemoSeederTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $seeder->run('root@dm.local');
     }
+
+    public function testModulesAreLoadedOnTopOfTheBaseDemo(): void
+    {
+        $this->makeAntenne('DM_B');
+        $this->makeUser('root@dm.local', ['super_admin'], ['ALL']);
+        $c = $this->client()->app->c;
+        (new DemoSeeder($this->db, $c))->run('root@dm.local');
+        try {
+            $r = (new \App\Services\Ops\DemoSeederModules($this->db, $c))->run('root@dm.local');
+        } catch (\App\Exceptions\ValidationException $e) {
+            $this->fail('Validation : ' . json_encode($e->errors, JSON_UNESCAPED_UNICODE) . ' @ ' . $e->getTraceAsString());
+        }
+        // comptabilité équilibrée après paie, dépenses et encaissements
+        $this->assertSame((int) $this->db->value('SELECT SUM(debit) FROM journal_entry_lines'), (int) $this->db->value('SELECT SUM(credit) FROM journal_entry_lines'));
+        // les écrans des modules s'ouvrent avec les données d'exemple (droit complet), et l'Espace Parents aussi
+        $rootUser = $this->db->one("SELECT * FROM users WHERE email = 'root@dm.local'");
+        $this->db->update('users', ['mfa_enabled' => 1, 'mfa_secret' => 'x'], ['id' => $rootUser['id']]);
+        $cl = $this->client()->loginAs($rootUser);
+        foreach (['/children', '/direction', '/leisure', '/support', '/coaching', '/interventions', '/aesh', '/boarding'] as $url) {
+            $this->assertSame(200, $cl->get($url)->status, $url);
+        }
+        $parent = $this->db->one("SELECT * FROM users WHERE email = 'parent1.demo@example.test'");
+        $this->assertSame(302, $this->client()->loginAs($parent)->get('/portal')->status, 'changement de mot de passe exigé à la première connexion');
+        $this->db->update('users', ['must_change_password' => 0], ['id' => $parent['id']]);
+        $this->assertSame(200, $this->client()->loginAs($parent)->get('/portal')->status);
+        $this->assertGreaterThan(0, $r['notes']);
+        $this->assertGreaterThan(0, $r['écrits cliniques']);
+        $this->expectException(\RuntimeException::class);
+        (new \App\Services\Ops\DemoSeederModules($this->db, $c))->run('root@dm.local');
+    }
 }
