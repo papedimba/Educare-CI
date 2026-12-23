@@ -386,6 +386,8 @@ final class SiteCmsTest extends TestCase
         $html = $this->client()->get('/site/formulaires/contact')->body;
         $this->assertStringContainsString('openstreetmap.org/export/embed.html?bbox=-4.256000', $html);
         $this->assertStringNotContainsString('openstreetmap', $this->client()->get('/site/formulaires/rendez-vous')->body);
+        $home = $this->client()->get('/site')->body;
+        $this->assertGreaterThan(strpos($home, 'Rejoignez la communauté'), strpos($home, 'openstreetmap.org/export'));
     }
 
     public function testAboutSectionAndFiguresTitleAreEditable(): void

@@ -80,4 +80,5 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
     <a class="btn btn-lg btn-pill d-none d-md-inline-flex" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
     <a class="cta-chevron d-md-none" href="/site/formulaires/rendez-vous" aria-label="Demander un rendez-vous"><?= icon('arrow', 20) ?></a>
   </section>
+  <?php $identity = $id; require __DIR__ . '/_map.php'; ?>
 </div>
