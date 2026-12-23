@@ -87,6 +87,22 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
   </section>
   <?php endif; ?>
 
+  <?php if ($news !== []): ?>
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h4 fw-bold mb-0 text-green-dark">Actualités <span class="text-orange-dark">&amp; événements</span></h2><a class="small fw-semibold" href="/site/actualites">Voir toutes les actualités <?= icon('arrow', 14) ?></a></div>
+    <div class="row g-3">
+      <?php foreach (array_slice($news, 0, 3) as $n): ?>
+      <div class="col-lg-4"><a class="news-card" href="/site/actualites/<?= e($n['slug']) ?>">
+        <?php if ($n['cover_src']): ?><img src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="120" height="90" loading="lazy"><?php endif; ?>
+        <div><div class="date"><?= icon('calendar', 14) ?> <?= e(fr_date((string) $n['published_at'])) ?></div>
+        <h3 class="h6 mt-1 mb-1"><?= e($n['title']) ?></h3>
+        <p class="small mb-0"><?= e($n['summary']) ?></p></div>
+      </a></div>
+      <?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
+
   <section class="cta-band">
     <div class="d-flex align-items-center gap-3"><?= icon('users', 48) ?><div><h2 class="h4 mb-1">Rejoignez la communauté CESPSY</h2><p class="mb-0">Familles, partenaires, professionnels… Ensemble, offrons à chaque enfant les meilleures chances d'épanouissement.</p></div></div>
     <a class="btn btn-lg btn-pill d-none d-md-inline-flex" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
