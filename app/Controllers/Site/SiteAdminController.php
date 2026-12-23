@@ -242,7 +242,7 @@ final class SiteAdminController extends BaseController
     public function mediaIndex(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/media', ['title' => 'Images du site', 'rows' => $this->media()->list($a), 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage')]);
+        return $this->view('site_admin/media', ['title' => 'Images du site', 'rows' => $this->media()->list($a), 'canEdit' => $a->can('site.edit'), 'canManage' => $a->can('site.manage'), 'canPublish' => $a->can('site.publish'), 'slots' => \App\Services\Site\SiteMediaService::slots(), 'replaced' => $this->media()->replacements()]);
     }
 
     public function mediaUpload(Request $r): Response
@@ -257,7 +257,32 @@ final class SiteAdminController extends BaseController
         if ($bytes === null) {
             throw HttpException::notFound();
         }
-        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300']);
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-cache']);
+    }
+
+    public function mediaUpdate(Request $r): Response
+    {
+        return $this->go(fn () => $this->media()->update($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('alt'), $r->files['file'] ?? null, $r->str('rights') === '1', $r), 'Image modifiée.', '/site-admin/media');
+    }
+
+    public function photoFile(Request $r): Response
+    {
+        $a = $this->actor($r);
+        $bytes = ($a->can('site.edit') || $a->can('site.publish') || $a->can('site.manage')) ? $this->media()->slotBytes($r->params['item']) : null;
+        if ($bytes === null) {
+            throw HttpException::notFound();
+        }
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-cache']);
+    }
+
+    public function photoReplace(Request $r): Response
+    {
+        return $this->go(fn () => $this->media()->replaceSlot($this->actor($r), $r->params['item'], $r->files['file'] ?? null, $r->str('alt'), $r->str('rights') === '1', $r), 'Photo remplacée.', '/site-admin/media');
+    }
+
+    public function photoRestore(Request $r): Response
+    {
+        return $this->go(fn () => $this->media()->restoreSlot($this->actor($r), $r->params['item'], $r), 'Photo d\'origine rétablie.', '/site-admin/media');
     }
 
     public function mediaRetire(Request $r): Response

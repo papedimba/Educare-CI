@@ -33,7 +33,17 @@ final class PublicSiteController extends BaseController
         if ($bytes === null) {
             throw HttpException::notFound();
         }
-        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=86400']);
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300']);
+    }
+
+    public function photo(Request $r): Response
+    {
+        $this->site();
+        $bytes = $this->c->get(SiteMediaService::class)->slotBytes($r->params['item'] ?? '');
+        if ($bytes === null) {
+            throw HttpException::notFound();
+        }
+        return new Response(200, $bytes, ['Content-Type' => 'image/jpeg', 'Content-Length' => (string) strlen($bytes), 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300']);
     }
 
     private function page(string $template, string $title, array $data = [], int $status = 200): Response
@@ -48,7 +58,7 @@ final class PublicSiteController extends BaseController
                 $legal['/site/pages/' . $slug] = $label;
             }
         }
-        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes, 'social' => $s->socialLinks(), 'identity' => $s->identity(), 'legal' => $legal], $status, 'layout_public');
+        return $this->view($template, $data + ['title' => $title, 'menu' => $menu, 'antennes' => $antennes, 'social' => $s->socialLinks(), 'identity' => $s->identity(), 'legal' => $legal, 'photoAlt' => array_map(static fn (array $x): string => $x['alt'], $this->c->get(SiteMediaService::class)->replacements())], $status, 'layout_public');
     }
 
     public function home(Request $r): Response

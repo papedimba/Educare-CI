@@ -89,6 +89,30 @@ final class SiteMediaTest extends TestCase
         return $this->media->upload($actor ?? $this->actor($this->assist), $file ?? $this->file(), 'Façade', 'Vue de la façade du centre', $rights, $this->req);
     }
 
+    public function testBuiltInPhotoCanBeReplacedAndRestoredAndUploadedImageEdited(): void
+    {
+        $dg = $this->actor($this->dg);
+        $original = $this->media->slotBytes('internat');
+        $this->assertNotNull($original);
+        $this->assertNull($this->media->slotBytes('../../.env'));
+        $this->media->replaceSlot($dg, 'internat', $this->file(), 'Nouvelle chambre', true, $this->req);
+        $uuid = $this->media->replacements()['internat']['uuid'];
+        $this->assertNotSame($original, $this->media->slotBytes('internat'));
+        try {
+            $this->media->retire($dg, $uuid, $this->req);
+            $this->fail('image utilisée');
+        } catch (\App\Exceptions\ValidationException) {
+        }
+        $this->media->update($dg, $uuid, 'Chambre', 'Chambre rénovée', $this->file('jpg', 200, 100), true, $this->req);
+        $this->assertSame(['Chambre rénovée', 200], [$this->media->replacements()['internat']['alt'], (int) $this->media->find($uuid)['width']]);
+        $this->media->restoreSlot($dg, 'internat', $this->req);
+        $this->assertSame($original, $this->media->slotBytes('internat'));
+        $this->assertNull($this->media->find($uuid));
+        $page = $this->client()->loginAs($this->dg)->get('/site-admin/media');
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('/site-admin/photo/accompagnement-portrait', $page->body);
+    }
+
     public function testUploadReencodesToJpegAndStoresOutsideDocumentRoot(): void
     {
         foreach (['png', 'jpg', 'webp'] as $fmt) {
@@ -245,7 +269,7 @@ final class SiteMediaTest extends TestCase
         $this->site->publish($dg, $n2, $this->req);
         $this->site->saveSettings($dg, true, 12, [], $this->req);
         $home = $this->client()->get('/site')->body;
-        $this->assertStringContainsString('src="/assets/img/site/formation-aesh.jpg"', $home);
+        $this->assertStringContainsString('src="/site/photo/formation-aesh"', $home);
         $this->assertStringContainsString("src=\"/site/media/$uuid\"", $home);
         $this->assertStringContainsString('class="news-card"', $home);
         // l'image utilisée comme couverture ne se retire pas ; couverture conservée dans une nouvelle version

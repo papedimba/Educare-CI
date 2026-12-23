@@ -177,22 +177,22 @@ final class SiteTest extends TestCase
         $this->assertStringNotContainsString('<script>alert', $body);
         $this->assertStringContainsString('&lt;script&gt;', $body);
         // Photos de l'accueil : fichiers statiques présents, texte alternatif renseigné, aucun style en ligne (CSP).
-        preg_match_all('#<img[^>]+src="(/assets/img/site/[a-z-]+\.jpg)"[^>]*>#', $body, $imgs);
+        preg_match_all('#<img[^>]+src="(/site/photo/[a-z-]+)"[^>]*>#', $body, $imgs);
         $this->assertCount(1, $imgs[1], 'façade (la galerie « Vie du centre » est remplacée par les couvertures d\'actualités)');
         $this->assertStringContainsString('class="hero-photo" role="img" aria-label=', $body, 'photo d\'en-tête : fond CSS décrit pour les lecteurs d\'écran');
-        $this->assertStringContainsString('/assets/img/site/accompagnement-individuel.jpg', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'));
+        $this->assertStringContainsString('/site/photo/accompagnement-individuel', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'));
         $this->assertFileExists(dirname(__DIR__, 2) . '/public/assets/img/site/accompagnement-individuel.jpg');
         foreach ($imgs[0] as $i => $tag) {
-            $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $imgs[1][$i]);
+            $this->assertSame(200, $this->client()->get($imgs[1][$i])->status);
             $this->assertMatchesRegularExpression('/alt="[^"]{5,}"/', $tag);
         }
         $this->assertStringContainsString('data-to-top', $body, 'bouton Retour en haut');
         $this->assertStringNotContainsString(' style=', $body);
         // Photos des cartes de services : fournies par la feuille de style, les fichiers doivent exister.
-        preg_match_all('#url\("(/assets/img/site/[a-z-]+\.jpg)"\)#', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'), $bg);
+        preg_match_all('#url\("(/site/photo/[a-z-]+)"\)#', (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/app.css'), $bg);
         $this->assertCount(10, $bg[1], '7 cartes de services + photo du bandeau d\'accueil + photo verticale mobile et tablette');
         foreach ($bg[1] as $f) {
-            $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $f);
+            $this->assertSame(200, $this->client()->get($f)->status, $f);
         }
         $this->assertSame(404, $this->client()->get('/site/actualites/' . $draftSlug)->status, 'brouillon invisible');
         $this->site->publish($this->actor($this->dg), $n, $this->req);

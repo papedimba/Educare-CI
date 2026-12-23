@@ -69,6 +69,7 @@ return static function (Router $r): void {
     $r->get('/site', [PublicSiteController::class, 'home']);
     $r->get('/site/pages/{item}', [PublicSiteController::class, 'show']);
     $r->get('/site/media/{item}', [PublicSiteController::class, 'media']);
+    $r->get('/site/photo/{item}', [PublicSiteController::class, 'photo']);
     $r->get('/site/actualites', [PublicSiteController::class, 'news']);
     $r->get('/site/actualites/{item}', [PublicSiteController::class, 'newsItem']);
     $r->get('/site/antennes', [PublicSiteController::class, 'antennes']);
@@ -367,6 +368,10 @@ return static function (Router $r): void {
     $r->get('/site-admin/media', [SiteAdminController::class, 'mediaIndex'], $sa);
     $r->post('/site-admin/media', [SiteAdminController::class, 'mediaUpload'], ['auth', 'perm:site.edit']);
     $r->get('/site-admin/media/{uuid}/file', [SiteAdminController::class, 'mediaFile'], $sa);
+    $r->post('/site-admin/media/{uuid}', [SiteAdminController::class, 'mediaUpdate'], ['auth', 'perm:site.publish']);
+    $r->get('/site-admin/photo/{item}', [SiteAdminController::class, 'photoFile'], $sa);
+    $r->post('/site-admin/photo/{item}', [SiteAdminController::class, 'photoReplace'], ['auth', 'perm:site.publish']);
+    $r->post('/site-admin/photo/{item}/restore', [SiteAdminController::class, 'photoRestore'], ['auth', 'perm:site.publish']);
     $r->post('/site-admin/media/{uuid}/retire', [SiteAdminController::class, 'mediaRetire'], ['auth', 'perm:site.manage']);
     $r->get('/site-admin/menu', [SiteAdminController::class, 'menu'], ['auth', 'perm:site.manage']);
     $r->post('/site-admin/menu', [SiteAdminController::class, 'addMenuItem'], ['auth', 'perm:site.manage']);

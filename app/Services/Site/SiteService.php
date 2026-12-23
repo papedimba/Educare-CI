@@ -86,8 +86,14 @@ final class SiteService
             return $alt === null ? ['src' => null, 'alt' => ''] : ['src' => '/site/media/' . substr($key, 6), 'alt' => (string) $alt];
         }
         return isset(SiteCmsService::PHOTOS[$key])
-            ? ['src' => '/assets/img/site/' . $key . '.jpg', 'alt' => SiteCmsService::PHOTOS[$key][1]]
+            ? ['src' => '/site/photo/' . $key, 'alt' => $this->replacedAlt($key) ?? SiteCmsService::PHOTOS[$key][1]]
             : ['src' => null, 'alt' => ''];
+    }
+
+    private function replacedAlt(string $key): ?string
+    {
+        $v = $this->db->value('SELECT m.alt_text FROM settings s JOIN site_media m ON m.uuid = s.setting_value AND m.retired_at IS NULL WHERE s.antenne_id IS NULL AND s.setting_key = ?', ['site.photo.' . $key]);
+        return $v === null ? null : (string) $v;
     }
 
     /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
@@ -258,7 +264,7 @@ final class SiteService
         if (str_starts_with($key, 'media:') && (string) ($row['media_alt'] ?? '') !== '') {
             [$row['cover_src'], $row['cover_alt']] = ['/site/media/' . substr($key, 6), (string) $row['media_alt']];
         } elseif (isset(SiteCmsService::PHOTOS[$key])) {
-            [$row['cover_src'], $row['cover_alt']] = ['/assets/img/site/' . $key . '.jpg', SiteCmsService::PHOTOS[$key][1]];
+            [$row['cover_src'], $row['cover_alt']] = ['/site/photo/' . $key, $this->replacedAlt($key) ?? SiteCmsService::PHOTOS[$key][1]];
         }
         return $row;
     }

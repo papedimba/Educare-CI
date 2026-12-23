@@ -2,7 +2,7 @@
 $id = $identity ?? require __DIR__ . '/_identity.php';
 ?>
 <section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
-  <div class="hero-photo" role="img" aria-label="Une professionnelle et un enfant construisent ensemble avec des briques de couleur"></div>
+  <div class="hero-photo" role="img" aria-label="<?= e($photoAlt['accompagnement-individuel'] ?? 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur') ?>"></div>
   <div class="container hero-inner">
     <div class="hero-text">
       <h1>Accompagner chaque enfant vers son <em>plein potentiel</em></h1>

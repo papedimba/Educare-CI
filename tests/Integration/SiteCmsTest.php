@@ -143,7 +143,7 @@ final class SiteCmsTest extends TestCase
         $this->assertStringNotContainsString('href="https://exemple.test"', $b, 'aucun lien extérieur');
         $this->assertStringNotContainsString('href="javascript:', $b);
         $this->assertStringNotContainsString('<script>alert', $b);
-        $this->assertStringContainsString('/assets/img/site/transport.jpg', $b, 'photo choisie dans la bibliothèque');
+        $this->assertStringContainsString('/site/photo/transport', $b, 'photo choisie dans la bibliothèque');
         $this->assertStringContainsString('Ce que coûte l&#039;accompagnement.', $b);
         $this->assertStringNotContainsString('style=', $b);
         $this->assertFileExists(dirname(__DIR__, 2) . '/public/assets/img/site/transport.jpg');
@@ -379,7 +379,7 @@ final class SiteCmsTest extends TestCase
         $this->fails(fn () => $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['about' => ['photo' => '../etc'] + $id['about']]));
         $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, $id);
         $html = $this->client()->get('/site')->body;
-        foreach (['Qui sommes <span class="text-orange-dark">&lt;nous&gt;', '/assets/img/site/internat.jpg', 'Notre but', 'Notre centre', 'en bref'] as $want) {
+        foreach (['Qui sommes <span class="text-orange-dark">&lt;nous&gt;', '/site/photo/internat', 'Notre but', 'Notre centre', 'en bref'] as $want) {
             $this->assertStringContainsString($want, $html);
         }
         $this->assertStringNotContainsString('Notre vision', $html);

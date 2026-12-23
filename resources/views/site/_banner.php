@@ -19,6 +19,10 @@ if (isset($bannerPhotoKey)) { // page libre ou page du socle : photo choisie dan
 } else {
     [$bannerPhoto, $bannerAlt, $bannerLead] = $bannerId['banners'][$bannerKey] ?? $bannerId['banners']['presentation'];
 }
+if (($bannerSrc ?? null) === null) {
+    $bannerSrc = '/site/photo/' . $bannerPhoto;
+    $bannerAlt = $photoAlt[$bannerPhoto] ?? $bannerAlt;
+}
 ?>
 <section class="site-hero site-banner">
   <div class="container py-4 py-lg-5">
@@ -28,7 +32,7 @@ if (isset($bannerPhotoKey)) { // page libre ou page du socle : photo choisie dan
         <?php if ($bannerLead !== ''): ?><p class="lead mb-0"><?= e($bannerLead) ?></p><?php endif; ?>
       </div>
       <div class="col-md-5 text-center text-md-end">
-        <img class="site-banner-photo" src="<?= e($bannerSrc ?? '/assets/img/site/' . $bannerPhoto . '.jpg') ?>" alt="<?= e($bannerAlt) ?>" width="1100" height="619" loading="eager">
+        <img class="site-banner-photo" src="<?= e($bannerSrc) ?>" alt="<?= e($bannerAlt) ?>" width="1100" height="619" loading="eager">
       </div>
     </div>
   </div>
