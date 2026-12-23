@@ -273,7 +273,7 @@ final class SiteAdminController extends BaseController
                 $photo = $identity['about']['photo'] ?? '';
                 $identity['about']['photo'] = $this->picked($r, 'about', is_string($photo) ? $photo : '');
             }
-            $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, null, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? [])), $identity);
+            $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, null, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? [])), $identity, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['carousel'] ?? [])));
         }, 'Réglages enregistrés.', '/site-admin/settings');
     }
 

@@ -57,6 +57,19 @@ final class SiteService
      * Coordonnées et chiffres affichés par le site : valeurs saisies dans les réglages, à défaut valeurs provisoires de `_identity.php`.
      * Une valeur saisie vide masque l'élément. @return array<string,mixed>
      */
+    /** Réglages du carrousel de l'accueil : [défaut, minimum, maximum]. */
+    public const CAROUSEL = ['autoplay' => [1, 0, 1], 'interval' => [7, 3, 30], 'news' => [5, 0, 8], 'fade' => [1, 0, 1], 'arrows' => [1, 0, 1], 'hover' => [1, 0, 1], 'quote' => [1, 0, 1]];
+
+    /** @return array<string,int> */
+    public function carousel(): array
+    {
+        $c = [];
+        foreach (self::CAROUSEL as $k => [$default, $min, $max]) {
+            $c[$k] = max($min, min($max, (int) $this->setting('site.carousel.' . $k, (string) $default)));
+        }
+        return $c;
+    }
+
     public function identity(): array
     {
         $id = require dirname(__DIR__, 3) . '/resources/views/site/_identity.php';
@@ -133,6 +146,7 @@ final class SiteService
     {
         $this->need($actor, 'site.manage');
         return [
+            'carousel' => $this->carousel(),
             'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'identity' => $this->identity(), 'social' => $this->socialLinks(),
             'photos' => SiteCmsService::PHOTOS, 'media' => $this->db->all('SELECT uuid, title FROM site_media WHERE retired_at IS NULL ORDER BY title LIMIT 300'),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
@@ -140,7 +154,7 @@ final class SiteService
     }
 
     /** @param list<string> $listedAntennes uuid des antennes affichées publiquement */
-    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null, ?array $social = null, ?array $identity = null): void
+    public function saveSettings(Actor $actor, bool $enabled, int $retention, array $listedAntennes, Request $request, ?bool $fourEyes = null, ?array $social = null, ?array $identity = null, ?array $carousel = null): void
     {
         $this->need($actor, 'site.manage');
         if ($retention < 1 || $retention > 60) {
@@ -230,6 +244,14 @@ final class SiteService
                 $idSet["site.identity.figure.$i.num"] = $num;
                 $idSet["site.identity.figure.$i.label"] = $lab;
             }
+        }
+        foreach ($carousel === null ? [] : self::CAROUSEL as $k => [$default, $min, $max]) {
+            $v = (string) ($carousel[$k] ?? ($max === 1 ? '0' : $default));
+            if (!ctype_digit($v) || (int) $v < $min || (int) $v > $max) {
+                $errors['carousel_' . $k] = "Carrousel : valeur attendue entre $min et $max.";
+                continue;
+            }
+            $idSet['site.carousel.' . $k] = (string) (int) $v;
         }
         if ($errors !== []) {
             throw new ValidationException($errors);

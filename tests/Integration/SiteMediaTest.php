@@ -290,7 +290,7 @@ final class SiteMediaTest extends TestCase
         $home = $this->client()->get('/site')->body;
         $this->assertStringContainsString('src="/site/photo/formation-aesh"', $home);
         $this->assertStringContainsString("src=\"/site/media/$uuid\"", $home);
-        $this->assertStringContainsString('site-news-slide', $home);
+        $this->assertStringContainsString('slide-news', $home);
         $this->assertStringContainsString('id="home-carousel"', $home);
         $this->assertStringContainsString('class="news-card"', $home);
         // l'image utilisée comme couverture ne se retire pas ; couverture conservée dans une nouvelle version

@@ -349,6 +349,19 @@ final class SiteCmsTest extends TestCase
             $this->assertStringContainsString('href="/site/pages/' . $slug . '"', $home);
             $this->assertSame(200, $this->client()->get("/site/pages/$slug")->status, $slug);
         }
+        // carrousel réglable : durée, effet, et suppression (0 actualité) sans retirer la liste du bas
+        $this->assertStringContainsString('data-interval="7"', $home);
+        $save = fn (array $c) => $this->site->saveSettings($this->actor($this->dg), true, 12, [], $this->req, null, null, null, $c);
+        $this->fails(fn () => $save(['interval' => '1']), ValidationException::class);
+        $save(['interval' => '12', 'news' => '5', 'autoplay' => '1']);
+        $tuned = $this->client()->get('/site')->body;
+        $this->assertStringContainsString('data-interval="12"', $tuned);
+        $this->assertStringNotContainsString('carousel-fade', $tuned);
+        $this->assertStringNotContainsString('data-bs-slide="next"', $tuned);
+        $save(['news' => '0']);
+        $off = $this->client()->get('/site')->body;
+        $this->assertStringNotContainsString('slide-news', $off);
+        $this->assertStringContainsString('class="news-card"', $off);
         // idempotent : rien n'est écrasé ni dupliqué
         $again = $starter->install($this->actor($this->dg), false, $this->req);
         $this->assertSame(0, $again['pages']);

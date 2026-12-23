@@ -1,7 +1,8 @@
 <?php /** @var App\Core\View $v */
 $id = $identity ?? require __DIR__ . '/_identity.php';
 ?>
-<div id="home-carousel" class="carousel slide carousel-fade home-carousel"<?= $news !== [] ? ' data-autoplay aria-roledescription="carrousel"' : '' ?>>
+<?php $cs = $carousel; $multi = $news !== []; $auto = $multi && $cs['autoplay'] === 1; ?>
+<div id="home-carousel" class="carousel slide<?= $cs['fade'] ? ' carousel-fade' : '' ?> home-carousel"<?= $multi ? ' aria-roledescription="carrousel"' : '' ?><?= $auto ? ' data-autoplay data-interval="' . (int) $cs['interval'] . '" data-hover="' . (int) $cs['hover'] . '"' : '' ?>>
 <div class="carousel-inner">
 <div class="carousel-item active">
 <section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
@@ -16,30 +17,34 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
       </div>
     </div>
   </div>
-  <div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div>
+  <?php if ($cs['quote']): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div><?php endif; ?>
 </section>
 </div>
-<?php foreach ($news as $n): ?>
+<?php foreach ($news as $n): $words = preg_split('/\s+/u', trim((string) $n['title'])) ?: []; $end = implode(' ', array_splice($words, -min(2, max(0, count($words) - 1)) ?: count($words))); ?>
 <div class="carousel-item">
-<section class="site-hero site-news-slide" aria-label="Actualité">
-  <div class="container"><div class="row align-items-center g-3 g-md-4">
-    <div class="col-md-<?= $n['cover_src'] ? '6' : '9' ?> order-2 order-md-1">
+<section class="site-hero site-hero-home slide-news" aria-label="Actualité">
+  <div class="hero-photo"><img src="<?= e($n['cover_src'] ?: '/site/photo/accompagnement-individuel') ?>" alt="<?= e($n['cover_src'] ? $n['cover_alt'] : '') ?>" loading="lazy"></div>
+  <div class="container hero-inner">
+    <div class="hero-text">
       <div class="slide-kicker">Actualités &amp; événements · <?= e(fr_date((string) $n['published_at'])) ?></div>
-      <h2><?= e($n['title']) ?></h2>
+      <h2><?= e(implode(' ', $words)) ?> <em><?= e($end) ?></em></h2>
       <p class="lead"><?= e($n['summary']) ?></p>
-      <div class="d-flex flex-wrap align-items-center gap-3"><a class="btn btn-orange btn-pill" href="/site/actualites/<?= e($n['slug']) ?>">Lire la suite <?= icon('arrow', 16) ?></a><a class="slide-all" href="/site/actualites">Toutes les actualités</a></div>
+      <div class="d-flex flex-nowrap gap-2 mt-3 hero-actions">
+        <a class="btn btn-orange btn-pill btn-lg" href="/site/actualites/<?= e($n['slug']) ?>">Lire la suite <?= icon('arrow', 18) ?></a>
+        <a class="btn btn-light btn-pill btn-lg" href="/site/actualites">Toutes les actualités</a>
+      </div>
     </div>
-    <?php if ($n['cover_src']): ?><div class="col-md-6 order-1 order-md-2 text-center"><img class="site-hero-photo" src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="480" height="300" loading="lazy"></div><?php endif; ?>
-  </div></div>
+  </div>
+  <?php if ($cs['quote']): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div><?php endif; ?>
 </section>
 </div>
 <?php endforeach; ?>
 </div>
-<?php if ($news !== []): ?>
+<?php if ($multi): ?>
 <div class="home-carousel-nav">
-  <button type="button" data-bs-target="#home-carousel" data-bs-slide="prev" aria-label="Diapositive précédente">‹</button>
-  <button type="button" data-carousel-pause aria-pressed="false" aria-label="Arrêter le défilement">❚❚</button>
-  <button type="button" data-bs-target="#home-carousel" data-bs-slide="next" aria-label="Diapositive suivante">›</button>
+  <?php if ($cs['arrows']): ?><button type="button" data-bs-target="#home-carousel" data-bs-slide="prev" aria-label="Diapositive précédente">‹</button><?php endif; ?>
+  <?php if ($auto): ?><button type="button" data-carousel-pause aria-pressed="false" aria-label="Arrêter le défilement">❚❚</button><?php endif; ?>
+  <?php if ($cs['arrows']): ?><button type="button" data-bs-target="#home-carousel" data-bs-slide="next" aria-label="Diapositive suivante">›</button><?php endif; ?>
 </div>
 <?php endif; ?>
 </div>
@@ -87,11 +92,11 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
   </section>
   <?php endif; ?>
 
-  <?php if ($news !== []): ?>
+  <?php if ($latest !== []): ?>
   <section class="mb-5">
     <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h4 fw-bold mb-0 text-green-dark">Actualités <span class="text-orange-dark">&amp; événements</span></h2><a class="small fw-semibold" href="/site/actualites">Voir toutes les actualités <?= icon('arrow', 14) ?></a></div>
     <div class="row g-3">
-      <?php foreach (array_slice($news, 0, 3) as $n): ?>
+      <?php foreach (array_slice($latest, 0, 3) as $n): ?>
       <div class="col-lg-4"><a class="news-card" href="/site/actualites/<?= e($n['slug']) ?>">
         <?php if ($n['cover_src']): ?><img src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="120" height="90" loading="lazy"><?php endif; ?>
         <div><div class="date"><?= icon('calendar', 14) ?> <?= e(fr_date((string) $n['published_at'])) ?></div>

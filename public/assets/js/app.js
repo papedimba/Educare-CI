@@ -32,13 +32,15 @@ document.addEventListener('click', function (e) {
   if (!box || !window.bootstrap) { return; }
   var carousel = window.bootstrap.Carousel.getOrCreateInstance(box, { interval: false, ride: false });
   var stop = box.querySelector('[data-carousel-pause]');
+  var delay = (parseInt(box.getAttribute('data-interval'), 10) || 7) * 1000;
+  var onHover = box.getAttribute('data-hover') === '1';
   var stopped = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show() { stop.textContent = stopped ? '►' : '❚❚'; stop.setAttribute('aria-pressed', stopped ? 'true' : 'false'); stop.setAttribute('aria-label', stopped ? 'Relancer le défilement' : 'Arrêter le défilement'); }
   stop.addEventListener('click', function () { stopped = !stopped; show(); });
   show();
   window.setInterval(function () {
-    if (!stopped && !document.hidden && !box.matches(':hover') && !box.querySelector('.carousel-inner :focus')) { carousel.next(); }
-  }, 7000);
+    if (!stopped && !document.hidden &&  !(onHover && box.matches(':hover')) && !box.querySelector('.carousel-inner :focus')) { carousel.next(); }
+  }, delay);
 })();
 
 // Image choisie sans la case « droit de publier » : on le rappelle sur place, sans envoyer le formulaire (rien n'est perdu).

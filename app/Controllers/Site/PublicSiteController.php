@@ -64,7 +64,9 @@ final class PublicSiteController extends BaseController
     public function home(Request $r): Response
     {
         $s = $this->site();
-        return $this->page('site/home', 'Accueil', ['doc' => $s->livePage('accueil'), 'live' => $s->liveSlugs(), 'news' => $s->liveNews(5)]);
+        $cs = $s->carousel();
+        $latest = $s->liveNews(max(3, $cs['news']));
+        return $this->page('site/home', 'Accueil', ['doc' => $s->livePage('accueil'), 'live' => $s->liveSlugs(), 'carousel' => $cs, 'news' => array_slice($latest, 0, $cs['news']), 'latest' => array_slice($latest, 0, 3)]);
     }
 
     public function show(Request $r): Response
