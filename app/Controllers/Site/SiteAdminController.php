@@ -48,6 +48,15 @@ final class SiteAdminController extends BaseController
         return 'media:' . $this->media()->upload($this->actor($r), $file, mb_substr($alt, 0, 120), $alt, $r->str($prefix . '_rights') === '1', $r);
     }
 
+    /** Photo du bandeau choisie depuis le formulaire d'un contenu de page (rien à faire si elle ne change pas). */
+    private function setBanner(Request $r, string $slug, string $photo): void
+    {
+        $p = $this->cms()->pageInfo($slug);
+        if ($p !== null && (string) $p['banner_photo'] !== $photo) {
+            $this->cms()->updatePage($this->actor($r), (string) $p['uuid'], (string) $p['label'], $photo, (string) $p['banner_intro'], $r);
+        }
+    }
+
     private function go(callable $fn, string $ok, string $to): Response
     {
         try {
@@ -71,7 +80,11 @@ final class SiteAdminController extends BaseController
         $publish = $r->str('action') === 'publish';
         try {
             [$kind, $slug] = array_pad(explode(':', $r->str('kind'), 2), 2, '');
-            $uuid = $this->s()->createAndMaybePublish($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $this->picked($r, 'cover', $r->str('cover')), $publish);
+            $image = $this->picked($r, 'cover', $r->str('cover'));
+            $uuid = $this->s()->createAndMaybePublish($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $image, $publish);
+            if ($kind === 'PAGE' && $image !== '') {
+                $this->setBanner($r, $slug, $image);
+            }
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin');
@@ -85,6 +98,8 @@ final class SiteAdminController extends BaseController
         $a = $this->actor($r);
         $c = $this->s()->content($a, $r->params['uuid']);
         return $this->view('site_admin/content', [
+            // la page d'accueil n'a pas de bandeau : ses photos se changent dans « Images »
+            'pageInfo' => $c['kind'] === 'PAGE' && $c['slug'] !== 'accueil' ? $this->cms()->pageInfo((string) $c['slug']) : null,
             'title' => 'Contenu — ' . $c['title'], 'c' => $c, 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(),
             'canEdit' => $a->can('site.edit') && $c['status'] !== 'ARCHIVE',
             'canPublish' => $a->can('site.publish'),
@@ -97,7 +112,12 @@ final class SiteAdminController extends BaseController
         $publish = $r->str('action') === 'publish';
         $to = '/site-admin/contents/' . $r->params['uuid'];
         try {
-            $to = '/site-admin/contents/' . $this->s()->save($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $this->picked($r, 'cover', $r->str('cover')), $publish);
+            $c = $this->s()->content($this->actor($r), $r->params['uuid']);
+            $image = $this->picked($r, 'cover', $r->str('cover'));
+            $to = '/site-admin/contents/' . $this->s()->save($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $image, $publish);
+            if ($c['kind'] === 'PAGE' && isset($r->post['cover'])) {
+                $this->setBanner($r, (string) $c['slug'], $image);
+            }
             $this->flash('success', $publish ? 'Contenu publié.' : 'Brouillon enregistré.');
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));

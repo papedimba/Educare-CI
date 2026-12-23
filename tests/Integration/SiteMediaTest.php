@@ -263,6 +263,12 @@ final class SiteMediaTest extends TestCase
         $cover = (string) $this->db->value("SELECT cover_photo FROM site_content WHERE title = 'Actualité illustrée'");
         $this->assertStringStartsWith('media:', $cover);
         $this->assertNotSame('media:' . $left, $cover);
+        // modification d'un contenu de page : la photo choisie devient le bandeau de la page
+        $dg->post('/site-admin/contents', ['kind' => 'PAGE:presentation', 'title' => 'Présentation', 'body' => 'Texte de présentation.', 'cover' => '', 'action' => 'publish']);
+        $page = (string) $this->db->value("SELECT uuid FROM site_content WHERE slug = 'presentation'");
+        $this->assertStringContainsString('Photo du bandeau de la page', $dg->get("/site-admin/contents/$page")->body);
+        $dg->post("/site-admin/contents/$page", ['title' => 'Présentation', 'body' => 'Texte de présentation.', 'cover' => 'transport', 'action' => 'publish']);
+        $this->assertSame('transport', $this->db->value("SELECT banner_photo FROM site_pages WHERE slug = 'presentation'"));
     }
 
     public function testNewsCoverUsesLibraryOrUploadedImage(): void
