@@ -239,9 +239,9 @@ function rich_text(string $text): string
         $line = rtrim($raw);
         if ($line === '') {
             $flush();
-        } elseif (preg_match('#^!\[([^\]\n]{3,150})\]\(/site/media/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\)$#', $line, $img) === 1) {
+        } elseif (preg_match('#^!\[([^\]\n]{3,150})\]\(/site/media/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\)(?:\{(petite|moyenne)\})?$#', $line, $img) === 1) {
             $flush();
-            $html .= '<figure class="rich-figure"><img src="/site/media/' . e($img[2]) . '" alt="' . e($img[1]) . '" loading="lazy"><figcaption>' . e($img[1]) . '</figcaption></figure>';
+            $html .= '<figure class="rich-figure' . (isset($img[3]) ? ' rich-' . $img[3] : '') . '"><img src="/site/media/' . e($img[2]) . '" alt="' . e($img[1]) . '" loading="lazy"><figcaption>' . e($img[1]) . '</figcaption></figure>';
         } elseif (preg_match('/^(#{2,3}) (.+)$/', $line, $h) === 1) {
             $flush();
             $html .= $h[1] === '##' ? '<h2 class="h4 fw-bold">' . $inline($h[2]) . '</h2>' : '<h3 class="h5 fw-semibold">' . $inline($h[2]) . '</h3>';
@@ -270,7 +270,7 @@ function rich_text(string $text): string
 function plain_excerpt(string $text, int $max = 280): string
 {
     foreach (preg_split("/\n\s*\n/", str_replace("\r\n", "\n", trim($text))) ?: [] as $block) {
-        $block = trim((string) preg_replace(['/^#{2,3} .*$/m', '/^!\[[^\]]*\]\([^)]*\)$/m', '/^(- |\d+\. )/m'], '', $block));
+        $block = trim((string) preg_replace(['/^#{2,3} .*$/m', '/^!\[[^\]]*\]\([^)]*\)(\{(petite|moyenne)\})?$/m', '/^(- |\d+\. )/m'], '', $block));
         $block = trim((string) preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $block));
         $block = str_replace('**', '', $block);
         $block = trim((string) preg_replace('/(?<![*\w])\*([^\s*][^*]*)\*(?![*\w])/u', '$1', $block));

@@ -1,5 +1,5 @@
 /* Éditeur visuel du site public (JavaScript natif, sans dépendance).
- * Le texte reste stocké dans le format sobre du site (## titre, - liste, **gras**, *italique*, [texte](/site/…), ![description](/site/media/…)) :
+ * Le texte reste stocké dans le format sobre du site (## titre, - liste, **gras**, *italique*, [texte](/site/…), ![description](/site/media/…){petite|moyenne}) :
  * l'éditeur n'envoie jamais de HTML, le serveur ne fait confiance qu'à ce format. */
 (function () {
   'use strict';
@@ -26,8 +26,8 @@
     }
     if (text !== '') { parent.appendChild(document.createTextNode(text)); }
   }
-  function figure(uuid, alt) {
-    var f = el('figure', 'rich-figure'); f.setAttribute('contenteditable', 'false'); f.setAttribute('data-uuid', uuid); f.setAttribute('data-alt', alt);
+  function figure(uuid, alt, size) {
+    var f = el('figure', 'rich-figure' + (size ? ' rich-' + size : '')); f.setAttribute('data-size', size || ''); f.setAttribute('contenteditable', 'false'); f.setAttribute('data-uuid', uuid); f.setAttribute('data-alt', alt);
     var img = el('img'); img.setAttribute('src', '/site-admin/media/' + uuid + '/file'); img.setAttribute('alt', alt);
     f.appendChild(img); f.appendChild(el('figcaption', '', alt)); return f;
   }
@@ -41,7 +41,7 @@
     md.replace(/\r\n/g, '\n').split('\n').forEach(function (raw) {
       var line = raw.replace(/\s+$/, ''), m;
       if (line === '') { flush(); }
-      else if ((m = /^!\[([^\]\n]{3,150})\]\(\/site\/media\/([0-9a-f-]{36})\)$/.exec(line)) && UUID.test(m[2])) { flush(); root.appendChild(figure(m[2], m[1])); }
+      else if ((m = /^!\[([^\]\n]{3,150})\]\(\/site\/media\/([0-9a-f-]{36})\)(?:\{(petite|moyenne)\})?$/.exec(line)) && UUID.test(m[2])) { flush(); root.appendChild(figure(m[2], m[1], m[3])); }
       else if ((m = /^(#{2,3}) (.+)$/.exec(line))) { flush(); var h = el(m[1] === '##' ? 'h2' : 'h3'); inline(m[2], h); root.appendChild(h); }
       else if ((m = /^- (.+)$/.exec(line)) || (m = /^\d+\. (.+)$/.exec(line))) {
         var want = line.indexOf('- ') === 0 ? 'ul' : 'ol';
@@ -81,7 +81,7 @@
       if (c.nodeType === 3) { loose += clean(c.nodeValue); return; }
       if (c.nodeType !== 1) { return; }
       var t = c.nodeName, text;
-      if (t === 'FIGURE') { endLoose(); var u = c.getAttribute('data-uuid'), a = c.getAttribute('data-alt') || ''; if (UUID.test(u || '') && a.length >= 3) { blocks.push('![' + a.replace(/[\[\]\n]/g, ' ') + '](/site/media/' + u + ')'); } }
+      if (t === 'FIGURE') { endLoose(); var u = c.getAttribute('data-uuid'), a = c.getAttribute('data-alt') || ''; if (UUID.test(u || '') && a.length >= 3) { var z = c.getAttribute('data-size'); blocks.push('![' + a.replace(/[\[\]\n]/g, ' ') + '](/site/media/' + u + ')' + (z === 'petite' || z === 'moyenne' ? '{' + z + '}' : '')); } }
       else if (/^H[1-6]$/.test(t)) { endLoose(); text = ser(c).replace(/\n/g, ' ').trim(); if (text) { blocks.push((t === 'H1' || t === 'H2' ? '## ' : '### ') + text); } }
       else if (t === 'UL' || t === 'OL') {
         endLoose(); var n = 0, lines = [];
@@ -194,6 +194,29 @@
     panel.appendChild(up);
     panel.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); } });
     btn('Image…', 'Insérer une image', function () { panel.hidden = !panel.hidden; });
+    // taille d'une image : un clic sur l'image fait apparaître les trois choix
+    var sizes = el('span', 'wys-sizes'), chosen = null;
+    sizes.hidden = true; sizes.appendChild(el('span', 'small mx-1', 'Taille :'));
+    function pick(f) {
+      if (chosen) { chosen.classList.remove('is-chosen'); }
+      chosen = f; sizes.hidden = !f;
+      if (!f) { return; }
+      f.classList.add('is-chosen');
+      sizes.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-size') === (f.getAttribute('data-size') || '')); });
+    }
+    [['petite', 'Petite'], ['moyenne', 'Moyenne'], ['', 'Grande']].forEach(function (s) {
+      var b = el('button', 'btn btn-sm btn-outline-secondary ms-1', s[1]); b.type = 'button'; b.setAttribute('data-size', s[0]);
+      b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+      b.addEventListener('click', function () {
+        if (!chosen) { return; }
+        chosen.classList.remove('rich-petite', 'rich-moyenne'); if (s[0]) { chosen.classList.add('rich-' + s[0]); }
+        chosen.setAttribute('data-size', s[0]); pick(chosen); sync();
+      });
+      sizes.appendChild(b);
+    });
+    bar.appendChild(sizes);
+    area.addEventListener('click', function (ev) { pick(ev.target.closest('figure')); });
+    area.addEventListener('input', function () { if (chosen && !area.contains(chosen)) { pick(null); } });
     btn('↶', 'Annuler', function () { cmd('undo'); });
     btn('↷', 'Rétablir', function () { cmd('redo'); });
 

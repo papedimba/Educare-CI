@@ -155,6 +155,11 @@ final class SiteCmsTest extends TestCase
     public function testRichTextHelper(): void
     {
         $this->assertSame('<div class="rich-text"></div>', rich_text(''));
+        $img = '![Une photo](/site/media/0d0b7cff-e54b-4073-9dcb-84ccfef109d8)';
+        $this->assertStringContainsString('class="rich-figure rich-petite"', rich_text($img . '{petite}'));
+        $this->assertStringContainsString('class="rich-figure"', rich_text($img));
+        $this->assertStringNotContainsString('<figure', rich_text($img . '{x" onload="y}'));
+        $this->assertSame('Suite du texte.', plain_excerpt($img . "{moyenne}\n\nSuite du texte."));
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', rich_text('<img src=x onerror=alert(1)>'));
         $this->assertStringNotContainsString('<a ', rich_text('[x](//evil.test) [y](/site/../admin) [z](/site/a?b=1) [w](/administration)'));
         $this->assertStringContainsString('<a href="/site/pages/a-b">x</a>', rich_text('[x](/site/pages/a-b)'));

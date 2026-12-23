@@ -183,6 +183,11 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 .child-photo { object-fit: cover; }
 .rich-figure { margin: 1.2rem 0; text-align: center; }
 .rich-figure img { max-width: 100%; height: auto; border-radius: .75rem; }
+.rich-figure.rich-petite img { width: 33%; }
+.rich-figure.rich-moyenne img { width: 60%; }
+@media (max-width: 575.98px) { .rich-figure.rich-petite img { width: 55%; } .rich-figure.rich-moyenne img { width: 80%; } }
+.wys-area figure { cursor: pointer; }
+.wys-area figure.is-chosen img { outline: 3px solid var(--ec-green); }
 .rich-figure figcaption { font-size: .85rem; color: var(--bs-secondary-color, #6c757d); margin-top: .35rem; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; max-height: 17rem; overflow-y: auto; padding: .25rem; border: 1px solid #dee2e6; border-radius: .5rem; background: #fff; }
 .photo-choice { position: relative; display: block; cursor: pointer; text-align: center; margin: 0; }
