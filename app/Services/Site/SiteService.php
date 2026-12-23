@@ -66,7 +66,28 @@ final class SiteService
         foreach ($id['figures'] as $i => [$ico, $num, $label]) {
             $id['figures'][$i] = [$ico, $this->setting("site.identity.figure.$i.num", (string) $num), $this->setting("site.identity.figure.$i.label", (string) $label)];
         }
+        $id['about']['title'] = $this->setting('site.identity.about.title', $id['about']['title']);
+        $id['about']['photo'] = $this->setting('site.identity.about.photo', $id['about']['photo']);
+        foreach ($id['about']['mission'] as $i => [$head, $text]) {
+            $id['about']['mission'][$i] = [$this->setting("site.identity.about.mission.$i.title", $head), $this->setting("site.identity.about.mission.$i.text", $text)];
+        }
+        foreach ($id['figures_title'] as $i => $line) {
+            $id['figures_title'][$i] = $this->setting("site.identity.figures_title.$i", $line);
+        }
+        $id['about'] += $this->aboutImage($id['about']['photo']);
         return $id;
+    }
+
+    /** @return array{src:?string,alt:string} image de la section « À propos » (bibliothèque ou image téléversée) */
+    private function aboutImage(string $key): array
+    {
+        if (str_starts_with($key, 'media:')) {
+            $alt = $this->db->value('SELECT alt_text FROM site_media WHERE uuid = ? AND retired_at IS NULL', [substr($key, 6)]);
+            return $alt === null ? ['src' => null, 'alt' => ''] : ['src' => '/site/media/' . substr($key, 6), 'alt' => (string) $alt];
+        }
+        return isset(SiteCmsService::PHOTOS[$key])
+            ? ['src' => '/assets/img/site/' . $key . '.jpg', 'alt' => SiteCmsService::PHOTOS[$key][1]]
+            : ['src' => null, 'alt' => ''];
     }
 
     /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
@@ -97,6 +118,7 @@ final class SiteService
         $this->need($actor, 'site.manage');
         return [
             'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'identity' => $this->identity(), 'social' => $this->socialLinks(),
+            'photos' => SiteCmsService::PHOTOS, 'media' => $this->db->all('SELECT uuid, title FROM site_media WHERE retired_at IS NULL ORDER BY title LIMIT 300'),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
         ];
     }
@@ -139,6 +161,38 @@ final class SiteService
                     $errors['identity_phone'] = 'Téléphone : chiffres, espaces et + ( ) . - seulement.';
                 }
                 $idSet['site.identity.' . $k] = $v;
+            }
+            $about = is_array($identity['about'] ?? null) ? $identity['about'] : null;
+            if ($about !== null) {
+                $title = $clean($about['title'] ?? '');
+                $photo = $clean($about['photo'] ?? '');
+                if (mb_strlen($title) > 60) {
+                    $errors['identity_about'] = 'Titre de la section « À propos » : 60 caractères au plus.';
+                }
+                if ($photo !== '' && $this->aboutImage($photo)['src'] === null) {
+                    $errors['identity_about_photo'] = 'Photo inconnue ou retirée.';
+                }
+                $idSet['site.identity.about.title'] = $title;
+                $idSet['site.identity.about.photo'] = $photo;
+                foreach ([0, 1, 2] as $i) {
+                    $head = $clean($about['mission'][$i]['title'] ?? '');
+                    $text = $clean($about['mission'][$i]['text'] ?? '');
+                    if (mb_strlen($head) > 40 || mb_strlen($text) > 120) {
+                        $errors['identity_mission'] = 'Encadré : titre 40 caractères au plus, texte 120 au plus.';
+                    }
+                    $idSet["site.identity.about.mission.$i.title"] = $head;
+                    $idSet["site.identity.about.mission.$i.text"] = $text;
+                }
+            }
+            foreach ((array) ($identity['figures_title'] ?? []) as $i => $line) {
+                if ((int) $i < 0 || (int) $i > 1) {
+                    continue;
+                }
+                $line = $clean($line);
+                if (mb_strlen($line) > 40) {
+                    $errors['identity_figures_title'] = 'Titre de la bande : 40 caractères au plus par ligne.';
+                }
+                $idSet['site.identity.figures_title.' . (int) $i] = $line;
             }
             foreach ((array) ($identity['figures'] ?? []) as $i => $f) {
                 $i = (int) $i;

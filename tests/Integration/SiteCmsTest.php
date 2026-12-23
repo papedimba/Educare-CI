@@ -370,6 +370,24 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(403, $this->client()->loginAs($this->teacher)->post('/site-admin/starter')->status);
     }
 
+    public function testAboutSectionAndFiguresTitleAreEditable(): void
+    {
+        $dg = $this->actor($this->dg);
+        $this->site->createAndMaybePublish($dg, 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req, '', true);
+        $empty = ['title' => '', 'text' => ''];
+        $id = ['about' => ['title' => 'Qui sommes <nous>', 'photo' => 'internat', 'mission' => [['title' => 'Notre but', 'text' => 'Aider'], $empty, $empty]], 'figures_title' => ['Notre centre', 'en bref']];
+        $this->fails(fn () => $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['about' => ['photo' => '../etc'] + $id['about']]));
+        $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, $id);
+        $html = $this->client()->get('/site')->body;
+        foreach (['Qui sommes <span class="text-orange-dark">&lt;nous&gt;', '/assets/img/site/internat.jpg', 'Notre but', 'Notre centre', 'en bref'] as $want) {
+            $this->assertStringContainsString($want, $html);
+        }
+        $this->assertStringNotContainsString('Notre vision', $html);
+        $form = $this->client()->loginAs($this->dg)->get('/site-admin/settings');
+        $this->assertSame(200, $form->status);
+        $this->assertStringContainsString('identity[about][photo]', $form->body);
+    }
+
     public function testIdentityIsEditableInSettingsAndHiddenWhenEmpty(): void
     {
         $dg = $this->actor($this->dg);

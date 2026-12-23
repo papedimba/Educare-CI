@@ -23,19 +23,20 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
     <?php endforeach; ?>
   </div></div>
 
+  <?php $ab = $id['about']; $title = preg_split('/\s+(?=\S+$)/u', $ab['title']) ?: ['']; ?>
   <section class="row g-3 g-lg-4 align-items-center mb-5 about-row">
-    <div class="col-5 col-lg-4"><img class="site-photo" src="/assets/img/site/batiment.jpg" alt="Façade du centre CESPSY" width="1100" height="619" loading="lazy"></div>
-    <div class="col-7 col-lg-4">
-      <h2 class="h3 fw-bold bar-title">À propos du <span class="text-orange-dark">CESPSY</span></h2>
+    <?php if ($ab['src'] !== null): ?><div class="col-5 col-lg-4"><img class="site-photo" src="<?= e($ab['src']) ?>" alt="<?= e($ab['alt']) ?>" width="1100" height="619" loading="lazy"></div><?php endif; ?>
+    <div class="<?= $ab['src'] !== null ? 'col-7 col-lg-4' : 'col-12 col-lg-8' ?>">
+      <?php if ($ab['title'] !== ''): ?><h2 class="h3 fw-bold bar-title"><?php if (count($title) === 2): ?><?= e($title[0]) ?> <span class="text-orange-dark"><?= e($title[1]) ?></span><?php else: ?><?= e($title[0]) ?><?php endif; ?></h2><?php endif; ?>
       <?php $about = $doc ? plain_excerpt((string) $doc['body'], 270) : ''; ?>
       <p class="about-text"><?= e($about !== '' ? $about : "Le CESPSY est une structure de référence en Côte d'Ivoire, dédiée à l'épanouissement, à l'inclusion et à l'autonomie des enfants ayant des troubles du neurodéveloppement. Il réunit une équipe pluridisciplinaire qui offre un accompagnement global, individualisé et bienveillant.") ?></p>
       <a class="btn btn-outline-primary btn-pill mt-2" href="/site/pages/presentation">En savoir plus <?= icon('arrow', 16) ?></a>
     </div>
-    <div class="col-lg-4 d-none d-md-block"><div class="mission-box">
-      <div class="row-item"><span class="ico-round"><?= icon('target', 26) ?></span><div><strong>Notre mission</strong><div class="small">Accompagner, éduquer et inclure</div></div></div>
-      <div class="row-item"><span class="ico-round"><?= icon('eye', 26) ?></span><div><strong>Notre vision</strong><div class="small">Un avenir plus autonome et inclusif pour chaque enfant</div></div></div>
-      <div class="row-item"><span class="ico-round"><?= icon('star', 26) ?></span><div><strong>Nos valeurs</strong><div class="small">Bienveillance · Professionnalisme · Inclusion · Éthique · Collaboration</div></div></div>
-    </div></div>
+    <div class="col-lg-4 d-none d-md-block"><?php $rows = array_filter($ab['mission'], static fn (array $m): bool => $m[0] !== '' || $m[1] !== ''); if ($rows !== []): ?><div class="mission-box">
+      <?php foreach ($rows as $i => [$head, $text]): ?>
+      <div class="row-item"><span class="ico-round"><?= icon(['target', 'eye', 'star'][$i], 26) ?></span><div><strong><?= e($head) ?></strong><div class="small"><?= e($text) ?></div></div></div>
+      <?php endforeach; ?>
+    </div><?php endif; ?></div>
   </section>
 
   <section class="mb-5">
@@ -50,7 +51,7 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
   <?php if (array_filter($id['figures'], static fn (array $f): bool => $f[1] !== '' || $f[2] !== '') !== []): ?>
   <section class="figures mb-5">
     <div class="row g-3 align-items-center text-center text-md-start">
-      <div class="col-md-3"><div class="h4 mb-0">Le CESPSY</div><div>en quelques chiffres</div></div>
+      <div class="col-md-3"><div class="h4 mb-0"><?= e($id['figures_title'][0]) ?></div><div><?= e($id['figures_title'][1]) ?></div></div>
       <?php foreach ($id['figures'] as [$ico, $num, $label]): if ($num === '' && $label === '') { continue; } ?>
       <div class="col-6 col-md"><div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start"><?= icon($ico, 36) ?><div><div class="num fs-5"><?= e($num) ?></div><div class="small"><?= e($label) ?></div></div></div></div>
       <?php endforeach; ?>

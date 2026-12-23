@@ -5,6 +5,13 @@ return [
     'address' => "Abidjan, Côte d'Ivoire",
     'phone' => '+225 27 22 34 56 78',
     'email' => 'contact@cespsy.ci',
+    // Section « À propos » de l'accueil et titre de la bande des chiffres (modifiables dans les réglages du site)
+    'about' => [
+        'title' => 'À propos du CESPSY',
+        'photo' => 'batiment',
+        'mission' => [['Notre mission', 'Accompagner, éduquer et inclure'], ['Notre vision', 'Un avenir plus autonome et inclusif pour chaque enfant'], ['Nos valeurs', 'Bienveillance · Professionnalisme · Inclusion · Éthique · Collaboration']],
+    ],
+    'figures_title' => ['Le CESPSY', 'en quelques chiffres'],
     'figures' => [
         ['users', '300+', 'Enfants accompagnés'],
         ['user', '50+', 'Professionnels spécialisés'],

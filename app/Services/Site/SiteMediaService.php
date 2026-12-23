@@ -65,11 +65,12 @@ final class SiteMediaService
         return $rows;
     }
 
-    /** Nombre d'endroits qui utilisent l'image : bandeaux de pages et textes non archivés. */
+    /** Nombre d'endroits qui utilisent l'image : bandeaux de pages, textes non archivés et section « À propos ». */
     private function usageCount(string $uuid): int
     {
         return (int) $this->db->value('SELECT COUNT(*) FROM site_pages WHERE retired_at IS NULL AND banner_photo = ?', ['media:' . $uuid])
-            + (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE status <> 'ARCHIVE' AND (body LIKE ? OR cover_photo = ?)", ['%/site/media/' . $uuid . '%', 'media:' . $uuid]);
+            + (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE status <> 'ARCHIVE' AND (body LIKE ? OR cover_photo = ?)", ['%/site/media/' . $uuid . '%', 'media:' . $uuid])
+            + (int) $this->db->value("SELECT COUNT(*) FROM settings WHERE setting_key = 'site.identity.about.photo' AND setting_value = ?", ['media:' . $uuid]);
     }
 
     /** @return array<string,mixed>|null */
