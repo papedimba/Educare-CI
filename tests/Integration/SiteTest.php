@@ -161,7 +161,7 @@ final class SiteTest extends TestCase
         $this->site->archive($this->actor($this->dg), $v2, $this->req);
         $this->assertNull($this->site->livePage('accueil'));
         $this->fails(fn () => $this->site->create($this->actor($this->assist), 'PAGE', 'inconnue', 'Titre', '', 'Texte assez long.', $this->req));
-        $this->fails(fn () => $this->site->create($this->actor($this->assist), 'NEWS', '', 'Actu', '', 'Texte assez long.', $this->req)); // résumé requis
+        $this->assertNotSame('', $this->site->create($this->actor($this->assist), 'NEWS', '', 'Actu', '', 'Texte assez long.', $this->req)); // résumé facultatif
         $this->fails(fn () => $this->site->create($this->actor($this->teacher), 'NEWS', '', 'Actu', 'Résumé', 'Texte assez long.', $this->req), HttpException::class);
     }
 

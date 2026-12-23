@@ -40,3 +40,25 @@ document.addEventListener('click', function (e) {
     if (!stopped && !document.hidden && !box.matches(':hover') && !box.querySelector('.carousel-inner :focus')) { carousel.next(); }
   }, 7000);
 })();
+
+// Image choisie sans la case « droit de publier » : on le rappelle sur place, sans envoyer le formulaire (rien n'est perdu).
+(function () {
+  function rightsFor(form, input) { return form.elements[input.name === 'file' ? 'rights' : input.name.replace(/_file$/, '_rights')]; }
+  function clear(box) { var w = box.closest('label') || box.parentNode; if (w.nextElementSibling && w.nextElementSibling.classList.contains('rights-warning')) { w.nextElementSibling.remove(); } box.classList.remove('is-invalid'); }
+  document.addEventListener('submit', function (ev) {
+    var first = null;
+    ev.target.querySelectorAll('input[type=file]').forEach(function (input) {
+      var box = input.files.length ? rightsFor(ev.target, input) : null;
+      if (!box || box.checked) { return; }
+      clear(box);
+      var warn = document.createElement('div'); warn.className = 'alert alert-danger py-2 small rights-warning'; warn.setAttribute('role', 'alert');
+      warn.textContent = 'Cochez la case « J\u2019ai le droit de publier cette image… » pour continuer, ou retirez le fichier.';
+      (box.closest('label') || box.parentNode).insertAdjacentElement('afterend', warn);
+      box.classList.add('is-invalid');
+      var details = box.closest('details'); if (details) { details.open = true; }
+      first = first || box;
+    });
+    if (first) { ev.preventDefault(); ev.stopImmediatePropagation(); first.scrollIntoView({ block: 'center' }); first.focus(); }
+  }, true);
+  document.addEventListener('change', function (ev) { if (ev.target.type === 'checkbox' && ev.target.checked) { clear(ev.target); } });
+})();

@@ -21,7 +21,7 @@ foreach ($media as $psMedia) {
 <?php if (empty($psDisabled) && $v->can('site.edit')): ?>
 <details class="mt-2"><summary class="small fw-semibold">Choisir une image sur mon ordinateur</summary>
   <input class="form-control form-control-sm my-2" type="file" name="<?= e($psUpload) ?>_file" accept="image/jpeg,image/png,image/webp" aria-label="Image sur mon ordinateur (JPEG, PNG ou WebP, 5 Mo au plus)">
-  <input class="form-control form-control-sm mb-2" name="<?= e($psUpload) ?>_alt" maxlength="150" placeholder="Description de l'image (obligatoire avec un fichier)" aria-label="Description de l'image">
+  <input class="form-control form-control-sm mb-2" name="<?= e($psUpload) ?>_alt" maxlength="150" placeholder="Description de l'image (facultative)" aria-label="Description de l'image">
   <label class="form-check small"><input class="form-check-input" type="checkbox" name="<?= e($psUpload) ?>_rights" value="1"> J'ai le droit de publier cette image et aucun enfant n'y est identifiable sans autorisation écrite.</label>
 </details>
 <?php endif; ?>

@@ -178,7 +178,7 @@
     send.addEventListener('click', function () {
       var token = ta.form && ta.form.querySelector('[name=_token]');
       if (!token || !file.files.length) { msg.textContent = 'Choisissez un fichier.'; return; }
-      var data = new FormData(), title = alt.value.trim();
+      var data = new FormData(), title = alt.value.trim().length >= 3 ? alt.value.trim() : 'Image du CESPSY';
       data.append('_token', token.value); data.append('file', file.files[0]); data.append('title', title.slice(0, 120)); data.append('alt', title); data.append('rights', rights.checked ? '1' : '0');
       send.disabled = true; msg.textContent = '';
       fetch('/site-admin/media', { method: 'POST', body: data, headers: { Accept: 'application/json' }, credentials: 'same-origin' })

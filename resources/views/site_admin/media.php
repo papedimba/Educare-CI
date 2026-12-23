@@ -16,8 +16,8 @@
       <details class="mt-2"><summary class="small fw-semibold">Remplacer</summary>
         <form method="post" action="/site-admin/photo/<?= e($key) ?>" enctype="multipart/form-data" class="mt-2"><?= $v->csrfField() ?>
           <input class="form-control form-control-sm mb-2" type="file" name="file" accept="image/jpeg,image/png,image/webp" aria-label="Nouvelle photo" required>
-          <input class="form-control form-control-sm mb-2" name="alt" maxlength="150" placeholder="Description de la nouvelle photo" aria-label="Description de la nouvelle photo" required>
-          <label class="form-check small mb-2"><input class="form-check-input" type="checkbox" name="rights" value="1" required> J'ai le droit de publier cette image et aucun enfant n'y est identifiable sans autorisation écrite.</label>
+          <input class="form-control form-control-sm mb-2" name="alt" maxlength="150" placeholder="Description de la nouvelle photo" aria-label="Description de la nouvelle photo">
+          <label class="form-check small mb-2"><input class="form-check-input" type="checkbox" name="rights" value="1"> J'ai le droit de publier cette image et aucun enfant n'y est identifiable sans autorisation écrite.</label>
           <button class="btn btn-ec btn-sm" type="submit">Remplacer la photo</button>
         </form>
       </details>
@@ -33,9 +33,9 @@
 <div class="card mb-4 no-print"><div class="card-header">Ajouter une image</div><div class="card-body">
 <form method="post" action="/site-admin/media" enctype="multipart/form-data" class="row g-3"><?= $v->csrfField() ?>
   <div class="col-md-6"><label class="form-label" for="file">Fichier (JPEG, PNG ou WebP, 5 Mo au plus)</label><input class="form-control" id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required></div>
-  <div class="col-md-6"><label class="form-label" for="title">Nom de l'image (usage interne)</label><input class="form-control" id="title" name="title" maxlength="120" required></div>
-  <div class="col-12"><label class="form-label" for="alt">Description pour les personnes malvoyantes</label><input class="form-control" id="alt" name="alt" maxlength="150" required></div>
-  <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="rights" name="rights" value="1" required><label class="form-check-label" for="rights">Je confirme avoir le droit de publier cette image et qu'aucun enfant n'y est identifiable sans l'autorisation écrite de ses responsables légaux.</label></div></div>
+  <div class="col-md-6"><label class="form-label" for="title">Nom de l'image (usage interne, facultatif)</label><input class="form-control" id="title" name="title" maxlength="120"></div>
+  <div class="col-12"><label class="form-label" for="alt">Description pour les personnes malvoyantes (facultative)</label><input class="form-control" id="alt" name="alt" maxlength="150"></div>
+  <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="rights" name="rights" value="1"><label class="form-check-label" for="rights">Je confirme avoir le droit de publier cette image et qu'aucun enfant n'y est identifiable sans l'autorisation écrite de ses responsables légaux.</label></div></div>
   <div class="col-12"><button class="btn btn-ec" type="submit">Ajouter l'image</button></div>
 </form></div></div>
 <?php endif; ?>

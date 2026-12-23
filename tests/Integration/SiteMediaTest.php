@@ -157,11 +157,15 @@ final class SiteMediaTest extends TestCase
         $big = tempnam(sys_get_temp_dir(), 'bg');
         file_put_contents($big, str_repeat('A', 5242881));
         $this->fails(fn () => $this->upload($a, ['name' => 'a.jpg', 'tmp_name' => $big, 'size' => 5242881, 'error' => UPLOAD_ERR_OK]));
-        // champs
-        $this->fails(fn () => $this->media->upload($a, $this->file(), 'x', 'description correcte', true, $this->req));
-        $this->fails(fn () => $this->media->upload($a, $this->file(), 'Nom', 'ab', true, $this->req));
+        // champs trop longs refusés ; la confirmation des droits reste obligatoire
+        $this->fails(fn () => $this->media->upload($a, $this->file(), str_repeat('x', 121), 'description correcte', true, $this->req));
+        $this->fails(fn () => $this->media->upload($a, $this->file(), 'Nom', str_repeat('x', 151), true, $this->req));
+        $this->fails(fn () => $this->media->upload($a, $this->file(), '', '', false, $this->req));
         $this->assertSame(0, (int) $this->db->value('SELECT COUNT(*) FROM site_media'));
         $this->assertSame([], glob($this->dir . '/*') ?: []);
+        // nom et description facultatifs
+        $uuid = $this->media->upload($a, $this->file(), '', '', true, $this->req);
+        $this->assertSame('Image du CESPSY', $this->media->find($uuid)['alt_text']);
     }
 
     public function testBannerCanUseAnUploadedImage(): void

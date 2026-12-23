@@ -276,6 +276,10 @@ final class SiteService
     private function withCover(array $row): array
     {
         $key = (string) ($row['cover_photo'] ?? '');
+        // sans résumé saisi, le début du texte en tient lieu
+        if ((string) ($row['summary'] ?? '') === '') {
+            $row['summary'] = plain_excerpt((string) ($row['body'] ?? ''), 160);
+        }
         $row['cover_src'] = null;
         $row['cover_alt'] = '';
         if (str_starts_with($key, 'media:') && (string) ($row['media_alt'] ?? '') !== '') {
@@ -385,9 +389,6 @@ final class SiteService
             if ((int) $this->db->value("SELECT COUNT(*) FROM site_media WHERE retired_at IS NULL AND uuid IN ($in)", $cited) !== count($cited)) {
                 $e['body'] = 'Une image citée dans le texte n\'existe pas ou a été retirée.';
             }
-        }
-        if ($kind === 'NEWS' && $summary === '') {
-            $e['summary'] = 'Un résumé est requis pour une actualité.';
         }
         if ($e !== []) {
             throw new ValidationException($e);

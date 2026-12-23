@@ -100,11 +100,12 @@ final class SiteMediaService
         $title = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $title));
         $alt = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $alt));
         $e = [];
-        if (mb_strlen($title) < 2 || mb_strlen($title) > 120) {
-            $e['title'] = 'Nom de l\'image : 2 à 120 caractères.';
+        [$title, $alt] = self::labels($title, $alt);
+        if (mb_strlen($title) > 120) {
+            $e['title'] = 'Nom de l\'image : 120 caractères au plus.';
         }
-        if (mb_strlen($alt) < 3 || mb_strlen($alt) > 150) {
-            $e['alt'] = 'Description de l\'image (pour les personnes malvoyantes) : 3 à 150 caractères.';
+        if (mb_strlen($alt) > 150) {
+            $e['alt'] = 'Description de l\'image : 150 caractères au plus.';
         }
         if (!$rightsConfirmed) {
             $e['rights'] = 'Confirmez que vous avez le droit de publier cette image et qu\'aucun enfant n\'y est identifiable sans autorisation écrite de ses responsables légaux.';
@@ -129,6 +130,15 @@ final class SiteMediaService
         ]);
         $this->audit->log('site.media_uploaded', $actor->id, 'site_media', $uuid, null, ['title' => $title, 'bytes' => strlen($jpeg), 'rights_confirmed' => true], null, $request);
         return $uuid;
+    }
+
+    /** Nom et description sont facultatifs : valeurs de repli quand ils sont vides ou trop courts. @return array{0:string,1:string} */
+    private static function labels(string $title, string $alt): array
+    {
+        if (mb_strlen($alt) < 3) {
+            $alt = mb_strlen($title) >= 3 ? mb_substr($title, 0, 150) : 'Image du CESPSY';
+        }
+        return [mb_strlen($title) < 2 ? mb_substr($alt, 0, 120) : $title, $alt];
     }
 
     /** @param array<string,mixed>|null $file message d'erreur, ou null si un fichier a bien été reçu */
@@ -207,8 +217,9 @@ final class SiteMediaService
         }
         $title = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $title));
         $alt = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $alt));
-        if (mb_strlen($title) < 2 || mb_strlen($title) > 120 || mb_strlen($alt) < 3 || mb_strlen($alt) > 150) {
-            throw new ValidationException(['title' => 'Nom : 2 à 120 caractères ; description : 3 à 150 caractères.']);
+        [$title, $alt] = self::labels($title, $alt);
+        if (mb_strlen($title) > 120 || mb_strlen($alt) > 150) {
+            throw new ValidationException(['title' => 'Nom : 120 caractères au plus ; description : 150 au plus.']);
         }
         $set = ['title' => $title, 'alt_text' => $alt];
         if ($file !== null && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
