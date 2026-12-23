@@ -148,16 +148,52 @@
       else { cmd('createLink', it.href); }
     });
     btn('Retirer le lien', 'Retirer le lien', function () { restore(); cmd('unlink'); });
-    if (media.length) {
-      select('Insérer une image…', media, function (it) {
-        restore();
-        var f = figure(it.uuid, it.title.length >= 3 ? it.title : it.title + '…'), top = area.lastChild, sel = window.getSelection();
-        if (sel.rangeCount && area.contains(sel.anchorNode)) { top = sel.anchorNode; while (top.parentNode !== area) { top = top.parentNode; } }
-        if (top && top.parentNode === area) { area.insertBefore(f, top.nextSibling); } else { area.appendChild(f); }
-        if (!f.nextSibling || f.nextSibling.nodeName === 'FIGURE') { var p = el('p'); p.appendChild(el('br')); area.insertBefore(p, f.nextSibling); }
-        sync();
-      });
+    function insertImage(it) {
+      restore();
+      var f = figure(it.uuid, it.title.length >= 3 ? it.title : it.title + '…'), top = area.lastChild, sel = window.getSelection();
+      if (sel.rangeCount && area.contains(sel.anchorNode) && sel.anchorNode !== area) { top = sel.anchorNode; while (top.parentNode !== area) { top = top.parentNode; } }
+      if (top && top.parentNode === area) { area.insertBefore(f, top.nextSibling); } else { area.appendChild(f); }
+      if (!f.nextSibling || f.nextSibling.nodeName === 'FIGURE') { var p = el('p'); p.appendChild(el('br')); area.insertBefore(p, f.nextSibling); }
+      sync();
+      panel.hidden = true;
     }
+    var panel = el('div', 'wys-images border-bottom p-2 no-print'), grid = el('div', 'photo-grid');
+    panel.hidden = true;
+    function thumb(it) {
+      var b = el('button', 'photo-choice btn p-0'); b.type = 'button';
+      var img = el('img'); img.setAttribute('src', '/site-admin/media/' + it.uuid + '/file'); img.setAttribute('alt', ''); img.setAttribute('loading', 'lazy');
+      b.appendChild(img); b.appendChild(el('span', 'photo-name', it.title));
+      b.addEventListener('click', function () { insertImage(it); });
+      grid.insertBefore(b, grid.firstChild);
+    }
+    media.slice().reverse().forEach(thumb);
+    panel.appendChild(grid);
+    function field(type, label) { var i = el('input', type === 'checkbox' ? 'form-check-input' : 'form-control form-control-sm my-1'); i.type = type; i.setAttribute('aria-label', label); return i; }
+    var up = el('div', 'mt-2'); up.appendChild(el('div', 'small fw-semibold', 'Ajouter une image depuis mon ordinateur'));
+    var file = field('file', 'Image sur mon ordinateur'); file.setAttribute('accept', 'image/jpeg,image/png,image/webp');
+    var alt = field('text', 'Description de l\'image'); alt.placeholder = 'Description de l\'image'; alt.maxLength = 150;
+    var rights = field('checkbox', 'Droit de publier'), rl = el('label', 'form-check small d-block'), msg = el('div', 'small text-danger');
+    rl.appendChild(rights); rl.appendChild(document.createTextNode(' J\'ai le droit de publier cette image et aucun enfant n\'y est identifiable sans autorisation écrite.'));
+    var send = el('button', 'btn btn-sm btn-ec mt-1', 'Ajouter et insérer'); send.type = 'button';
+    send.addEventListener('click', function () {
+      var token = ta.form && ta.form.querySelector('[name=_token]');
+      if (!token || !file.files.length) { msg.textContent = 'Choisissez un fichier.'; return; }
+      var data = new FormData(), title = alt.value.trim();
+      data.append('_token', token.value); data.append('file', file.files[0]); data.append('title', title.slice(0, 120)); data.append('alt', title); data.append('rights', rights.checked ? '1' : '0');
+      send.disabled = true; msg.textContent = '';
+      fetch('/site-admin/media', { method: 'POST', body: data, headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+        .then(function (res) { return res.json(); })
+        .then(function (j) {
+          if (!j.uuid) { msg.textContent = j.error || 'Envoi impossible.'; return; }
+          var it = { uuid: j.uuid, title: title }; thumb(it); insertImage(it); file.value = ''; alt.value = ''; rights.checked = false;
+        })
+        .catch(function () { msg.textContent = 'Envoi impossible : vérifiez la taille du fichier (5 Mo au plus) et rechargez la page.'; })
+        .then(function () { send.disabled = false; });
+    });
+    [file, alt, rl, send, msg].forEach(function (n) { up.appendChild(n); });
+    panel.appendChild(up);
+    panel.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); } });
+    btn('Image…', 'Insérer une image', function () { panel.hidden = !panel.hidden; });
     btn('↶', 'Annuler', function () { cmd('undo'); });
     btn('↷', 'Rétablir', function () { cmd('redo'); });
 
@@ -168,7 +204,7 @@
     area.addEventListener('drop', function (ev) { ev.preventDefault(); });
 
     ta.hidden = true; ta.removeAttribute('required');
-    ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(bar); wrap.appendChild(area); wrap.appendChild(ta);
+    ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(bar); wrap.appendChild(panel); wrap.appendChild(area); wrap.appendChild(ta);
     if (ta.form) { ta.form.addEventListener('submit', sync); }
   }
   Array.prototype.forEach.call(areas, build);

@@ -252,8 +252,17 @@ final class SiteMediaTest extends TestCase
         $dg = $this->client()->loginAs($this->dg);
         $dg->post("/site-admin/media/$uuid/retire");
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM site_media WHERE retired_at IS NULL'));
-        // la liste des pages propose les images téléversées
-        $this->assertStringContainsString('Images téléversées', $dg->get('/site-admin/pages')->body);
+        // les formulaires proposent les images en vignettes, et l'envoi depuis l'ordinateur
+        $left = (string) $this->db->value('SELECT uuid FROM site_media WHERE retired_at IS NULL');
+        $form = $dg->get('/site-admin')->body;
+        $this->assertStringContainsString('value="media:' . $left . '"', $form);
+        $this->assertStringContainsString('name="cover_file"', $form);
+        $res = $dg->post('/site-admin/contents', ['kind' => 'NEWS', 'title' => 'Actualité illustrée', 'summary' => 'Résumé', 'body' => 'Texte assez long.', 'cover' => '',
+            'cover_alt' => 'Image de couverture', 'cover_rights' => '1', 'action' => 'draft'], true, '10.0.0.1', ['cover_file' => $this->file()]);
+        $this->assertSame(302, $res->status);
+        $cover = (string) $this->db->value("SELECT cover_photo FROM site_content WHERE title = 'Actualité illustrée'");
+        $this->assertStringStartsWith('media:', $cover);
+        $this->assertNotSame('media:' . $left, $cover);
     }
 
     public function testNewsCoverUsesLibraryOrUploadedImage(): void

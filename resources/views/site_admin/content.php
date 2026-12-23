@@ -4,10 +4,10 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
 <p><a href="/site-admin" class="small">← Contenus</a></p>
 <div class="small text-muted mb-2"><?= e($c['kind'] === 'PAGE' ? 'Page : ' . ($pages[$c['slug']] ?? $c['slug']) : 'Actualité') ?> · <?= e($st[$c['status']] ?? $c['status']) ?> · auteur : <?= e($c['author']) ?><?= $c['publisher'] ? ' · publié par : ' . e($c['publisher']) . ' le ' . e((string) $c['published_at']) : '' ?></div>
 <?php if ($canEdit): ?>
-<form method="post" action="/site-admin/contents/<?= e($c['uuid']) ?>" class="row g-2 mb-3"><?= $v->csrfField() ?>
+<form method="post" action="/site-admin/contents/<?= e($c['uuid']) ?>" enctype="multipart/form-data" class="row g-2 mb-3"><?= $v->csrfField() ?>
   <div class="col-md-6"><label class="form-label" for="title">Titre</label><input class="form-control" id="title" name="title" maxlength="150" value="<?= e($c['title']) ?>" required></div>
   <div class="col-md-6"><label class="form-label" for="summary">Résumé</label><input class="form-control" id="summary" name="summary" maxlength="300" value="<?= e((string) $c['summary']) ?>"></div>
-  <?php if ($c['kind'] === 'NEWS'): ?><div class="col-md-6"><label class="form-label" for="cover">Image de couverture</label><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled] = ['cover', 'cover', (string) $c['cover_photo'], 'Aucune image', false]; require __DIR__ . '/_photo_select.php'; ?></div><?php endif; ?>
+  <?php if ($c['kind'] === 'NEWS'): ?><div class="col-12"><div class="form-label">Image de couverture</div><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled, $psUpload] = ['cover', 'cover', (string) $c['cover_photo'], 'Aucune image', false, 'cover']; require __DIR__ . '/_photo_select.php'; ?></div><?php endif; ?>
   <div class="col-12"><label class="form-label" for="body">Texte</label><textarea data-wysiwyg aria-label="Texte" class="form-control" id="body" name="body" rows="10" maxlength="20000" required><?= e($c['body']) ?></textarea><div class="form-text">Mise en forme avec la barre d'outils. Ne mentionnez aucun nom ni photo d'enfant dans un contenu public.</div></div>
   <div class="col-12"><?php if ($canPublish): ?><button class="btn btn-ec" type="submit" name="action" value="publish"><?= $c['status'] === 'PUBLIE' ? 'Mettre à jour' : 'Publier' ?></button> <?php endif; ?><button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Enregistrer en brouillon</button></div>
 </form>

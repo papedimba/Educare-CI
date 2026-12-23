@@ -184,6 +184,15 @@ h1, h2, h3, h4, h5, h6 { color: #12301c; }
 .rich-figure { margin: 1.2rem 0; text-align: center; }
 .rich-figure img { max-width: 100%; height: auto; border-radius: .75rem; }
 .rich-figure figcaption { font-size: .85rem; color: var(--bs-secondary-color, #6c757d); margin-top: .35rem; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; max-height: 17rem; overflow-y: auto; padding: .25rem; border: 1px solid #dee2e6; border-radius: .5rem; background: #fff; }
+.photo-choice { position: relative; display: block; cursor: pointer; text-align: center; margin: 0; }
+.photo-choice input { position: absolute; opacity: 0; }
+.photo-choice img, .photo-none { display: block; width: 100%; height: 5rem; object-fit: cover; border-radius: .4rem; border: 3px solid transparent; }
+.photo-none { background: #eef2ef; }
+.photo-choice input:checked ~ img, .photo-choice input:checked ~ .photo-none { border-color: var(--ec-green); }
+.photo-choice input:checked ~ .photo-name { font-weight: 700; }
+.photo-choice input:focus-visible ~ img, .photo-choice input:focus-visible ~ .photo-none { outline: 2px solid #0d6efd; }
+.photo-name { display: block; font-size: .75rem; line-height: 1.2; }
 .media-card { height: 9rem; object-fit: cover; }
 .media-thumb { width: 96px; height: 64px; object-fit: cover; border-radius: .4rem; }
 .rich-text > :first-child { margin-top: 0; }

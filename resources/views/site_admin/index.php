@@ -19,11 +19,11 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
 </tbody></table></div>
 <?php if ($canEdit): ?>
 <div class="card no-print"><div class="card-header">Nouveau contenu</div><div class="card-body">
-<form method="post" action="/site-admin/contents" class="row g-2"><?= $v->csrfField() ?>
+<form method="post" action="/site-admin/contents" enctype="multipart/form-data" class="row g-2"><?= $v->csrfField() ?>
   <div class="col-md-3"><label class="form-label" for="kind">Type</label><select class="form-select" id="kind" name="kind"><option value="NEWS">Actualité</option><?php foreach ($pages as $slug => $l): ?><option value="PAGE:<?= e($slug) ?>">Page : <?= e($l) ?></option><?php endforeach; ?></select></div>
   <div class="col-md-5"><label class="form-label" for="title">Titre</label><input class="form-control" id="title" name="title" maxlength="150" required></div>
   <div class="col-md-4"><label class="form-label" for="summary">Résumé (actualités)</label><input class="form-control" id="summary" name="summary" maxlength="300"></div>
-  <div class="col-md-6"><label class="form-label" for="cover">Image de couverture (actualités)</label><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled] = ['cover', 'cover', '', 'Aucune image', false]; require __DIR__ . '/_photo_select.php'; ?></div>
+  <div class="col-12"><div class="form-label">Image de couverture (actualités)</div><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled, $psUpload] = ['cover', 'cover', '', 'Aucune image', false, 'cover']; require __DIR__ . '/_photo_select.php'; ?></div>
   <div class="col-12"><label class="form-label" for="body">Texte</label><textarea data-wysiwyg aria-label="Texte" class="form-control" id="body" name="body" rows="8" maxlength="20000" required></textarea><div class="form-text">Mise en forme avec la barre d'outils. Ne mentionnez aucun nom ni photo d'enfant dans un contenu public.</div></div>
   <div class="col-12"><button class="btn btn-ec" type="submit" name="action" value="publish">Publier</button> <button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Enregistrer en brouillon</button></div>
 </form></div></div>

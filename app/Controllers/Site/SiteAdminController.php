@@ -37,6 +37,17 @@ final class SiteAdminController extends BaseController
         return $this->c->get(PublicRequestService::class);
     }
 
+    /** Image choisie : un fichier envoyé depuis l'ordinateur l'emporte sur la vignette cochée. */
+    private function picked(Request $r, string $prefix, string $current): string
+    {
+        $file = $r->files[$prefix . '_file'] ?? null;
+        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return $current;
+        }
+        $alt = $r->str($prefix . '_alt');
+        return 'media:' . $this->media()->upload($this->actor($r), $file, mb_substr($alt, 0, 120), $alt, $r->str($prefix . '_rights') === '1', $r);
+    }
+
     private function go(callable $fn, string $ok, string $to): Response
     {
         try {
@@ -60,7 +71,7 @@ final class SiteAdminController extends BaseController
         $publish = $r->str('action') === 'publish';
         try {
             [$kind, $slug] = array_pad(explode(':', $r->str('kind'), 2), 2, '');
-            $uuid = $this->s()->createAndMaybePublish($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'), $publish);
+            $uuid = $this->s()->createAndMaybePublish($this->actor($r), $kind, $slug, $r->str('title'), $r->str('summary'), $r->str('body'), $r, $this->picked($r, 'cover', $r->str('cover')), $publish);
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin');
@@ -86,7 +97,7 @@ final class SiteAdminController extends BaseController
         $publish = $r->str('action') === 'publish';
         $to = '/site-admin/contents/' . $r->params['uuid'];
         try {
-            $to = '/site-admin/contents/' . $this->s()->save($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $r->str('cover'), $publish);
+            $to = '/site-admin/contents/' . $this->s()->save($this->actor($r), $r->params['uuid'], $r->str('title'), $r->str('summary'), $r->str('body'), $r, $this->picked($r, 'cover', $r->str('cover')), $publish);
             $this->flash('success', $publish ? 'Contenu publié.' : 'Brouillon enregistré.');
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
@@ -127,7 +138,7 @@ final class SiteAdminController extends BaseController
     public function createPage(Request $r): Response
     {
         try {
-            $uuid = $this->cms()->createPage($this->actor($r), $r->str('label'), $r->str('slug'), $r->str('photo'), $r->str('intro'), $r->str('menu') === '1', $r);
+            $uuid = $this->cms()->createPage($this->actor($r), $r->str('label'), $r->str('slug'), $this->picked($r, 'photo', $r->str('photo')), $r->str('intro'), $r->str('menu') === '1', $r);
         } catch (ValidationException $e) {
             $this->flash('danger', implode(' ', array_values($e->errors)));
             return $this->redirect('/site-admin/pages');
@@ -168,7 +179,7 @@ final class SiteAdminController extends BaseController
     public function updatePage(Request $r): Response
     {
         $to = '/site-admin/pages/' . $r->params['uuid'];
-        return $this->go(fn () => $this->cms()->updatePage($this->actor($r), $r->params['uuid'], $r->str('label'), $r->str('photo'), $r->str('intro'), $r), 'Page enregistrée.', $to);
+        return $this->go(fn () => $this->cms()->updatePage($this->actor($r), $r->params['uuid'], $r->str('label'), $this->picked($r, 'photo', $r->str('photo')), $r->str('intro'), $r), 'Page enregistrée.', $to);
     }
 
     public function retirePage(Request $r): Response
@@ -236,7 +247,14 @@ final class SiteAdminController extends BaseController
     public function saveSettings(Request $r): Response
     {
         $listed = array_values(array_filter((array) ($r->post['antennes'] ?? []), 'is_string'));
-        return $this->go(fn () => $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, null, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? [])), (array) ($r->post['identity'] ?? [])), 'Réglages enregistrés.', '/site-admin/settings');
+        return $this->go(function () use ($r, $listed): void {
+            $identity = (array) ($r->post['identity'] ?? []);
+            if (is_array($identity['about'] ?? null)) {
+                $photo = $identity['about']['photo'] ?? '';
+                $identity['about']['photo'] = $this->picked($r, 'about', is_string($photo) ? $photo : '');
+            }
+            $this->s()->saveSettings($this->actor($r), $r->str('enabled') === '1', (int) $r->str('retention'), $listed, $r, null, array_map(static fn ($u) => is_string($u) ? $u : '', (array) ($r->post['social'] ?? [])), $identity);
+        }, 'Réglages enregistrés.', '/site-admin/settings');
     }
 
     public function mediaIndex(Request $r): Response
@@ -247,6 +265,13 @@ final class SiteAdminController extends BaseController
 
     public function mediaUpload(Request $r): Response
     {
+        if (str_contains((string) $r->header('Accept'), 'application/json')) { // envoi depuis l'éditeur de texte
+            try {
+                return Response::json(['uuid' => $this->media()->upload($this->actor($r), $r->files['file'] ?? null, $r->str('title'), $r->str('alt'), $r->str('rights') === '1', $r)]);
+            } catch (ValidationException $e) {
+                return Response::json(['error' => implode(' ', array_values($e->errors))], 422);
+            }
+        }
         return $this->go(fn () => $this->media()->upload($this->actor($r), $r->files['file'] ?? null, $r->str('title'), $r->str('alt'), $r->str('rights') === '1', $r), 'Image ajoutée.', '/site-admin/media');
     }
 

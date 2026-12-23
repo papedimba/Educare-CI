@@ -1,5 +1,5 @@
 <?php /** @var App\Core\View $v */ ?>
-<form method="post" action="/site-admin/settings" class="row g-3"><?= $v->csrfField() ?>
+<form method="post" action="/site-admin/settings" enctype="multipart/form-data" class="row g-3"><?= $v->csrfField() ?>
   <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="enabled" name="enabled" value="1"<?= $enabled ? ' checked' : '' ?>><label class="form-check-label" for="enabled">Site public en ligne (sinon les adresses /site répondent « introuvable »)</label></div></div>
   <div class="col-md-4"><label class="form-label" for="retention">Conservation des demandes reçues (mois)</label><input class="form-control" id="retention" name="retention" type="number" min="1" max="60" value="<?= e((string) $retention) ?>" required></div>
   <div class="col-12"><div class="fw-semibold mb-1">Coordonnées affichées en haut et en bas du site</div><div class="form-text mb-2">Laissez un champ vide pour ne pas l'afficher. Pour afficher les coordonnées de chaque antenne, cochez-la plus bas.</div><div class="row g-2">
@@ -9,7 +9,7 @@
   </div></div>
   <div class="col-12"><div class="fw-semibold mb-1">Section « À propos » de l'accueil</div><div class="form-text mb-2">Le texte de la section est le premier paragraphe de la <a href="/site-admin">page Accueil</a>. Un champ vide est masqué.</div><div class="row g-2">
     <div class="col-md-6"><label class="form-label small" for="about-title">Titre (le dernier mot s'affiche en orange)</label><input class="form-control" id="about-title" name="identity[about][title]" maxlength="60" value="<?= e($identity['about']['title']) ?>"></div>
-    <div class="col-md-6"><label class="form-label small" for="about-photo">Photo</label><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled] = ['about-photo', 'identity[about][photo]', $identity['about']['photo'], 'Aucune photo', false]; require __DIR__ . '/_photo_select.php'; ?></div>
+    <div class="col-12"><div class="form-label small">Photo</div><?php [$psId, $psName, $psSelected, $psDefault, $psDisabled, $psUpload] = ['about-photo', 'identity[about][photo]', $identity['about']['photo'], 'Aucune photo', false, 'about']; require __DIR__ . '/_photo_select.php'; ?></div>
     <?php foreach ($identity['about']['mission'] as $i => [$mHead, $mText]): ?><div class="col-md-4"><label class="form-label small" for="m-t-<?= (int) $i ?>">Encadré, ligne <?= (int) $i + 1 ?></label><input class="form-control mb-1" id="m-t-<?= (int) $i ?>" name="identity[about][mission][<?= (int) $i ?>][title]" maxlength="40" value="<?= e($mHead) ?>"><textarea class="form-control" rows="3" name="identity[about][mission][<?= (int) $i ?>][text]" maxlength="120" aria-label="Texte de la ligne <?= (int) $i + 1 ?>"><?= e($mText) ?></textarea></div><?php endforeach; ?>
   </div></div>
   <div class="col-12"><div class="fw-semibold mb-1">Titre de la bande des chiffres</div><div class="row g-2">
