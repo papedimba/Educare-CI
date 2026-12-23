@@ -362,6 +362,17 @@ final class SiteCmsTest extends TestCase
         $off = $this->client()->get('/site')->body;
         $this->assertStringNotContainsString('slide-news', $off);
         $this->assertStringContainsString('class="news-card"', $off);
+        // première diapositive modifiable
+        $hero = fn (array $h) => $this->site->saveSettings($this->actor($this->dg), true, 12, [], $this->req, null, null, ['hero' => $h + ['title' => 'Bienvenue dans notre centre', 'photo' => 'loisirs', 'btn1_label' => 'Voir', 'btn1_link' => '/site/pages/admission', 'quote' => 'Ensemble']]);
+        $this->fails(fn () => $hero(['btn1_link' => 'https://exemple.test']), ValidationException::class);
+        $this->fails(fn () => $hero(['title' => '']), ValidationException::class);
+        $hero([]);
+        $new = $this->client()->get('/site')->body;
+        foreach (['Bienvenue dans <em>notre centre</em>', 'src="/site/photo/loisirs"', 'href="/site/pages/admission">Voir'] as $needle) {
+            $this->assertStringContainsString($needle, $new);
+        }
+        $this->assertStringNotContainsString('btn-light btn-pill', substr($new, (int) strpos($new, 'site-hero-home'), 900), 'second bouton vide : masqué');
+        $this->assertStringNotContainsString('<em>plein potentiel</em>', $new);
         // idempotent : rien n'est écrasé ni dupliqué
         $again = $starter->install($this->actor($this->dg), false, $this->req);
         $this->assertSame(0, $again['pages']);

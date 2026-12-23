@@ -269,6 +269,10 @@ final class SiteAdminController extends BaseController
         $listed = array_values(array_filter((array) ($r->post['antennes'] ?? []), 'is_string'));
         return $this->go(function () use ($r, $listed): void {
             $identity = (array) ($r->post['identity'] ?? []);
+            if (is_array($identity['hero'] ?? null)) {
+                $photo = $identity['hero']['photo'] ?? '';
+                $identity['hero']['photo'] = $this->picked($r, 'hero', is_string($photo) ? $photo : '');
+            }
             if (is_array($identity['about'] ?? null)) {
                 $photo = $identity['about']['photo'] ?? '';
                 $identity['about']['photo'] = $this->picked($r, 'about', is_string($photo) ? $photo : '');

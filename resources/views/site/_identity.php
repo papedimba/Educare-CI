@@ -11,6 +11,15 @@ return [
         'photo' => 'batiment',
         'mission' => [['Notre mission', 'Accompagner, éduquer et inclure'], ['Notre vision', 'Un avenir plus autonome et inclusif pour chaque enfant'], ['Nos valeurs', 'Bienveillance · Professionnalisme · Inclusion · Éthique · Collaboration']],
     ],
+    // Première diapositive de l'accueil (modifiable dans les réglages ; les deux derniers mots du titre sont en orange)
+    'hero' => [
+        'title' => 'Accompagner chaque enfant vers son plein potentiel',
+        'lead' => 'Un centre spécialisé dans l\'éducation, le suivi psychologique, thérapeutique et l\'inclusion des enfants présentant des troubles du neurodéveloppement, notamment l\'autisme.',
+        'photo' => 'accompagnement-individuel',
+        'btn1_label' => 'Découvrir nos services', 'btn1_link' => '/site/pages/programmes',
+        'btn2_label' => 'Demander un rendez-vous', 'btn2_link' => '/site/formulaires/rendez-vous',
+        'quote' => 'Vous n\'êtes pas seuls.',
+    ],
     'figures_title' => ['Le CESPSY', 'en quelques chiffres'],
     // Coordonnées GPS « latitude, longitude » de la carte de contact : vide = pas de carte (aucune position inventée)
     'gps' => '',

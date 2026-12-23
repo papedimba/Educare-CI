@@ -70,6 +70,9 @@ final class SiteService
         return $c;
     }
 
+    /** Champs de la première diapositive : longueur maximale. */
+    private const HERO = ['title' => 90, 'lead' => 240, 'photo' => 60, 'btn1_label' => 30, 'btn1_link' => 120, 'btn2_label' => 30, 'btn2_link' => 120, 'quote' => 40];
+
     public function identity(): array
     {
         $id = require dirname(__DIR__, 3) . '/resources/views/site/_identity.php';
@@ -88,7 +91,26 @@ final class SiteService
             $id['figures_title'][$i] = $this->setting("site.identity.figures_title.$i", $line);
         }
         $id['about'] += $this->aboutImage($id['about']['photo']);
+        foreach (self::HERO as $k => $max) {
+            $id['hero'][$k] = $this->setting('site.identity.hero.' . $k, $id['hero'][$k]);
+        }
+        $id['hero'] += $this->aboutImage($id['hero']['photo']);
         return $id;
+    }
+
+    /** Destinations proposées pour les boutons : adresse => libellé. @return array<string,string> */
+    private function linkChoices(): array
+    {
+        $out = [];
+        foreach (SiteCmsService::SYSTEM_ITEMS as [$label, $url]) {
+            $out[$url] = $label;
+        }
+        foreach ($this->db->all('SELECT slug, label FROM site_pages ORDER BY label') as $p) {
+            if ($p['slug'] !== 'accueil') {
+                $out['/site/pages/' . $p['slug']] = 'Page : ' . $p['label'];
+            }
+        }
+        return $out;
     }
 
     /** @return array{src:?string,alt:string} image de la section « À propos » (bibliothèque ou image téléversée) */
@@ -146,7 +168,7 @@ final class SiteService
     {
         $this->need($actor, 'site.manage');
         return [
-            'carousel' => $this->carousel(),
+            'carousel' => $this->carousel(), 'links' => $this->linkChoices(),
             'enabled' => $this->enabled(), 'retention' => (int) $this->setting('site.request_retention_months', '12'), 'fourEyes' => $this->fourEyes(), 'identity' => $this->identity(), 'social' => $this->socialLinks(),
             'photos' => SiteCmsService::PHOTOS, 'media' => $this->db->all('SELECT uuid, title FROM site_media WHERE retired_at IS NULL ORDER BY title LIMIT 300'),
             'antennes' => $this->db->all('SELECT uuid, name, address, phone, public_listed FROM antennes WHERE is_active = 1 ORDER BY name'),
@@ -198,6 +220,21 @@ final class SiteService
                     $errors['identity_gps'] = 'Position GPS : « latitude, longitude » avec des points, par exemple 5.123456, -4.123456.';
                 }
                 $idSet['site.identity.gps'] = $gps;
+            }
+            if (is_array($identity['hero'] ?? null)) {
+                foreach (self::HERO as $k => $max) {
+                    $v = $clean($identity['hero'][$k] ?? '');
+                    if (mb_strlen($v) > $max) {
+                        $errors['identity_hero_' . $k] = "Première diapositive : $max caractères au plus.";
+                    } elseif (str_ends_with($k, '_link') && $v !== '' && preg_match('#^/site(/[a-z0-9-]+)*$#', $v) !== 1) {
+                        $errors['identity_hero_' . $k] = 'Bouton : choisissez une page du site.';
+                    } elseif ($k === 'title' && $v === '') {
+                        $errors['identity_hero_title'] = 'Le titre de la première diapositive est obligatoire.';
+                    } elseif ($k === 'photo' && $v !== '' && $this->aboutImage($v)['src'] === null) {
+                        $errors['identity_hero_photo'] = 'Photo inconnue ou retirée.';
+                    }
+                    $idSet['site.identity.hero.' . $k] = $v;
+                }
             }
             $about = is_array($identity['about'] ?? null) ? $identity['about'] : null;
             if ($about !== null) {

@@ -1,28 +1,30 @@
 <?php /** @var App\Core\View $v */
 $id = $identity ?? require __DIR__ . '/_identity.php';
 ?>
-<?php $cs = $carousel; $multi = $news !== []; $auto = $multi && $cs['autoplay'] === 1; ?>
+<?php $cs = $carousel; $multi = $news !== []; $auto = $multi && $cs['autoplay'] === 1; $quote = $cs['quote'] === 1 && $id['hero']['quote'] !== ''; ?>
 <div id="home-carousel" class="carousel slide<?= $cs['fade'] ? ' carousel-fade' : '' ?> home-carousel"<?= $multi ? ' aria-roledescription="carrousel"' : '' ?><?= $auto ? ' data-autoplay data-interval="' . (int) $cs['interval'] . '" data-hover="' . (int) $cs['hover'] . '"' : '' ?>>
 <div class="carousel-inner">
 <div class="carousel-item active">
-<section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
-  <div class="hero-photo" role="img" aria-label="<?= e($photoAlt['accompagnement-individuel'] ?? 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur') ?>"></div>
+<?php $h = $id['hero']; $std = $h['photo'] === 'accompagnement-individuel'; $w = preg_split('/\s+/u', trim($h['title'])) ?: []; $hEnd = implode(' ', array_splice($w, count($w) > 2 ? -2 : -1)); ?>
+<section class="site-hero site-hero-home<?= $std ? '' : ' slide-img' ?>" aria-label="Présentation du CESPSY">
+  <?php if ($std): ?><div class="hero-photo" role="img" aria-label="<?= e($h['alt']) ?>"></div>
+  <?php elseif ($h['src'] !== null): ?><div class="hero-photo"><img src="<?= e($h['src']) ?>" alt="<?= e($h['alt']) ?>"></div><?php endif; ?>
   <div class="container hero-inner">
     <div class="hero-text">
-      <h1>Accompagner chaque enfant vers son <em>plein potentiel</em></h1>
-      <p class="lead">Un centre spécialisé dans l'éducation, le suivi psychologique, thérapeutique et l'inclusion des enfants présentant des troubles du neurodéveloppement, notamment l'autisme.</p>
+      <h1><?= e(implode(' ', $w)) ?> <em><?= e($hEnd) ?></em></h1>
+      <?php if ($h['lead'] !== ''): ?><p class="lead"><?= e($h['lead']) ?></p><?php endif; ?>
       <div class="d-flex flex-nowrap gap-2 mt-3 hero-actions">
-        <a class="btn btn-orange btn-pill btn-lg" href="/site/pages/programmes">Découvrir nos services <?= icon('arrow', 18) ?></a>
-        <a class="btn btn-light btn-pill btn-lg" href="/site/formulaires/rendez-vous"><?= icon('calendar', 18) ?> Demander un rendez-vous</a>
+        <?php if ($h['btn1_label'] !== '' && $h['btn1_link'] !== ''): ?><a class="btn btn-orange btn-pill btn-lg" href="<?= e($h['btn1_link']) ?>"><?= e($h['btn1_label']) ?> <?= icon('arrow', 18) ?></a><?php endif; ?>
+        <?php if ($h['btn2_label'] !== '' && $h['btn2_link'] !== ''): ?><a class="btn btn-light btn-pill btn-lg" href="<?= e($h['btn2_link']) ?>"><?php if ($h['btn2_link'] === '/site/formulaires/rendez-vous'): ?><?= icon('calendar', 18) ?> <?php endif; ?><?= e($h['btn2_label']) ?></a><?php endif; ?>
       </div>
     </div>
   </div>
-  <?php if ($cs['quote']): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div><?php endif; ?>
+  <?php if ($quote): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« <?= e($id['hero']['quote']) ?> »</p></div><?php endif; ?>
 </section>
 </div>
 <?php foreach ($news as $n): $words = preg_split('/\s+/u', trim((string) $n['title'])) ?: []; $end = implode(' ', array_splice($words, -min(2, max(0, count($words) - 1)) ?: count($words))); ?>
 <div class="carousel-item">
-<section class="site-hero site-hero-home slide-news" aria-label="Actualité">
+<section class="site-hero site-hero-home slide-news slide-img" aria-label="Actualité">
   <div class="hero-photo"><img src="<?= e($n['cover_src'] ?: '/site/photo/accompagnement-individuel') ?>" alt="<?= e($n['cover_src'] ? $n['cover_alt'] : '') ?>" loading="lazy"></div>
   <div class="container hero-inner">
     <div class="hero-text">
@@ -35,7 +37,7 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
       </div>
     </div>
   </div>
-  <?php if ($cs['quote']): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div><?php endif; ?>
+  <?php if ($quote): ?><div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« <?= e($id['hero']['quote']) ?> »</p></div><?php endif; ?>
 </section>
 </div>
 <?php endforeach; ?>
