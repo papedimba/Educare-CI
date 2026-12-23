@@ -596,3 +596,12 @@ a.soc:hover { filter: brightness(1.12); }
   .slide-news .slide-kicker { font-size: .68rem; max-width: 52%; }
 }
 @media (min-width: 576px) and (max-width: 767.98px) { .site-hero-home h2 { font-size: 2.1rem; } .slide-news .slide-kicker { font-size: .85rem; } }
+/* Même composition à toutes les largeurs d'ordinateur : titre sur trois lignes, les deux derniers mots seuls sur la leur, photo fondue sans bord net */
+@media (min-width: 992px) {
+  .site-hero-home h1, .site-hero-home h2 { font-size: min(calc(1.6rem + 1.5vw), 2.75rem); line-height: 1.2; }
+  .site-hero-home h1 em, .site-hero-home h2 em { display: table; }
+  .site-hero-home, .site-hero-home .hero-inner { min-height: clamp(27rem, 34vw, 36rem); }
+  .site-hero-home .hero-photo, .site-hero-home.slide-img .hero-photo { left: 28%; background-size: cover; background-position: 50% 35%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .site-hero-home .hero-photo::after, .site-hero-home.slide-img .hero-photo::after { display: none; }
+  .site-hero-home.slide-img .hero-photo img { width: 100%; object-position: 50% 20%; }
+}
