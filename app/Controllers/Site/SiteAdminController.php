@@ -51,7 +51,8 @@ final class SiteAdminController extends BaseController
     public function index(Request $r): Response
     {
         $a = $this->actor($r);
-        return $this->view('site_admin/index', ['title' => 'Site public', 'items' => $this->s()->contents($a), 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(), 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
+        $history = $r->input('historique') === '1';
+        return $this->view('site_admin/index', ['title' => 'Site public', 'history' => $history, 'items' => $this->s()->contents($a, $history), 'pages' => $this->cms()->labels(), 'photos' => SiteCmsService::PHOTOS, 'media' => $this->cms()->mediaChoices(), 'enabled' => $this->s()->enabled(), 'canEdit' => $a->can('site.edit')]);
     }
 
     public function createContent(Request $r): Response

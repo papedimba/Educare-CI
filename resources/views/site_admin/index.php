@@ -9,6 +9,7 @@ $st = ['BROUILLON' => 'Brouillon', 'PUBLIE' => 'Publié', 'ARCHIVE' => 'Archivé
   <?php if ($v->can('site.manage')): ?><a class="btn btn-outline-secondary btn-sm" href="/site-admin/settings">Réglages</a><?php endif; ?>
   <span class="badge text-bg-<?= $enabled ? 'success' : 'secondary' ?> align-self-center"><?= $enabled ? 'Site en ligne' : 'Site désactivé' ?></span>
 </div>
+<p class="small text-muted"><?= $history ? 'Les anciennes versions (« Archivé ») ne sont plus visibles sur le site. <a href="/site-admin">Masquer l\'historique</a>' : 'Seuls les contenus en ligne et les brouillons sont affichés. <a href="/site-admin?historique=1">Voir l\'historique</a>' ?></p>
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>Type</th><th>Titre</th><th>Statut</th><th>Auteur</th><th>Publié le</th><th></th></tr></thead><tbody>
   <?php foreach ($items as $x): ?>

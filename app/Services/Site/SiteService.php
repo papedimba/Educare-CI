@@ -258,12 +258,12 @@ final class SiteService
     // ---------- rédaction et publication ----------
 
     /** @return list<array<string,mixed>> */
-    public function contents(Actor $actor): array
+    public function contents(Actor $actor, bool $history = false): array
     {
         if (!$actor->can('site.edit') && !$actor->can('site.publish')) {
             throw HttpException::forbidden();
         }
-        return $this->db->all("SELECT c.uuid, c.kind, c.slug, c.title, c.status, c.published_at, c.updated_at, u.display_name AS author FROM site_content c JOIN users u ON u.id = c.created_by ORDER BY c.kind, c.status = 'BROUILLON' DESC, c.updated_at DESC LIMIT 300");
+        return $this->db->all("SELECT c.uuid, c.kind, c.slug, c.title, c.status, c.published_at, c.updated_at, u.display_name AS author FROM site_content c JOIN users u ON u.id = c.created_by" . ($history ? '' : " WHERE c.status <> 'ARCHIVE'") . " ORDER BY c.kind, c.status = 'BROUILLON' DESC, c.updated_at DESC LIMIT 300");
     }
 
     /** @return array<string,mixed> */
@@ -368,15 +368,22 @@ final class SiteService
         if ($c['kind'] === 'PAGE' && $this->db->one('SELECT id FROM site_pages WHERE slug = ? AND retired_at IS NULL', [$c['slug']]) === null) {
             throw new ValidationException(['slug' => 'Cette page a été retirée du site.']);
         }
-        if ($c['kind'] === 'PAGE' && $this->db->one("SELECT id FROM site_content WHERE kind = 'PAGE' AND slug = ? AND status = 'BROUILLON'", [$c['slug']]) !== null) {
-            throw new ValidationException(['slug' => 'Un brouillon existe déjà pour cette page.']);
+        if ($this->draftOf($c) !== null) {
+            throw new ValidationException(['slug' => 'Un brouillon existe déjà pour ce contenu.']);
         }
         $new = Uuid::v4();
         $now = gmdate('Y-m-d H:i:s');
-        $slug = $c['kind'] === 'NEWS' ? self::slugify((string) $c['title']) . '-' . bin2hex(random_bytes(3)) : $c['slug'];
+        $slug = $c['slug'];
         $this->db->insert('site_content', ['uuid' => $new, 'kind' => $c['kind'], 'slug' => $slug, 'title' => $c['title'], 'summary' => $c['summary'], 'cover_photo' => $c['cover_photo'], 'body' => $c['body'], 'status' => 'BROUILLON', 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
         $this->audit->log('site.content_new_version', $actor->id, 'site_content', $new, null, ['from' => $uuid], null, $request);
         return $new;
+    }
+
+    /** @param array<string,mixed> $c @return string|null uuid du brouillon en cours pour la même adresse */
+    private function draftOf(array $c): ?string
+    {
+        $u = $this->db->value("SELECT uuid FROM site_content WHERE kind = ? AND slug = ? AND status = 'BROUILLON' LIMIT 1", [$c['kind'], $c['slug']]);
+        return $u === null ? null : (string) $u;
     }
 
     /** Publie un brouillon immédiatement (l'auteur peut publier son propre texte). */
@@ -390,10 +397,10 @@ final class SiteService
         $self = (int) $c['created_by'] === $actor->id;
         $now = gmdate('Y-m-d H:i:s');
         $this->db->transaction(function () use ($c, $actor, $now, $self): void {
-            if ($c['kind'] === 'PAGE') {
-                $this->db->execute("UPDATE site_content SET status = 'ARCHIVE', live_key = NULL, updated_at = ? WHERE kind = 'PAGE' AND slug = ? AND status = 'PUBLIE'", [$now, $c['slug']]);
-            }
-            $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $now, 'self_published' => $self ? 1 : 0, 'updated_at' => $now], ['id' => $c['id']]);
+            // une actualité mise à jour garde sa date de première publication (et donc sa place dans la liste)
+            $since = $c['kind'] === 'NEWS' ? $this->db->value("SELECT published_at FROM site_content WHERE kind = 'NEWS' AND slug = ? AND status = 'PUBLIE'", [$c['slug']]) : null;
+            $this->db->execute("UPDATE site_content SET status = 'ARCHIVE', live_key = NULL, updated_at = ? WHERE kind = ? AND slug = ? AND status = 'PUBLIE'", [$now, $c['kind'], $c['slug']]);
+            $this->db->update('site_content', ['status' => 'PUBLIE', 'live_key' => $c['slug'], 'published_by' => $actor->id, 'published_at' => $since ?? $now, 'self_published' => $self ? 1 : 0, 'updated_at' => $now], ['id' => $c['id']]);
         });
         $this->audit->log('site.content_published', $actor->id, 'site_content', $uuid, null, ['slug' => $c['slug'], 'self_published' => $self], null, $request);
     }
@@ -419,7 +426,8 @@ final class SiteService
             $this->need($actor, 'site.publish');
         }
         $c = $this->content($actor, $uuid);
-        $target = $c['status'] === 'BROUILLON' ? $uuid : $this->newVersion($actor, $uuid, $request);
+        // un seul brouillon par contenu : on le reprend s'il existe déjà
+        $target = $c['status'] === 'BROUILLON' ? $uuid : ($this->draftOf($c) ?? $this->newVersion($actor, $uuid, $request));
         $this->update($actor, $target, $title, $summary, $body, $request, $cover);
         if ($publish) {
             $this->publish($actor, $target, $request);

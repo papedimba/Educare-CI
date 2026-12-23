@@ -88,6 +88,20 @@ final class SiteTest extends TestCase
         return (int) $this->db->value($sql);
     }
 
+    public function testUpdatingPublishedNewsReplacesItInsteadOfDuplicating(): void
+    {
+        $a = $this->actor($this->dg);
+        $first = $this->site->createAndMaybePublish($a, 'NEWS', '', 'Titre initial', 'Résumé', 'Texte de la première version.', $this->req, '', true);
+        $this->db->execute("UPDATE site_content SET published_at = '2026-01-01 10:00:00' WHERE uuid = ?", [$first]);
+        $draft = $this->site->save($a, $first, 'Titre corrigé', 'Résumé', 'Texte corrigé de la seconde version.', $this->req, '', false);
+        $this->assertSame($draft, $this->site->save($a, $first, 'Titre corrigé', 'Résumé', 'Texte corrigé de la seconde version.', $this->req, '', true), 'le brouillon est repris');
+        $news = $this->site->liveNews();
+        $this->assertCount(1, $news);
+        $this->assertSame(['Titre corrigé', '2026-01-01 10:00:00'], [$news[0]['title'], $news[0]['published_at']]);
+        $this->assertCount(1, $this->site->contents($a));
+        $this->assertCount(2, $this->site->contents($a, true));
+    }
+
     public function testSiteIsOffByDefault(): void
     {
         $this->assertFalse($this->site->enabled());
