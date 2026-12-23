@@ -22,7 +22,7 @@
 <div class="card no-print mb-3"><div class="card-header">Pages types du cahier des charges</div><div class="card-body">
 <p class="small mb-2">Installe et publie d'un clic les pages du site (présentation, valeurs, équipe, éthique, programmes et chaque service, admission, contact), une première actualité et un menu organisé en rubriques. Les pages déjà rédigées ne sont jamais écrasées. Chaque texte reste modifiable ensuite avec l'éditeur.</p>
 <form method="post" action="/site-admin/starter" class="d-flex flex-wrap gap-3 align-items-center"><?= $v->csrfField() ?>
-  <div class="form-check"><input class="form-check-input" type="checkbox" id="replace_menu" name="replace_menu" value="1" checked><label class="form-check-label" for="replace_menu">Remplacer le menu actuel par le menu type</label></div>
+  <div class="form-check"><input class="form-check-input" type="checkbox" id="replace_menu" name="replace_menu" value="1"><label class="form-check-label" for="replace_menu">Remplacer le menu actuel par le menu type</label></div>
   <button class="btn btn-ec" type="submit">Installer et publier</button>
 </form></div></div>
 <?php endif; ?>

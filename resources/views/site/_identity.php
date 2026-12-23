@@ -21,12 +21,12 @@ return [
         ['globe', 'Multi-antennes', 'en développement'],
     ],
     'strip' => [
-        ['graduation', 'Éducation adaptée et inclusive', ''],
-        ['heart', 'Suivi psychologique', 'orange'],
-        ['chat', 'Orthophonie', ''],
-        ['activity', 'Psychomotricité', 'orange'],
-        ['hand', 'Ergothérapie', ''],
-        ['users', 'Accompagnement des familles', 'orange'],
+        ['graduation', 'Éducation adaptée et inclusive', '', 'scolarisation-adaptee'],
+        ['heart', 'Suivi psychologique', 'orange', 'suivi-psychologique'],
+        ['chat', 'Orthophonie', '', 'orthophonie'],
+        ['activity', 'Psychomotricité', 'orange', 'psychomotricite'],
+        ['hand', 'Ergothérapie', '', 'ergotherapie'],
+        ['users', 'Accompagnement des familles', 'orange', 'accompagnement-des-familles'],
     ],
     // [icône, libellé, photo (public/assets/img/site/<nom>.jpg), description pour l'accessibilité]
     'services' => [

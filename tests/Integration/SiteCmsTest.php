@@ -343,6 +343,12 @@ final class SiteCmsTest extends TestCase
         }
         // aucun repère à confirmer ni coordonnée inventée dans les textes publiés
         $this->assertSame(0, (int) $this->db->value("SELECT COUNT(*) FROM site_content WHERE body LIKE '%CONFIRMER%'"));
+        // le bandeau de l'accueil mène à la page de chaque service
+        $home = $this->client()->get('/site')->body;
+        foreach (['scolarisation-adaptee', 'suivi-psychologique', 'orthophonie', 'psychomotricite', 'ergotherapie', 'accompagnement-des-familles'] as $slug) {
+            $this->assertStringContainsString('href="/site/pages/' . $slug . '"', $home);
+            $this->assertSame(200, $this->client()->get("/site/pages/$slug")->status, $slug);
+        }
         // idempotent : rien n'est écrasé ni dupliqué
         $again = $starter->install($this->actor($this->dg), false, $this->req);
         $this->assertSame(0, $again['pages']);

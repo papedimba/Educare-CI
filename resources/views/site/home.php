@@ -18,8 +18,8 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
 
 <div class="container">
   <div class="service-strip p-2 mb-5"><div class="row g-0">
-    <?php foreach ($id['strip'] as [$ico, $label, $cls]): ?>
-    <div class="col-6 col-md-4 col-lg-2"><div class="item <?= e($cls) ?>"><?= icon($ico, 32) ?><?= e($label) ?></div></div>
+    <?php foreach ($id['strip'] as [$ico, $label, $cls, $slug]): ?>
+    <div class="col-6 col-md-4 col-lg-2"><?php if (in_array($slug, $live, true)): ?><a class="item <?= e($cls) ?>" href="/site/pages/<?= e($slug) ?>"><?= icon($ico, 32) ?><?= e($label) ?></a><?php else: ?><div class="item <?= e($cls) ?>"><?= icon($ico, 32) ?><?= e($label) ?></div><?php endif; ?></div>
     <?php endforeach; ?>
   </div></div>
 
