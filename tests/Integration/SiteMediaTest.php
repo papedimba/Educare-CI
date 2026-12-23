@@ -286,7 +286,8 @@ final class SiteMediaTest extends TestCase
         $home = $this->client()->get('/site')->body;
         $this->assertStringContainsString('src="/site/photo/formation-aesh"', $home);
         $this->assertStringContainsString("src=\"/site/media/$uuid\"", $home);
-        $this->assertStringContainsString('class="news-card"', $home);
+        $this->assertStringContainsString('site-news-slide', $home);
+        $this->assertStringContainsString('id="home-carousel"', $home);
         // l'image utilisée comme couverture ne se retire pas ; couverture conservée dans une nouvelle version
         $this->fails(fn () => $this->media->retire($dg, $uuid, $this->req));
         $slug = (string) $this->db->value('SELECT slug FROM site_content WHERE uuid = ?', [$n2]);

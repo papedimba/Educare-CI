@@ -25,3 +25,18 @@ document.addEventListener('click', function (e) {
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   });
 })();
+
+// Carrousel de l'accueil : défilement automatique, arrêté au survol, au clavier, sur demande ou si l'appareil limite les animations.
+(function () {
+  var box = document.querySelector('.home-carousel[data-autoplay]');
+  if (!box || !window.bootstrap) { return; }
+  var carousel = window.bootstrap.Carousel.getOrCreateInstance(box, { interval: false, ride: false });
+  var stop = box.querySelector('[data-carousel-pause]');
+  var stopped = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show() { stop.textContent = stopped ? '►' : '❚❚'; stop.setAttribute('aria-pressed', stopped ? 'true' : 'false'); stop.setAttribute('aria-label', stopped ? 'Relancer le défilement' : 'Arrêter le défilement'); }
+  stop.addEventListener('click', function () { stopped = !stopped; show(); });
+  show();
+  window.setInterval(function () {
+    if (!stopped && !document.hidden && !box.matches(':hover') && !box.querySelector('.carousel-inner :focus')) { carousel.next(); }
+  }, 7000);
+})();

@@ -1,6 +1,9 @@
 <?php /** @var App\Core\View $v */
 $id = $identity ?? require __DIR__ . '/_identity.php';
 ?>
+<div id="home-carousel" class="carousel slide carousel-fade home-carousel"<?= $news !== [] ? ' data-autoplay aria-roledescription="carrousel"' : '' ?>>
+<div class="carousel-inner">
+<div class="carousel-item active">
 <section class="site-hero site-hero-home" aria-label="Présentation du CESPSY">
   <div class="hero-photo" role="img" aria-label="<?= e($photoAlt['accompagnement-individuel'] ?? 'Une professionnelle et un enfant construisent ensemble avec des briques de couleur') ?>"></div>
   <div class="container hero-inner">
@@ -15,6 +18,31 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
   </div>
   <div class="hero-swoosh d-none d-md-flex"><p class="quote mb-0">« Vous n'êtes pas seuls. »</p></div>
 </section>
+</div>
+<?php foreach ($news as $n): ?>
+<div class="carousel-item">
+<section class="site-hero site-news-slide" aria-label="Actualité">
+  <div class="container"><div class="row align-items-center g-3 g-md-4">
+    <div class="col-md-<?= $n['cover_src'] ? '6' : '9' ?> order-2 order-md-1">
+      <div class="slide-kicker">Actualités &amp; événements · <?= e(fr_date((string) $n['published_at'])) ?></div>
+      <h2><?= e($n['title']) ?></h2>
+      <p class="lead"><?= e($n['summary']) ?></p>
+      <div class="d-flex flex-wrap align-items-center gap-3"><a class="btn btn-orange btn-pill" href="/site/actualites/<?= e($n['slug']) ?>">Lire la suite <?= icon('arrow', 16) ?></a><a class="slide-all" href="/site/actualites">Toutes les actualités</a></div>
+    </div>
+    <?php if ($n['cover_src']): ?><div class="col-md-6 order-1 order-md-2 text-center"><img class="site-hero-photo" src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="480" height="300" loading="lazy"></div><?php endif; ?>
+  </div></div>
+</section>
+</div>
+<?php endforeach; ?>
+</div>
+<?php if ($news !== []): ?>
+<div class="home-carousel-nav">
+  <button type="button" data-bs-target="#home-carousel" data-bs-slide="prev" aria-label="Diapositive précédente">‹</button>
+  <button type="button" data-carousel-pause aria-pressed="false" aria-label="Arrêter le défilement">❚❚</button>
+  <button type="button" data-bs-target="#home-carousel" data-bs-slide="next" aria-label="Diapositive suivante">›</button>
+</div>
+<?php endif; ?>
+</div>
 
 <div class="container">
   <div class="service-strip p-2 mb-5"><div class="row g-0">
@@ -54,22 +82,6 @@ $id = $identity ?? require __DIR__ . '/_identity.php';
       <div class="col-md-3"><div class="h4 mb-0"><?= e($id['figures_title'][0]) ?></div><div><?= e($id['figures_title'][1]) ?></div></div>
       <?php foreach ($id['figures'] as [$ico, $num, $label]): if ($num === '' && $label === '') { continue; } ?>
       <div class="col-6 col-md"><div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start"><?= icon($ico, 36) ?><div><div class="num fs-5"><?= e($num) ?></div><div class="small"><?= e($label) ?></div></div></div></div>
-      <?php endforeach; ?>
-    </div>
-  </section>
-  <?php endif; ?>
-
-  <?php if ($news !== []): ?>
-  <section class="mb-5">
-    <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="h4 fw-bold mb-0 text-green-dark">Actualités <span class="text-orange-dark">&amp; événements</span></h2><a class="small fw-semibold" href="/site/actualites">Voir toutes les actualités <?= icon('arrow', 14) ?></a></div>
-    <div class="row g-3">
-      <?php foreach (array_slice($news, 0, 3) as $n): ?>
-      <div class="col-lg-4"><a class="news-card" href="/site/actualites/<?= e($n['slug']) ?>">
-        <?php if ($n['cover_src']): ?><img src="<?= e($n['cover_src']) ?>" alt="<?= e($n['cover_alt']) ?>" width="120" height="90" loading="lazy"><?php endif; ?>
-        <div><div class="date"><?= icon('calendar', 14) ?> <?= e(fr_date((string) $n['published_at'])) ?></div>
-        <h3 class="h6 mt-1 mb-1"><?= e($n['title']) ?></h3>
-        <p class="small mb-0"><?= e($n['summary']) ?></p></div>
-      </a></div>
       <?php endforeach; ?>
     </div>
   </section>
