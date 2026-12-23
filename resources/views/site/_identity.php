@@ -12,6 +12,8 @@ return [
         'mission' => [['Notre mission', 'Accompagner, éduquer et inclure'], ['Notre vision', 'Un avenir plus autonome et inclusif pour chaque enfant'], ['Nos valeurs', 'Bienveillance · Professionnalisme · Inclusion · Éthique · Collaboration']],
     ],
     'figures_title' => ['Le CESPSY', 'en quelques chiffres'],
+    // Coordonnées GPS « latitude, longitude » de la carte de contact : vide = pas de carte (aucune position inventée)
+    'gps' => '',
     'figures' => [
         ['users', '300+', 'Enfants accompagnés'],
         ['user', '50+', 'Professionnels spécialisés'],

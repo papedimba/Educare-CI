@@ -60,7 +60,7 @@ final class SiteService
     public function identity(): array
     {
         $id = require dirname(__DIR__, 3) . '/resources/views/site/_identity.php';
-        foreach (['address', 'phone', 'email'] as $k) {
+        foreach (['address', 'phone', 'email', 'gps'] as $k) {
             $id[$k] = $this->setting('site.identity.' . $k, (string) $id[$k]);
         }
         foreach ($id['figures'] as $i => [$ico, $num, $label]) {
@@ -94,6 +94,16 @@ final class SiteService
     {
         $v = $this->db->value('SELECT m.alt_text FROM settings s JOIN site_media m ON m.uuid = s.setting_value AND m.retired_at IS NULL WHERE s.antenne_id IS NULL AND s.setting_key = ?', ['site.photo.' . $key]);
         return $v === null ? null : (string) $v;
+    }
+
+    /** @return array{0:float,1:float}|null latitude et longitude lues dans « 5.12, -4.02 » */
+    public static function coordinates(string $gps): ?array
+    {
+        if (preg_match('/^(-?\d{1,2}(?:\.\d{1,8})?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d{1,8})?)$/', trim($gps), $m) !== 1) {
+            return null;
+        }
+        [$lat, $lon] = [(float) $m[1], (float) $m[2]];
+        return abs($lat) <= 85 && abs($lon) <= 180 ? [$lat, $lon] : null;
     }
 
     /** Règle des quatre yeux : désactivée par décision de la direction (une seule personne gère le site), réactivable. */
@@ -167,6 +177,13 @@ final class SiteService
                     $errors['identity_phone'] = 'Téléphone : chiffres, espaces et + ( ) . - seulement.';
                 }
                 $idSet['site.identity.' . $k] = $v;
+            }
+            if (array_key_exists('gps', $identity)) {
+                $gps = $clean($identity['gps']);
+                if ($gps !== '' && self::coordinates($gps) === null) {
+                    $errors['identity_gps'] = 'Position GPS : « latitude, longitude » avec des points, par exemple 5.123456, -4.123456.';
+                }
+                $idSet['site.identity.gps'] = $gps;
             }
             $about = is_array($identity['about'] ?? null) ? $identity['about'] : null;
             if ($about !== null) {

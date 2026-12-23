@@ -375,6 +375,19 @@ final class SiteCmsTest extends TestCase
         $this->assertSame(403, $this->client()->loginAs($this->teacher)->post('/site-admin/starter')->status);
     }
 
+    public function testContactMapAppearsOnlyWithValidGpsPosition(): void
+    {
+        $dg = $this->actor($this->dg);
+        $this->site->createAndMaybePublish($dg, 'PAGE', 'accueil', 'Accueil', '', 'Texte de la page d\'accueil.', $this->req, '', true);
+        $this->site->saveSettings($dg, true, 12, [], $this->req);
+        $this->assertStringNotContainsString('openstreetmap', $this->client()->get('/site/formulaires/contact')->body);
+        $this->fails(fn () => $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['gps' => '95.0, 0"><script>']));
+        $this->site->saveSettings($dg, true, 12, [], $this->req, null, null, ['gps' => '5.5, -4.25']);
+        $html = $this->client()->get('/site/formulaires/contact')->body;
+        $this->assertStringContainsString('openstreetmap.org/export/embed.html?bbox=-4.256000', $html);
+        $this->assertStringNotContainsString('openstreetmap', $this->client()->get('/site/formulaires/rendez-vous')->body);
+    }
+
     public function testAboutSectionAndFiguresTitleAreEditable(): void
     {
         $dg = $this->actor($this->dg);

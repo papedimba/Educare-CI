@@ -29,4 +29,5 @@ $err = static fn (string $k): string => $errors[$k] ?? '';
   <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="consent" name="consent" value="1" required><label class="form-check-label" for="consent">J'accepte que l'établissement conserve ces informations et me recontacte à leur sujet.</label></div></div>
   <div class="col-12"><button class="btn btn-primary btn-pill" type="submit">Envoyer</button></div>
 </form>
+<?php if ($kind === 'CONTACT') { require __DIR__ . '/_map.php'; } ?>
 </div>
