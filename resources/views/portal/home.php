@@ -1,5 +1,4 @@
 <section class="welcome mb-4"><h2>Espace <span>Parents</span></h2><p>Suivi, échanges et accompagnement de mon (mes) enfant(s).</p></section>
-<?php if (!$mfa): ?><div class="alert alert-info">Pour mieux protéger les informations de votre enfant, nous vous recommandons d'activer la double authentification. <a href="/mfa/setup">Activer</a></div><?php endif; ?>
 <?php if ($children === []): ?><div class="alert alert-warning">Aucun enfant n'est actuellement rattaché à votre compte. Contactez le secrétariat.</div><?php endif; ?>
 <div class="row g-3 mb-4">
 <?php foreach ($children as $c): ?>

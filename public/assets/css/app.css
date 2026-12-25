@@ -604,3 +604,4 @@ a.soc:hover { filter: brightness(1.12); }
   .site-hero-home .hero-photo::after, .site-hero-home.slide-img .hero-photo::after { display: none; }
   .site-hero-home.slide-img .hero-photo img { width: 100%; object-position: 50% 20%; }
 }
+.pa-main > .pa-section:first-child { padding-top: 1.1rem; }

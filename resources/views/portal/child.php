@@ -12,7 +12,6 @@ $pct = $total > 0 ? (int) round(100 * $read / $total) : null;
 $kindLabels = App\Services\ClinicalAccess::KIND_LABELS;
 $kindIcon = ['SEANCE' => ['clipboard', 'pink'], 'BILAN' => ['chart', 'blue'], 'EVALUATION' => ['check', 'purple'], 'OBSERVATION' => ['eye', 'purple'], 'ABC' => ['activity', 'blue']];
 ?>
-<?php if (isset($mfa) && !$mfa): ?><div class="alert alert-info small">Pour mieux protéger les informations de votre enfant, nous vous recommandons d'activer la double authentification. <a href="/mfa/setup">Activer</a></div><?php endif; ?>
 
 <section class="pa-section" aria-labelledby="kids-title">
   <div class="pa-head"><h2 id="kids-title"><?= icon('users', 24) ?> Mes enfants</h2></div>
@@ -26,7 +25,6 @@ $kindIcon = ['SEANCE' => ['clipboard', 'pink'], 'BILAN' => ['chart', 'blue'], 'E
     <?php endforeach; ?>
   </div>
 </section>
-<!--pa-tabs-->
 <?php if ($link['restriction_note']): ?><div class="alert alert-warning small">Certaines informations ne vous sont pas accessibles sur décision de l'établissement.</div><?php endif; ?>
 
 <div class="row g-2 mb-3">
@@ -52,6 +50,7 @@ $kindIcon = ['SEANCE' => ['clipboard', 'pink'], 'BILAN' => ['chart', 'blue'], 'E
   </section></div>
   <?php endif; ?>
 </div>
+<!--pa-tabs-->
 
 <?php if ($p['portal.followups.view']): ?>
 <section class="pa-card mb-3">
