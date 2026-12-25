@@ -32,6 +32,8 @@ final class ChildService
     ];
     private const REASON_REQUIRED = ['REFUSE', 'SORTI', 'LISTE_ATTENTE', 'PREINSCRIT'];
 
+    private const MATRICULE_PREFIX = 'CESPSY-MEPS25-CR';
+
     public function __construct(
         private readonly Database $db,
         private readonly ChildRepository $children,
@@ -97,8 +99,8 @@ final class ChildService
         $uuid = Uuid::v4();
         $this->db->transaction(function () use ($actor, $data, $antenne, $uuid, $request): void {
             $now = gmdate('Y-m-d H:i:s');
-            $seq = $this->sequences->next('matricule', (int) gmdate('Y'));
-            $matricule = sprintf('EC-%s-%05d', gmdate('Y'), $seq);
+            // préfixe identique pour tous les enfants (décision de la direction) ; numéro continu, sans remise à zéro annuelle
+            $matricule = sprintf('%s%04d', self::MATRICULE_PREFIX, $this->sequences->next('matricule-cespsy', 0));
             $id = $this->db->insert('children', $data + [
                 'uuid' => $uuid, 'matricule' => $matricule, 'status' => 'PREINSCRIT', 'current_antenne_id' => $antenne['id'],
                 'created_by' => $actor->id, 'created_at' => $now, 'updated_at' => $now,

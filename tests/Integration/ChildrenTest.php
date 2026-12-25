@@ -61,7 +61,7 @@ final class ChildrenTest extends TestCase
     {
         $u = $this->child($this->secA, $this->a);
         $ch = $this->row($u);
-        $this->assertMatchesRegularExpression('/^EC-\d{4}-\d{5}$/', $ch['matricule']);
+        $this->assertMatchesRegularExpression('/^CESPSY-MEPS25-CR\d{4}$/', $ch['matricule']);
         $this->assertSame('PREINSCRIT', $ch['status']);
         $this->assertSame('FICTIF', $ch['last_name']);
         $this->assertSame(1, (int) $this->db->value('SELECT COUNT(*) FROM child_status_history WHERE child_id = ?', [$ch['id']]));
@@ -73,7 +73,7 @@ final class ChildrenTest extends TestCase
         $m1 = $this->row($this->child($this->secA, $this->a, 'Un', 'A'))['matricule'];
         $m2 = $this->row($this->child($this->secA, $this->a, 'Deux', 'B'))['matricule'];
         $this->assertNotSame($m1, $m2);
-        $this->assertSame((int) substr($m1, -5) + 1, (int) substr($m2, -5));
+        $this->assertSame((int) substr($m1, -4) + 1, (int) substr($m2, -4));
     }
 
     public function testDuplicateIdentityRejectedWithGenericMessage(): void
