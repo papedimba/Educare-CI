@@ -61,6 +61,8 @@ $tabs = $cur ? [
   <?php foreach ($v->flashes() as $f): ?>
     <div class="alert alert-<?= e($f['type']) ?>" role="alert"><?= e($f['message']) ?></div>
   <?php endforeach; ?>
+  <?php // La rangée d'onglets se place au repère <!--pa-tabs--> de la page (sous « Mes enfants »), sinon en haut.
+  ob_start(); ?>
   <?php if ($tabs !== [] && isset($link)): ?>
     <nav aria-label="Navigation de l'enfant" class="pa-tabs no-print">
       <?php foreach ($tabs as [$ok, $rel, $label, $ico]): if ($ok): $href = $base . $rel; $isActive = $rel === '' ? $path === $base : str_starts_with($path, $href); ?>
@@ -68,6 +70,8 @@ $tabs = $cur ? [
       <?php endif; endforeach; ?>
     </nav>
   <?php endif; ?>
+  <?php $tabsHtml = (string) ob_get_clean();
+  if (str_contains($content, '<!--pa-tabs-->')) { $content = str_replace('<!--pa-tabs-->', $tabsHtml, $content); } else { echo $tabsHtml; } ?>
   <?php if (!$hero): ?><h1 class="h4 mb-3"><?= e($title ?? '') ?></h1><?php endif; ?>
   <?= $content ?>
 </main>

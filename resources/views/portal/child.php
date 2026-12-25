@@ -26,6 +26,7 @@ $kindIcon = ['SEANCE' => ['clipboard', 'pink'], 'BILAN' => ['chart', 'blue'], 'E
     <?php endforeach; ?>
   </div>
 </section>
+<!--pa-tabs-->
 <?php if ($link['restriction_note']): ?><div class="alert alert-warning small">Certaines informations ne vous sont pas accessibles sur décision de l'établissement.</div><?php endif; ?>
 
 <div class="row g-2 mb-3">
