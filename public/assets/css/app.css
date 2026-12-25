@@ -605,3 +605,19 @@ a.soc:hover { filter: brightness(1.12); }
   .site-hero-home.slide-img .hero-photo img { width: 100%; object-position: 50% 20%; }
 }
 .pa-main > .pa-section:first-child { padding-top: 1.1rem; }
+/* Espace Parents sur ordinateur : la colonne s'élargit, les onglets tiennent sur deux rangées, le texte est plus grand */
+@media (min-width: 992px) {
+  .parent-app, .pa-bottom { max-width: 68rem; }
+  .pa-main { padding: 1.25rem 2rem 1.5rem; }
+  .pa-bar { padding: .7rem 2rem; }
+  .pa-hero { padding: 2rem 2rem 2.6rem; }
+  .pa-hero p { max-width: 34rem; }
+  .pa-kids, .pa-kids:has(> :only-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pa-tab { flex-basis: calc(100% / 7 - .15rem); font-size: .85rem; padding: .7rem .2rem; }
+  .pa-tab:hover { background: #eef8f0; }
+  .pa-facts { font-size: .92rem; }
+  .pa-list .title { font-size: .95rem; }
+  .pa-tile { font-size: .88rem; }
+  .pa-tile strong { font-size: 1rem; }
+  .pa-bottom a, .pa-bottom button { font-size: .82rem; }
+}
