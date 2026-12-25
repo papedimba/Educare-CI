@@ -23,6 +23,13 @@ function t(string $key, array $params = []): string
     return $text;
 }
 
+/** Adresse d'une feuille de style ou d'un script, suivie de sa date : le navigateur recharge le fichier après chaque mise à jour. */
+function asset(string $path): string
+{
+    $time = @filemtime(dirname(__DIR__, 2) . '/public' . $path);
+    return $time === false ? $path : $path . '?v=' . $time;
+}
+
 /**
  * Icône SVG intégrée (jeu minimal, tracé « trait »). Sortie de confiance : les noms viennent du code, jamais d'une saisie.
  */

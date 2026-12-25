@@ -12,7 +12,7 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 <title><?= e($title ?? 'Accueil') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
-<link href="/assets/css/app.css" rel="stylesheet">
+<link href="<?= e(asset('/assets/css/app.css')) ?>" rel="stylesheet">
 </head>
 <body>
 <div class="site-topline d-none d-md-block"><div class="container d-flex flex-wrap justify-content-between gap-2 py-1">
@@ -64,6 +64,6 @@ $act = static fn (string $p, bool $exact = false): string => ($exact ? $cur === 
 <button type="button" class="to-top" data-to-top hidden aria-label="Retour en haut de la page"><?= icon('arrow-up', 22) ?></button>
 <?php require __DIR__ . '/site/_tabbar.php'; ?>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="<?= e(asset('/assets/js/app.js')) ?>"></script>
 </body>
 </html>

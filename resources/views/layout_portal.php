@@ -36,7 +36,7 @@ $tabs = $cur ? [
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 <title><?= e($title ?? 'Espace parent') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
-<link href="/assets/css/app.css" rel="stylesheet">
+<link href="<?= e(asset('/assets/css/app.css')) ?>" rel="stylesheet">
 </head>
 <body class="app-parent">
 <div class="parent-app">
@@ -103,7 +103,7 @@ $tabs = $cur ? [
   </div>
 </div>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="<?= e(asset('/assets/js/app.js')) ?>"></script>
 <script src="/assets/js/pwa.js"></script>
 </body>
 </html>

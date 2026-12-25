@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 <title><?= e($title ?? 'Connexion') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
-<link href="/assets/css/app.css" rel="stylesheet">
+<link href="<?= e(asset('/assets/css/app.css')) ?>" rel="stylesheet">
 </head>
 <body>
 <div class="auth-wrap">
@@ -39,6 +39,6 @@
     </div>
   </main>
 </div>
-<script src="/assets/js/app.js"></script>
+<script src="<?= e(asset('/assets/js/app.js')) ?>"></script>
 </body>
 </html>

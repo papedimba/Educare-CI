@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png">
 <title><?= e($title ?? 'EDUCARE CI') ?> — CESPSY</title>
 <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
-<link href="/assets/css/app.css" rel="stylesheet">
+<link href="<?= e(asset('/assets/css/app.css')) ?>" rel="stylesheet">
 </head>
 <body class="app-staff">
 <div class="app-shell">
@@ -64,6 +64,6 @@
 </nav>
 <?php endif; ?>
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="<?= e(asset('/assets/js/app.js')) ?>"></script>
 </body>
 </html>

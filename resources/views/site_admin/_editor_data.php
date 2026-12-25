@@ -13,4 +13,4 @@ foreach ($pages as $edSlug => $edLabel) {
 $edMedia = array_map(static fn (array $m): array => ['uuid' => (string) $m['uuid'], 'title' => (string) $m['title']], $media);
 ?>
 <div id="editor-data" hidden data-links="<?= e(json_encode($edLinks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>" data-media="<?= e(json_encode($edMedia, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
-<script src="/assets/js/editor.js"></script>
+<script src="<?= e(asset('/assets/js/editor.js')) ?>"></script>
