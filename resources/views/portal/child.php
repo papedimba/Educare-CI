@@ -14,7 +14,7 @@ $kindIcon = ['SEANCE' => ['clipboard', 'pink'], 'BILAN' => ['chart', 'blue'], 'E
 ?>
 
 <section class="pa-section" aria-labelledby="kids-title">
-  <div class="pa-head"><h2 id="kids-title"><?= icon('users', 24) ?> Mes enfants</h2></div>
+  <div class="pa-head"><h2 id="kids-title"><?= icon('users', 24) ?> Mes enfants</h2><?php if ($p['portal.requests.create']): ?><a href="<?= e($base) ?>/requests#fratrie">Préinscrire un autre enfant <?= icon('arrow', 14) ?></a><?php endif; ?></div>
   <div class="pa-kids">
     <?php foreach ($children as $c): $sel = $c['uuid'] === $link['uuid']; $a = age_years($c['birth_date'] ?? null); ?>
     <a class="pa-kid<?= $sel ? ' selected' : '' ?>" href="/portal/children/<?= e($c['uuid']) ?>"<?= $sel ? ' aria-current="true"' : '' ?>>

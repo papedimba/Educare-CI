@@ -299,6 +299,22 @@ final class PortalTest extends TestCase
 
     // ---- demandes ----
 
+    public function testParentCanPreregisterAnotherChildWithoutCreatingARecord(): void
+    {
+        $cl = $this->client()->loginAs($this->pA);
+        $url = "/portal/children/{$this->childA['uuid']}/requests";
+        $children = (int) $this->db->value('SELECT COUNT(*) FROM children');
+        $in = ['kind' => 'FRATRIE', 'child_first_name' => 'Fictive', 'child_last_name' => 'Delta', 'child_birth_date' => '2019-04-02', 'child_need' => 'Langage'];
+        $this->assertStringContainsString('Préinscrire un autre enfant', $cl->get($url)->body);
+        $this->assertSame(422, $cl->post($url, ['child_birth_date' => '2999-01-01'] + $in)->status);
+        $this->assertSame(302, $cl->post($url, $in)->status);
+        $this->assertSame(422, $cl->post($url, $in)->status, 'pas de doublon en cours');
+        $this->assertSame('Préinscription : DELTA Fictive', $this->db->value("SELECT subject FROM portal_requests WHERE kind = 'FRATRIE'"));
+        $this->assertSame($children, (int) $this->db->value('SELECT COUNT(*) FROM children'), 'aucun dossier créé');
+        $uuid = (string) $this->db->value("SELECT uuid FROM portal_requests WHERE kind = 'FRATRIE'");
+        $this->assertStringContainsString('Lier un responsable existant', $this->client()->loginAs($this->secA)->get("/portal-admin/requests/$uuid")->body);
+    }
+
     public function testRequestsFlowRequiresMotivatedClosureAndIsScoped(): void
     {
         $cl = $this->client()->loginAs($this->pA);

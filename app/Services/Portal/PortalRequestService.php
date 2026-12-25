@@ -15,7 +15,7 @@ use App\Services\AuditLogger;
 /** Demandes du parent (rendez-vous, attestation, changement de coordonnées, justification d'absence) avec suivi de statut. Aucune n'agit seule : le personnel traite. */
 final class PortalRequestService
 {
-    public const KINDS = ['RDV' => 'Demande de rendez-vous', 'ATTESTATION' => 'Attestation', 'COORDONNEES' => 'Changement de coordonnées', 'ABSENCE' => "Justification d'absence"];
+    public const KINDS = ['RDV' => 'Demande de rendez-vous', 'ATTESTATION' => 'Attestation', 'COORDONNEES' => 'Changement de coordonnées', 'ABSENCE' => "Justification d'absence", 'FRATRIE' => "Préinscription d'un autre enfant"];
     public const STATUSES = ['RECUE' => 'Reçue', 'EN_COURS' => 'En cours', 'TRAITEE' => 'Traitée', 'REFUSEE' => 'Refusée'];
 
     public function __construct(
@@ -56,6 +56,9 @@ final class PortalRequestService
         if (empty($link['perms'][self::permissionFor($kind)])) {
             throw HttpException::forbidden();
         }
+        if ($kind === 'FRATRIE') {
+            $in = $this->siblingRequest($link, $in);
+        }
         $subject = trim((string) ($in['subject'] ?? ''));
         $message = trim((string) ($in['message'] ?? ''));
         $preferred = trim((string) ($in['preferred_at'] ?? ''));
@@ -81,6 +84,40 @@ final class PortalRequestService
         ]);
         $this->audit->log('portal.request_created', $userId, 'portal_request', $uuid, null, ['kind' => $kind], (int) $link['current_antenne_id'], $request);
         return $uuid;
+    }
+
+    /**
+     * Préinscription d'un autre enfant : champs dédiés mis au format d'une demande ordinaire. Aucun dossier n'est créé :
+     * le personnel crée la fiche après examen puis rattache ce responsable. @return array<string,string>
+     */
+    private function siblingRequest(array $link, array $in): array
+    {
+        $first = trim((string) ($in['child_first_name'] ?? ''));
+        $last = trim((string) ($in['child_last_name'] ?? ''));
+        $born = trim((string) ($in['child_birth_date'] ?? ''));
+        $need = trim((string) ($in['child_need'] ?? ''));
+        $errors = [];
+        foreach (['child_first_name' => [$first, 'Prénoms'], 'child_last_name' => [$last, 'Nom']] as $k => [$v, $label]) {
+            if (mb_strlen($v) < 2 || mb_strlen($v) > 60) {
+                $errors[$k] = "$label de l'enfant : 2 à 60 caractères.";
+            }
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $born);
+        if ($date === false || $date->format('Y-m-d') !== $born || $born > gmdate('Y-m-d') || $born < gmdate('Y-m-d', strtotime('-25 years'))) {
+            $errors['child_birth_date'] = 'Date de naissance de l\'enfant invalide.';
+        }
+        if (mb_strlen($need) > 1000) {
+            $errors['child_need'] = 'Besoin : 1000 caractères au plus.';
+        }
+        if ($errors !== []) {
+            throw new ValidationException($errors);
+        }
+        $subject = 'Préinscription : ' . mb_strtoupper($last) . ' ' . $first;
+        if ($this->db->value("SELECT COUNT(*) FROM portal_requests WHERE guardian_id = ? AND kind = 'FRATRIE' AND subject = ? AND status IN ('RECUE','EN_COURS')", [$link['guardian']['id'], $subject]) > 0) {
+            throw new ValidationException(['child_last_name' => 'Une demande est déjà en cours pour cet enfant.']);
+        }
+        $message = 'Enfant à préinscrire : ' . mb_strtoupper($last) . ' ' . $first . "\nNé(e) le : " . $date->format('d/m/Y') . ($need === '' ? '' : "\nBesoin principal : " . $need);
+        return ['subject' => $subject, 'message' => $message, 'preferred_at' => ''];
     }
 
     // ---- côté établissement ----

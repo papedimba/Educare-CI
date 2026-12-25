@@ -4,6 +4,7 @@
   <?php if ($req['preferred_at']): ?><div class="small">Créneau souhaité : <?= e(fr_dt($req['preferred_at'])) ?></div><?php endif; ?>
   <div class="mt-2 pre-wrap"><?= e($req['message']) ?></div>
 </div></div>
+<?php if ($req['kind'] === 'FRATRIE'): ?><div class="alert alert-info small">Après examen : créez la fiche dans <a href="/children">Enfants</a>, puis sur cette fiche utilisez « Lier un responsable existant (fratrie) » avec <?= e($req['g_last'] . ' ' . $req['g_first']) ?>. Ne créez pas un nouveau responsable.</div><?php endif; ?>
 <?php if (!in_array($req['status'], ['TRAITEE', 'REFUSEE'], true)): ?>
 <form method="post" action="/portal-admin/requests/<?= e($req['uuid']) ?>" class="col-lg-8"><?= $v->csrfField() ?>
   <?php if ($errors): ?><div class="alert alert-danger"><?= e(implode(' ', $errors)) ?></div><?php endif; ?>
