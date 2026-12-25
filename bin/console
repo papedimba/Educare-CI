@@ -92,6 +92,17 @@ switch ($cmd) {
         echo "Mot de passe temporaire pour $email (affiché une seule fois) : $temp\nChangement exigé à la prochaine connexion.\n";
         break;
 
+    case 'mfa:admins-off':
+        // Temporaire : à annuler par mfa:admins-on avant tout usage de données réelles.
+        $n = $boot()->c->get(\App\Services\Auth\AuthService::class)->setAdminMfa(false);
+        echo "Double authentification non exigée pour les administrateurs ; comptes désactivés : $n.\n";
+        break;
+
+    case 'mfa:admins-on':
+        $boot()->c->get(\App\Services\Auth\AuthService::class)->setAdminMfa(true);
+        echo "Double authentification de nouveau obligatoire pour les administrateurs.\n";
+        break;
+
     case 'crypto:rotate':
         // Après ajout d'une nouvelle clé (APP_KEY_VERSION incrémentée, anciennes clés conservées) : rechiffre le contenu clinique.
         $svc = $boot()->c->get(\App\Services\ClinicalService::class);

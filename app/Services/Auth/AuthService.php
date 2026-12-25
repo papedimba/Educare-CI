@@ -178,6 +178,34 @@ final class AuthService
         return $this->access->requiresMfa($userId);
     }
 
+    private const ADMIN_ROLES = ['super_admin', 'directeur_general', 'directeur_antenne', 'administrateur'];
+
+    /**
+     * Commande serveur (décision de la direction, temporaire) : la 2FA des rôles d'administration n'est plus exigée et celle de leurs comptes
+     * est désactivée ; `$required` la rend à nouveau obligatoire (les comptes la réactivent à la connexion). @return int comptes désactivés
+     */
+    public function setAdminMfa(bool $required): int
+    {
+        $in = "'" . implode("','", self::ADMIN_ROLES) . "'";
+        return $this->db->transaction(function () use ($required, $in): int {
+            // « administrateur » n'a jamais été soumis à l'obligation
+            $this->db->execute("UPDATE roles SET requires_mfa = ? WHERE code IN ($in) AND code <> 'administrateur'", [$required ? 1 : 0]);
+            $done = 0;
+            if (!$required) {
+                $users = $this->db->all("SELECT DISTINCT u.id FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles r ON r.id = ur.role_id
+                    WHERE u.mfa_enabled = 1 AND r.code IN ($in) AND (ur.valid_to IS NULL OR ur.valid_to > UTC_TIMESTAMP())");
+                foreach ($users as $u) {
+                    $this->db->update('users', ['mfa_enabled' => 0, 'mfa_secret' => null, 'mfa_last_step' => 0], ['id' => $u['id']]);
+                    $this->db->execute('DELETE FROM mfa_backup_codes WHERE user_id = ?', [$u['id']]);
+                    $this->audit->log('auth.mfa_disabled_by_console', null, 'user', $u['id']);
+                    $done++;
+                }
+            }
+            $this->audit->log($required ? 'auth.admin_mfa_required' : 'auth.admin_mfa_optional', null, 'role', 'admins', null, ['accounts_disabled' => $done]);
+            return $done;
+        });
+    }
+
     public function remainingBackupCodes(int $userId): int
     {
         return (int) $this->db->value('SELECT COUNT(*) FROM mfa_backup_codes WHERE user_id = ? AND used_at IS NULL', [$userId]);

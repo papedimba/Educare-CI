@@ -13,7 +13,7 @@
 | 7 | SMTP Likuid (décidé) : paramètres relevés, configuré et testé (Q19). **Code prêt** (`SmtpMailer`, variables `MAIL_*`, commande `mail:test`, essais contre un faux serveur local) ; reste l'essai réel sur l'hébergeur | Admin technique | 🟡 code livré, essai réel à faire | e-mail de test reçu ; `health:check` |
 | 8 | Clé privée de sauvegarde et `APP_KEY` conservées hors serveur par ≥ 2 personnes habilitées (le directeur et un administrateur) | Direction | ❌ | procès-verbal de remise |
 | 9 | Copie hebdomadaire hors hébergeur en place ; responsables : administrateurs et directeur (décidé), personnes à nommer | Direction | ❌ | première copie vérifiée par `backup:verify` |
-| 10 | Politique MFA : **facultative (décidé)** ; risque accepté par la direction | Direction | ✅ | décision consignée (`open-questions.md` Q25) |
+| 10 | Politique MFA : **facultative (décidé)** ; risque accepté par la direction. **Désactivation temporaire pour les administrateurs** (`mfa:admins-off`) : à annuler (`mfa:admins-on`) avant toute donnée réelle | Direction | 🟡 à réactiver | `mfa:admins-on` exécuté, consigné au journal |
 | 11 | Plan comptable validé par un expert-comptable (B3) si la comptabilité est utilisée. Référentiel : **plan de la Côte d'Ivoire (SYSCOHADA révisé)**, précisé par l'utilisateur ; le plan du logiciel est un plan simplifié, comptes 7066/7067/7068 à valider | Direction + expert | ❌ | validation écrite ; `accounting.referential_validated`=1 |
 | 12 | Recette utilisateur sur données fictives par chaque profil (§11 du cahier des charges) | Utilisateurs pilotes | ❌ | procès-verbal de recette |
 | 13 | Formation des utilisateurs (guides : `user-guides.md`) | Direction | ❌ | liste d'émargement |

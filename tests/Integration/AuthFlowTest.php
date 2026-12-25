@@ -237,4 +237,18 @@ final class AuthFlowTest extends TestCase
         $this->assertSame('/login', $r->headers['Location']);
         $this->assertNull($c->session->get('uid'));
     }
+
+    public function testAdminMfaCanBeSuspendedAndRestoredFromTheConsole(): void
+    {
+        $admin = $this->makeUser('adm@test.local', ['super_admin'], ['SIEGE'], ['mfa_enabled' => 1]);
+        $cashier = $this->makeUser('caisse@test.local', ['caissier'], ['SIEGE'], ['mfa_enabled' => 1]);
+        $auth = $this->client()->app->c->get(\App\Services\Auth\AuthService::class);
+        $this->assertSame(1, $auth->setAdminMfa(false));
+        $this->assertSame(0, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$admin['id']]));
+        $this->assertSame(1, (int) $this->db->value('SELECT mfa_enabled FROM users WHERE id = ?', [$cashier['id']]), 'les autres rôles ne changent pas');
+        $this->assertFalse($auth->mfaRequired((int) $admin['id']));
+        $this->assertTrue($auth->mfaRequired((int) $cashier['id']));
+        $auth->setAdminMfa(true);
+        $this->assertTrue($auth->mfaRequired((int) $admin['id']));
+    }
 }
