@@ -1,3 +1,14 @@
+<?php if ($canMfa): ?>
+<div class="card mb-3"><div class="card-header">Double authentification des administrateurs</div><div class="card-body">
+  <p class="small mb-2">Super administrateur, directeurs et administrateurs : <strong><?= $mfaRequired ? 'obligatoire' : 'désactivée' ?></strong>.
+    <?= $mfaRequired ? 'La désactiver retire aussi le code demandé à leurs comptes : un mot de passe volé suffirait alors pour entrer.' : 'À réactiver avant d\'enregistrer de vraies données d\'enfants.' ?></p>
+  <form method="post" action="/admin/roles/admin-mfa" class="d-flex flex-wrap gap-2 align-items-end"><?= $v->csrfField() ?>
+    <input type="hidden" name="required" value="<?= $mfaRequired ? '0' : '1' ?>">
+    <div><label class="form-label small" for="mfa-password">Votre mot de passe</label><input class="form-control" type="password" id="mfa-password" name="password" autocomplete="current-password" required></div>
+    <button class="btn <?= $mfaRequired ? 'btn-outline-warning' : 'btn-ec' ?>" type="submit"><?= $mfaRequired ? 'Désactiver la 2FA' : 'Rendre la 2FA obligatoire' ?></button>
+  </form>
+</div></div>
+<?php endif; ?>
 <div class="table-responsive mb-4"><table class="table table-hover align-middle mb-0">
   <thead><tr><th>Rôle</th><th>Type</th><th>Permissions</th><th>2FA obligatoire</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as $r): ?>

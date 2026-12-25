@@ -272,6 +272,7 @@ return static function (Router $r): void {
 
     $r->get('/admin/roles', [RoleController::class, 'index'], ['auth', 'perm:admin.roles.view']);
     $r->post('/admin/roles', [RoleController::class, 'store'], ['auth', 'perm:admin.roles.create']);
+    $r->post('/admin/roles/admin-mfa', [RoleController::class, 'adminMfa'], ['auth', 'perm:admin.roles.update']);
     $r->get('/admin/roles/{uuid}', [RoleController::class, 'show'], ['auth', 'perm:admin.roles.view']);
     $r->post('/admin/roles/{uuid}', [RoleController::class, 'update'], ['auth', 'perm:admin.roles.update']);
 

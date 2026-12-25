@@ -181,13 +181,13 @@ final class AuthService
     private const ADMIN_ROLES = ['super_admin', 'directeur_general', 'directeur_antenne', 'administrateur'];
 
     /**
-     * Commande serveur (décision de la direction, temporaire) : la 2FA des rôles d'administration n'est plus exigée et celle de leurs comptes
+     * Page Rôles ou commande serveur (décision de la direction, temporaire) : la 2FA des rôles d'administration n'est plus exigée et celle de leurs comptes
      * est désactivée ; `$required` la rend à nouveau obligatoire (les comptes la réactivent à la connexion). @return int comptes désactivés
      */
-    public function setAdminMfa(bool $required): int
+    public function setAdminMfa(bool $required, ?int $actorId = null): int
     {
         $in = "'" . implode("','", self::ADMIN_ROLES) . "'";
-        return $this->db->transaction(function () use ($required, $in): int {
+        return $this->db->transaction(function () use ($required, $in, $actorId): int {
             // « administrateur » n'a jamais été soumis à l'obligation
             $this->db->execute("UPDATE roles SET requires_mfa = ? WHERE code IN ($in) AND code <> 'administrateur'", [$required ? 1 : 0]);
             $done = 0;
@@ -197,13 +197,18 @@ final class AuthService
                 foreach ($users as $u) {
                     $this->db->update('users', ['mfa_enabled' => 0, 'mfa_secret' => null, 'mfa_last_step' => 0], ['id' => $u['id']]);
                     $this->db->execute('DELETE FROM mfa_backup_codes WHERE user_id = ?', [$u['id']]);
-                    $this->audit->log('auth.mfa_disabled_by_console', null, 'user', $u['id']);
+                    $this->audit->log('auth.mfa_disabled_for_admins', $actorId, 'user', $u['id']);
                     $done++;
                 }
             }
-            $this->audit->log($required ? 'auth.admin_mfa_required' : 'auth.admin_mfa_optional', null, 'role', 'admins', null, ['accounts_disabled' => $done]);
+            $this->audit->log($required ? 'auth.admin_mfa_required' : 'auth.admin_mfa_optional', $actorId, 'role', 'admins', null, ['accounts_disabled' => $done]);
             return $done;
         });
+    }
+
+    public function adminMfaRequired(): bool
+    {
+        return (int) $this->db->value("SELECT COUNT(*) FROM roles WHERE requires_mfa = 1 AND code IN ('super_admin', 'directeur_general', 'directeur_antenne')") > 0;
     }
 
     public function remainingBackupCodes(int $userId): int

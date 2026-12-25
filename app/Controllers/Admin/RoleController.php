@@ -9,13 +9,14 @@ use App\Core\Response;
 use App\Exceptions\HttpException;
 use App\Exceptions\ValidationException;
 use App\Repositories\RoleRepository;
+use App\Services\Auth\AuthService;
 use App\Services\RoleService;
 
 final class RoleController extends BaseController
 {
     public function index(Request $r): Response
     {
-        return $this->view('admin/roles/index', ['title' => 'Rôles', 'rows' => $this->c->get(RoleRepository::class)->all(), 'errors' => []]);
+        return $this->view('admin/roles/index', $this->listData($r, []));
     }
 
     public function store(Request $r): Response
@@ -23,10 +24,39 @@ final class RoleController extends BaseController
         try {
             $uuid = $this->c->get(RoleService::class)->create($this->actor($r), $r->post, $r);
         } catch (ValidationException $e) {
-            return $this->view('admin/roles/index', ['title' => 'Rôles', 'rows' => $this->c->get(RoleRepository::class)->all(), 'errors' => $e->errors], 422);
+            return $this->view('admin/roles/index', $this->listData($r, $e->errors), 422);
         }
         $this->flash('success', 'Rôle créé. Choisissez ses permissions.');
         return $this->redirect('/admin/roles/' . $uuid);
+    }
+
+    /** Double authentification des administrateurs : réservé à qui détient tous les droits, avec confirmation du mot de passe. */
+    public function adminMfa(Request $r): Response
+    {
+        if (!$this->holdsEverything($r)) {
+            throw HttpException::forbidden();
+        }
+        $auth = $this->c->get(AuthService::class);
+        if (!$auth->confirmPassword($this->user($r), (string) $r->input('password', ''), $r)) {
+            $this->flash('danger', 'Mot de passe incorrect (ou trop d\'essais : patientez).');
+            return $this->redirect('/admin/roles');
+        }
+        $required = $r->str('required') === '1';
+        $auth->setAdminMfa($required, $this->actor($r)->id);
+        $this->flash('success', $required ? 'Double authentification de nouveau obligatoire pour les administrateurs.' : 'Double authentification désactivée pour les administrateurs.');
+        return $this->redirect('/admin/roles');
+    }
+
+    private function holdsEverything(Request $r): bool
+    {
+        return $this->actor($r)->hasAll(array_column($this->c->get(RoleRepository::class)->allPermissions(), 'code'));
+    }
+
+    /** @param array<string,string> $errors @return array<string,mixed> */
+    private function listData(Request $r, array $errors): array
+    {
+        return ['title' => 'Rôles', 'rows' => $this->c->get(RoleRepository::class)->all(), 'errors' => $errors,
+            'canMfa' => $this->holdsEverything($r), 'mfaRequired' => $this->c->get(AuthService::class)->adminMfaRequired()];
     }
 
     public function show(Request $r): Response

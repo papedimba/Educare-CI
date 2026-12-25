@@ -251,4 +251,22 @@ final class AuthFlowTest extends TestCase
         $auth->setAdminMfa(true);
         $this->assertTrue($auth->mfaRequired((int) $admin['id']));
     }
+
+    public function testAdminMfaSwitchOnRolesPageNeedsFullRightsAndPassword(): void
+    {
+        $admin = $this->makeUser('sw@test.local', ['super_admin'], ['SIEGE']);
+        $c = $this->client()->loginAs($admin);
+        $this->db->update('users', ['mfa_enabled' => 1, 'mfa_secret' => null], ['id' => $admin['id']]);
+        $required = fn (): int => (int) $this->db->value("SELECT requires_mfa FROM roles WHERE code = 'super_admin'");
+        $this->assertStringContainsString('Désactiver la 2FA', $c->get('/admin/roles')->body);
+        $c->post('/admin/roles/admin-mfa', ['required' => '0', 'password' => 'faux-mot-de-passe-1']);
+        $this->assertSame(1, $required());
+        $c->post('/admin/roles/admin-mfa', ['required' => '0', 'password' => self::PASSWORD]);
+        $this->assertSame(0, $required());
+        $this->assertStringContainsString('Rendre la 2FA obligatoire', $c->get('/admin/roles')->body);
+        $other = $this->client()->loginAs($this->makeUser('sec2@test.local', ['secretaire'], ['SIEGE']));
+        $this->assertSame(403, $other->post('/admin/roles/admin-mfa', ['required' => '1', 'password' => self::PASSWORD])->status);
+        $c->post('/admin/roles/admin-mfa', ['required' => '1', 'password' => self::PASSWORD]);
+        $this->assertSame(1, $required());
+    }
 }
