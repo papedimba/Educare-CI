@@ -115,6 +115,12 @@ $dt = static fn (?string $s): string => $s === null || $s === '' ? '—' : e(str
         <div class="col-md-6"><select class="form-select" name="guardian" required aria-label="Responsable"><?php foreach ($linkable as $l): ?><option value="<?= e($l['uuid']) ?>"><?= e($l['last_name'] . ' ' . $l['first_name']) ?></option><?php endforeach; ?></select></div>
         <div class="col-md-4"><select class="form-select" name="relationship" aria-label="Lien" required><?php foreach ($relationships as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select></div>
         <div class="col-md-2"><button class="btn btn-ec" type="submit">Lier</button></div>
+        <div class="col-12">
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="l_auth" name="has_parental_authority" value="1"><label class="form-check-label" for="l_auth">Autorité parentale</label></div>
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="l_prim" name="is_primary" value="1"><label class="form-check-label" for="l_prim">Principal</label></div>
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="l_fin" name="is_financial_responsible" value="1"><label class="form-check-label" for="l_fin">Financier</label></div>
+          <div class="form-text">L'autorité parentale ouvre au parent les comptes rendus, documents et bulletins de cet enfant : ne la cochez que s'il l'a réellement.</div>
+        </div>
       </form>
     </details>
     <?php endif; endif; ?>
